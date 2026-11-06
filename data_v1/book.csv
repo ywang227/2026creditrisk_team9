@@ -1,0 +1,106 @@
+issuer_id,issuer_name,index,block,sector,rating_final,rating_band,rw_sa,pd_1y,cds_quote_type,equity_kind,amt_outstanding,in_fin_cds_block,basis_candidate
+NFLX,Netflix Inc,IG,IG bond book,Communications,A,A,0.03,0.0005,SINGLE,own,1000.0,False,False
+GOOGL,Alphabet Inc,IG,IG bond book,Communications,AA,AA,0.02,0.0003,SINGLE,own,3500.0,False,False
+VZ,Verizon Communications Inc,IG,IG bond book,Communications,BBB+,BBB,0.06,0.0008,TWO_WAY,own,3706.598,False,True
+TMUS,T-Mobile USA Inc,IG,IG bond book,Communications,BBB+,BBB,0.06,0.0008,TWO_WAY,proxy,1000.0,False,True
+T,AT&T Inc,IG,IG bond book,Communications,BBB,BBB,0.06,0.0013,SHARED_CURVE,own,2500.0,False,False
+AMZN,Amazon.com Inc,IG,IG bond book,Consumer Discretionary,A+,A,0.03,0.0004,TWO_WAY,own,4250.0,False,True
+LOW,Lowe's Cos Inc,IG,IG bond book,Consumer Discretionary,BBB+,BBB,0.06,0.0008,TWO_WAY,own,1500.0,False,True
+GM,General Motors Co,IG,IG bond book,Consumer Discretionary,BBB,BBB,0.06,0.0013,TWO_WAY,own,1000.0,False,True
+AZO,AutoZone Inc,IG,IG bond book,Consumer Discretionary,BBB,BBB,0.06,0.0013,TWO_WAY,own,850.0,False,True
+LEN,Lennar Corp,IG,IG bond book,Consumer Discretionary,BBB,BBB,0.06,0.0013,TWO_WAY,own,700.0,False,True
+BBY,Best Buy Co Inc,IG,IG bond book,Consumer Discretionary,BBB+,BBB,0.06,0.0008,TWO_WAY,own,650.0,False,True
+MCD,McDonald's Corp,IG,IG bond book,Consumer Discretionary,BBB+,BBB,0.06,0.0008,TWO_WAY,own,550.0,False,True
+DHI,DR Horton Inc,IG,IG bond book,Consumer Discretionary,BBB+,BBB,0.06,0.0008,TWO_WAY,own,500.0,False,True
+TGT,Target Corp,IG,IG bond book,Consumer Staples,A,A,0.03,0.0005,TWO_WAY,own,1000.0,False,True
+WMT,Walmart Inc,IG,IG bond book,Consumer Staples,AA,AA,0.02,0.0003,TWO_WAY,own,2000.0,False,True
+GIS,General Mills Inc,IG,IG bond book,Consumer Staples,BBB,BBB,0.06,0.0013,TWO_WAY,own,1000.0,False,True
+CPB,Campbell's Company/The,IG,IG bond book,Consumer Staples,BBB-,BBB,0.06,0.002,TWO_WAY,own,550.0,False,True
+TSN,Tyson Foods Inc,IG,IG bond book,Consumer Staples,BBB,BBB,0.06,0.0013,TWO_WAY,own,500.0,False,True
+KHC,Kraft Heinz Foods Co,IG,IG bond book,Consumer Staples,BBB,BBB,0.06,0.0013,TWO_WAY,proxy,500.0,False,True
+COP,ConocoPhillips,IG,IG bond book,Energy,A-,A,0.03,0.0005,SHARED_CURVE,own,650.0,False,False
+MPC,Marathon Petroleum Corp,IG,IG bond book,Energy,BBB,BBB,0.06,0.0013,TWO_WAY,own,1100.0,False,True
+ENBCN,Enbridge Inc,IG,IG bond book,Energy,BBB,BBB,0.06,0.0013,TWO_WAY,own,1000.0,False,True
+DVN,Devon Energy Corp,IG,IG bond book,Energy,BBB,BBB,0.06,0.0013,TWO_WAY,own,674.611,False,True
+CNQCN,Canadian Natural Resources Ltd,IG,IG bond book,Energy,BBB+,BBB,0.06,0.0008,TWO_WAY,own,500.0,False,True
+TRPCN,TransCanada PipeLines Ltd,IG,IG bond book,Energy,BBB,BBB,0.06,0.0013,TWO_WAY,proxy,1250.0,False,True
+OVV,Ovintiv Inc,IG,IG bond book,Energy,BBB-,BBB,0.06,0.002,SINGLE,own,500.0,False,False
+MET,MetLife Inc,IG,IG bond book,Financials,A-,A,0.03,0.0005,TWO_WAY,own,600.0,True,True
+PRU,Prudential Financial Inc,IG,IG bond book,Financials,A-,A,0.03,0.0005,TWO_WAY,own,500.0,True,True
+ALLY,Ally Financial Inc,IG,IG bond book,Financials,BBB-,BBB,0.06,0.002,TWO_WAY,own,750.0,True,True
+AIG,American International Group I,IG,IG bond book,Financials,BBB+,BBB,0.06,0.0008,TWO_WAY,own,625.0,True,True
+RDN,Radian Group Inc,IG,IG bond book,Financials,BBB-,BBB,0.06,0.002,TWO_WAY,own,625.0,True,True
+BMY,Bristol-Myers Squibb Co,IG,IG bond book,Health Care,A,A,0.03,0.0005,TWO_WAY,own,1750.0,False,True
+PFE,Pfizer Inc,IG,IG bond book,Health Care,A,A,0.03,0.0005,TWO_WAY,own,1000.0,False,True
+TMO,Thermo Fisher Scientific Inc,IG,IG bond book,Health Care,A-,A,0.03,0.0005,SINGLE,own,1200.0,False,False
+JNJ,Johnson & Johnson,IG,IG bond book,Health Care,AAA,AAA,0.005,0.0003,TWO_WAY,own,1150.0,False,True
+BAX,Baxter International Inc,IG,IG bond book,Health Care,BBB-,BBB,0.06,0.002,TWO_WAY,own,1304.637,False,True
+AMGN,Amgen Inc,IG,IG bond book,Health Care,BBB+,BBB,0.06,0.0008,TWO_WAY,own,986.622,False,True
+MCK,McKesson Corp,IG,IG bond book,Health Care,BBB+,BBB,0.06,0.0008,TWO_WAY,own,650.0,False,True
+CAH,Cardinal Health Inc,IG,IG bond book,Health Care,BBB,BBB,0.06,0.0013,TWO_WAY,own,600.0,False,True
+DGX,Quest Diagnostics Inc,IG,IG bond book,Health Care,BBB+,BBB,0.06,0.0008,TWO_WAY,own,550.0,False,True
+HON,Honeywell International Inc,IG,IG bond book,Industrials,A,A,0.03,0.0005,TWO_WAY,own,1496.188,False,True
+GE,General Electric Co,IG,IG bond book,Industrials,A-,A,0.03,0.0005,TWO_WAY,own,1323.866,False,True
+UNP,Union Pacific Corp,IG,IG bond book,Industrials,A-,A,0.03,0.0005,TWO_WAY,own,1250.0,False,True
+BA,Boeing Co/The,IG,IG bond book,Industrials,BBB-,BBB,0.06,0.002,TWO_WAY,own,1400.0,False,True
+CSX,CSX Corp,IG,IG bond book,Industrials,BBB+,BBB,0.06,0.0008,TWO_WAY,own,950.0,False,True
+R,Ryder System Inc,IG,IG bond book,Industrials,BBB+,BBB,0.06,0.0008,TWO_WAY,own,500.0,False,True
+EMN,Eastman Chemical Co,IG,IG bond book,Materials,BBB,BBB,0.06,0.0013,TWO_WAY,own,600.0,False,True
+FCX,Freeport-McMoRan Inc,IG,IG bond book,Materials,BBB-,BBB,0.06,0.002,SHARED_CURVE,own,593.307,False,False
+AMD,Advanced Micro Devices Inc,IG,IG bond book,Technology,A,A,0.03,0.0005,TWO_WAY,own,1500.0,False,True
+IBM,International Business Machine,IG,IG bond book,Technology,A-,A,0.03,0.0005,TWO_WAY,own,500.0,False,True
+NVDA,NVIDIA Corp,IG,IG bond book,Technology,AA,AA,0.02,0.0003,SINGLE,own,4000.0,False,False
+MSFT,Microsoft Corp,IG,IG bond book,Technology,AAA,AAA,0.005,0.0003,TWO_WAY,own,1500.0,False,True
+MSI,Motorola Solutions Inc,IG,IG bond book,Technology,BBB,BBB,0.06,0.0013,TWO_WAY,own,850.0,False,True
+ARW,Arrow Electronics Inc,IG,IG bond book,Technology,BBB-,BBB,0.06,0.002,TWO_WAY,own,500.0,False,True
+INTC,Intel Corp,IG,IG bond book,Technology,BBB,BBB,0.06,0.0013,SHARED_CURVE,own,1250.0,False,False
+ORCL,Oracle Corp,IG,IG bond book,Technology,BBB-,BBB,0.06,0.002,SHARED_CURVE,own,1250.0,False,False
+AEP,American Electric Power Co Inc,IG,IG bond book,Utilities,BBB,BBB,0.06,0.0013,TWO_WAY,own,500.0,False,True
+AES,AES Corp/The,IG,IG bond book,Utilities,BBB-,BBB,0.06,0.002,SHARED_CURVE,own,800.0,False,False
+SRE,Sempra,IG,IG bond book,Utilities,BBB,BBB,0.06,0.0013,SHARED_CURVE,own,700.0,False,False
+EXC,Exelon Corp,IG,IG bond book,Utilities,BBB,BBB,0.06,0.0013,SHARED_CURVE,own,600.0,False,False
+GTN,Gray Media Inc,HY,HY bond book,Communications,B-,B,0.3,0.0502,SHARED_CURVE,own,1198.179,False,False
+CHTR,CCO Holdings LLC,HY,HY bond book,Communications,B+,B,0.3,0.018,SHARED_CURVE,proxy,1200.0,False,False
+SKYD,Paramount Global,HY,HY bond book,Communications,B,B,0.3,0.0261,SHARED_CURVE,proxy,1000.0,False,False
+UNITUS,Uniti Group LLC,HY,HY bond book,Communications,B-,B,0.3,0.0502,SHARED_CURVE,proxy,700.0,False,False
+NXST,Nexstar Media Inc,HY,HY bond book,Communications,BB-,BB,0.15,0.0085,SINGLE,proxy,1725.0,False,False
+GT,Goodyear Tire & Rubber Co/The,HY,HY bond book,Consumer Discretionary,B+,B,0.3,0.018,TWO_WAY,own,550.0,False,True
+NWL,Newell Brands Inc,HY,HY bond book,Consumer Discretionary,B+,B,0.3,0.018,TWO_WAY,own,500.0,False,True
+CZR,Caesars Entertainment Inc,HY,HY bond book,Consumer Discretionary,B,B,0.3,0.0261,SINGLE,own,1100.0,False,False
+MGM,MGM Resorts International,HY,HY bond book,Consumer Discretionary,B+,B,0.3,0.018,SINGLE,own,750.0,False,False
+NCLH,NCL Corp Ltd,HY,HY bond book,Consumer Discretionary,B+,B,0.3,0.018,SINGLE,proxy,950.0,False,False
+AXL,American Axle & Manufacturing,HY,HY bond book,Consumer Discretionary,B+,B,0.3,0.018,SHARED_CURVE,proxy,600.0,False,False
+F,Ford Motor Co,IG,HY bond book,Consumer Discretionary,BB+,BB,0.15,0.0026,TWO_WAY,own,1250.0,False,True
+YUM,Yum! Brands Inc,HY,HY bond book,Consumer Discretionary,BB,BB,0.15,0.0043,TWO_WAY,own,1100.0,False,True
+GAP,Gap Inc/The,HY,HY bond book,Consumer Discretionary,BB,BB,0.15,0.0043,TWO_WAY,own,750.0,False,True
+WHR,Whirlpool Corp,HY,HY bond book,Consumer Discretionary,BB-,BB,0.15,0.0085,TWO_WAY,own,600.0,False,True
+M,Macy's Inc,HY,HY bond book,Consumer Discretionary,BB+,BB,0.15,0.0026,TWO_WAY,own,500.0,False,True
+BLDR,Builders FirstSource Inc,HY,HY bond book,Consumer Discretionary,BB,BB,0.15,0.0043,SINGLE,own,1300.0,False,False
+CCL,Carnival Corp Ltd,IG,HY bond book,Consumer Discretionary,BB+,BB,0.15,0.0026,SHARED_CURVE,own,1000.0,False,False
+LW,Lamb Weston Holdings Inc,HY,HY bond book,Consumer Staples,BB,BB,0.15,0.0043,SHARED_CURVE,own,700.0,False,False
+RIG,Transocean International Ltd,HY,HY bond book,Energy,B-,B,0.3,0.0502,SHARED_CURVE,proxy,900.0,False,False
+NBR,Nabors Industries Inc,HY,HY bond book,Energy,B,B,0.3,0.0261,SHARED_CURVE,proxy,550.0,False,False
+SM,SM Energy Co,HY,HY bond book,Energy,BB-,BB,0.15,0.0085,SINGLE,own,1350.0,False,False
+OXY,Occidental Petroleum Corp,IG,HY bond book,Energy,BB+,BB,0.15,0.0026,SHARED_CURVE,own,869.55,False,False
+MUR,Murphy Oil Corp,HY,HY bond book,Energy,BB,BB,0.15,0.0043,SHARED_CURVE,own,600.0,False,False
+PFSI,PennyMac Financial Services In,HY,HY bond book,Financials,B+,B,0.3,0.018,SINGLE,own,500.0,False,False
+SVC,Service Properties Trust,HY,HY bond book,Financials,B-,B,0.3,0.0502,SHARED_CURVE,own,500.0,False,False
+NAVI,Navient Corp,HY,HY bond book,Financials,BB-,BB,0.15,0.0085,TWO_WAY,own,500.0,False,True
+IRM,Iron Mountain Inc,HY,HY bond book,Financials,BB-,BB,0.15,0.0085,SHARED_CURVE,own,1100.0,False,False
+OMF,OneMain Finance Corp,HY,HY bond book,Financials,BB,BB,0.15,0.0043,SHARED_CURVE,proxy,750.0,False,False
+THC,Tenet Healthcare Corp,HY,HY bond book,Health Care,BB,BB,0.15,0.0043,TWO_WAY,own,750.0,False,True
+MOH,Molina Healthcare Inc,HY,HY bond book,Health Care,BB-,BB,0.15,0.0085,SINGLE,own,750.0,False,False
+DVA,DaVita Inc,HY,HY bond book,Health Care,BB,BB,0.15,0.0043,SHARED_CURVE,own,1500.0,False,False
+URI,United Rentals North America I,HY,HY bond book,Industrials,BB+,BB,0.15,0.0026,SHARED_CURVE,proxy,750.0,False,False
+CLF,Cleveland-Cliffs Inc,HY,HY bond book,Materials,B+,B,0.3,0.018,SINGLE,own,850.0,False,False
+OLN,Olin Corp,HY,HY bond book,Materials,BB,BB,0.15,0.0043,TWO_WAY,own,515.321,False,True
+BALL,Ball Corp,HY,HY bond book,Materials,BB+,BB,0.15,0.0026,SHARED_CURVE,own,850.0,False,False
+AVNT,Avient Corp,HY,HY bond book,Materials,BB,BB,0.15,0.0043,SHARED_CURVE,own,650.0,False,False
+AMKR,Amkor Technology Inc,HY,HY bond book,Technology,BB,BB,0.15,0.0043,TWO_WAY,own,500.0,False,True
+NRG,NRG Energy Inc,HY,HY bond book,Utilities,BB,BB,0.15,0.0043,TWO_WAY,own,1030.0,False,True
+VST,Vistra Operations Co LLC,IG,HY bond book,Utilities,BB+,BB,0.15,0.0026,SINGLE,proxy,1450.0,False,False
+AXP,American Express Co,IG,Financials CDS block only,Financials,A-,A,0.03,0.0005,SHARED_CURVE,own,1000.0,True,False
+LNC,Lincoln National Corp,IG,Financials CDS block only,Financials,BBB,BBB,0.06,0.0013,TWO_WAY,own,500.0,True,True
+PNC,PNC Financial Services Group I,IG,Financials CDS block only,Financials,A-,A,0.03,0.0005,SHARED_CURVE,own,2000.0,True,False
+ALL,Allstate Corp/The,IG,Financials CDS block only,Financials,BBB+,BBB,0.06,0.0008,TWO_WAY,own,600.0,True,True
+COF,Capital One Financial Corp,IG,Financials CDS block only,Financials,BBB+,BBB,0.06,0.0008,SHARED_CURVE,own,750.0,True,False
