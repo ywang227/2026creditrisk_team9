@@ -19,10 +19,22 @@ import pandas as pd
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from core import (DEFAULT_SEED, compare_equity_correlations, load_inputs,
+from core import (CONFIDENCE, DEFAULT_SEED, compare_equity_correlations, load_inputs,
                   loading_summary, run_model, save_results, scale_loadings,
                   stress_2020_loadings, validate_inputs, var_es)
-SCENARIOS = ["base", "lgd75", "load_up25", "load_down25", "load_2020"]
+
+# Each named scenario is (recovery, universe transform). The transform takes the
+# published universe plus the weekly equity table and returns the universe to
+# simulate; None means simulate it unchanged. Pair A's concentration and fallen
+# angel experiments belong here as extra entries, not as new branches in main().
+SCENARIOS = {
+    "base": (0.40, None),
+    "lgd75": (0.25, None),  # 25% recovery and 75% LGD are the same sensitivity.
+    "load_up25": (0.40, lambda universe, equity: scale_loadings(universe, 1.25)),
+    "load_down25": (0.40, lambda universe, equity: scale_loadings(universe, 0.75)),
+    "load_2020": (0.40, lambda universe, equity: stress_2020_loadings(universe, equity)),
+}
+NEEDS_EQUITY = {"load_2020"}
 
 
 def convergence_table(losses):
@@ -35,18 +47,18 @@ def convergence_table(losses):
     return pd.DataFrame(rows)
 
 
-def save_plots(result, output_dir):
+def save_plots(result, output_dir, label):
     convergence = convergence_table(result["losses"])
-    convergence.to_csv(output_dir / "convergence_GAUSS_base.csv", index=False)
+    convergence.to_csv(output_dir / f"convergence_GAUSS_{label}.csv", index=False)
     fig, ax = plt.subplots(figsize=(7, 4))
-    for column, label in [("var_usd", "VaR 99.9%"), ("es_usd", "ES 99.9%")]:
-        ax.plot(convergence.n_sims, convergence[column] / 1e6, "o-", label=label)
+    for column, series_label in [("var_usd", "VaR 99.9%"), ("es_usd", "ES 99.9%")]:
+        ax.plot(convergence.n_sims, convergence[column] / 1e6, "o-", label=series_label)
     ax.set(xlabel="Number of scenarios", ylabel="USD millions",
            title="Gaussian capital convergence")
     ax.legend()
     ax.grid(alpha=0.2)
     fig.tight_layout()
-    fig.savefig(output_dir / "convergence_GAUSS_base.png", dpi=180)
+    fig.savefig(output_dir / f"convergence_GAUSS_{label}.png", dpi=180)
     plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(7, 4))
@@ -54,8 +66,40 @@ def save_plots(result, output_dir):
     ax.barh(top.issuer_id, top.contribution_usd / 1e6)
     ax.set(xlabel="ES contribution in USD millions", title="Largest Gaussian tail contributors")
     fig.tight_layout()
-    fig.savefig(output_dir / "top_issuers_GAUSS_base.png", dpi=180)
+    fig.savefig(output_dir / f"top_issuers_GAUSS_{label}.png", dpi=180)
     plt.close(fig)
+
+
+def override_suffix(recovery, loading_mult):
+    """Tag ad-hoc stress runs so they cannot overwrite the published scenario files."""
+    parts = []
+    if recovery is not None:
+        parts.append(f"rec{round(recovery * 100)}")
+    if loading_mult is not None:
+        parts.append(f"mult{round(loading_mult * 100)}")
+    return "".join(f"_{part}" for part in parts)
+
+
+def print_capital(summaries):
+    """One readable capital block, so a stress run needs no CSV reading."""
+    first = summaries[0]
+    print("\n" + "=" * 72)
+    print(f"99.9% capital = VaR, {first['n_sims']:,} scenarios, seed {first['seed']}")
+    print("=" * 72)
+    print(f"{'scenario':<26}{'capital (VaR)':>16}{'ES':>16}{'ES / VaR':>10}")
+    for info in summaries:
+        print(f"{info['scenario']:<26}{info['var_usd'] / 1e6:>14,.3f}mm"
+              f"{info['es_usd'] / 1e6:>14,.3f}mm{info['es_usd'] / info['var_usd']:>10.3f}")
+    if len(summaries) == 1:
+        info = summaries[0]
+        print(f"\n  recovery {info['recovery']:.0%}, LGD {1 - info['recovery']:.0%}"
+              f", confidence {info['confidence']:.3%}")
+        print(f"  VaR 95% bootstrap CI  [{info['ci_lo_usd'] / 1e6:,.3f}mm,"
+              f" {info['ci_hi_usd'] / 1e6:,.3f}mm]")
+        print(f"  ES  95% bootstrap CI  [{info['es_ci_lo_usd'] / 1e6:,.3f}mm,"
+              f" {info['es_ci_hi_usd'] / 1e6:,.3f}mm]")
+        print("  Bootstrap intervals are not reproducible across platforms; see README.")
+    print("=" * 72)
 
 
 def main():
@@ -63,11 +107,17 @@ def main():
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data_v1")
     parser.add_argument("--positions", type=Path, help="Optional scenario/hedge positions CSV")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "results")
-    parser.add_argument("--scenario", choices=SCENARIOS + ["all"], default="base")
+    parser.add_argument("--scenario", choices=list(SCENARIOS) + ["all"], default="base")
     parser.add_argument("--n-sims", type=int, default=1_000_000)
     parser.add_argument("--n-bootstrap", type=int, default=200)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--batch-size", type=int, default=10_000)
+    parser.add_argument("--recovery", type=float,
+                        help="Override the scenario's recovery, e.g. 0.30 for 70%% LGD")
+    parser.add_argument("--loading-mult", type=float,
+                        help="Scale a and b by this factor on top of the scenario")
+    parser.add_argument("--confidence", type=float, default=CONFIDENCE,
+                        help="Tail probability for VaR and ES (default 0.999)")
     args = parser.parse_args()
     universe, positions = load_inputs(args.data_dir)
     if args.positions is not None:
@@ -76,32 +126,33 @@ def main():
     args.output_dir.mkdir(parents=True, exist_ok=True)
     loading_summary(universe).to_csv(args.output_dir / "loading_summary.csv", index=False)
 
-    scenarios = SCENARIOS if args.scenario == "all" else [args.scenario]
+    suffix = override_suffix(args.recovery, args.loading_mult)
+    scenarios = list(SCENARIOS) if args.scenario == "all" else [args.scenario]
     equity_path = args.data_dir / "inputs" / "equity_weekly.csv"
     equity = None
     if equity_path.exists():
         equity = pd.read_csv(equity_path, parse_dates=["date"]).set_index("date")
         pairs = compare_equity_correlations(universe, equity)
         pairs.to_csv(args.output_dir / "equity_correlation_pairs.csv", index=False)
-    if "load_2020" in scenarios and equity is None:
-        raise ValueError("load_2020 requires inputs/equity_weekly.csv")
+    if equity is None and NEEDS_EQUITY.intersection(scenarios):
+        raise ValueError(f"{sorted(NEEDS_EQUITY)} require inputs/equity_weekly.csv")
 
     summaries = []
     for scenario in scenarios:
-        changed = universe
-        recovery = 0.40
-        if scenario == "lgd75":
-            recovery = 0.25  # 25% recovery and 75% LGD are the same sensitivity.
-        elif scenario == "load_up25":
-            changed = scale_loadings(universe, 1.25)
-        elif scenario == "load_down25":
-            changed = scale_loadings(universe, 0.75)
-        elif scenario == "load_2020":
-            changed = stress_2020_loadings(universe, equity)
-            changed.to_csv(args.output_dir / "loadings_2020.csv", index=False)
-        print(f"Running {scenario}: {args.n_sims:,} scenarios, seed {args.seed}", flush=True)
-        result = run_model(changed, positions, scenario=scenario, recovery=recovery,
-                           n_sims=args.n_sims, seed=args.seed,
+        recovery, transform = SCENARIOS[scenario]
+        changed = universe if transform is None else transform(universe, equity)
+        # Command line overrides apply on top of the named scenario.
+        if args.recovery is not None:
+            recovery = args.recovery
+        if args.loading_mult is not None:
+            changed = scale_loadings(changed, args.loading_mult)
+        label = f"{scenario}{suffix}"
+        if scenario == "load_2020":
+            changed.to_csv(args.output_dir / f"loadings_2020{suffix}.csv", index=False)
+        print(f"Running {label}: {args.n_sims:,} scenarios, seed {args.seed}, "
+              f"recovery {recovery:.0%}", flush=True)
+        result = run_model(changed, positions, scenario=label, recovery=recovery,
+                           n_sims=args.n_sims, seed=args.seed, confidence=args.confidence,
                            n_bootstrap=args.n_bootstrap, batch_size=args.batch_size)
         result["summary"]["run_utc"] = datetime.now(timezone.utc).isoformat()
         result["summary"]["positions_source"] = str(args.positions or args.data_dir / "portfolio.csv")
@@ -110,15 +161,16 @@ def main():
         print(f"  VaR ${result['summary']['var_usd']:,.0f}; ES ${result['summary']['es_usd']:,.0f}",
               flush=True)
         if scenario == "base":
-            save_plots(result, args.output_dir)
+            save_plots(result, args.output_dir, label)
         # Do not retain scenario loss arrays in the combined result table.
         del result
     combined = pd.DataFrame(summaries)
-    combined.to_csv(args.output_dir / "gaussian_summary.csv", index=False)
-    if "base" in combined.scenario.values:
-        baseline = combined.loc[combined.scenario == "base", "capital_usd"].iloc[0]
+    baseline_label = f"base{suffix}"
+    if baseline_label in combined.scenario.values:
+        baseline = combined.loc[combined.scenario == baseline_label, "capital_usd"].iloc[0]
         combined["change_vs_base_usd"] = combined.capital_usd - baseline
-        combined.to_csv(args.output_dir / "gaussian_summary.csv", index=False)
+    combined.to_csv(args.output_dir / f"gaussian_summary{suffix}.csv", index=False)
+    print_capital(summaries)
 
 
 if __name__ == "__main__":
