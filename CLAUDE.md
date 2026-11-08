@@ -4,77 +4,94 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-MF772 (BU credit-risk course) group project, Pair B deliverable: a **default-only Gaussian
-copula** credit-risk engine over a 115-position / 105-issuer corporate book drawn from
-CDX.NA.IG/HY series 47. Computes one-year 99.9% VaR and ES, bootstrap confidence intervals,
-issuer/block ES attribution, incremental VaR, sensitivity scenarios, and numerical validation.
+MF772 (BU credit-risk course) group project, Team 9. Three models share this repository:
+Part A standardised approach (SA), Part B Gaussian copula, Part C Student-t copula. The book is
+115 positions / 105 issuers drawn from a 225-name CDX.NA.IG/HY series 47 universe, valuation date
+2026-10-14.
 
-Not a git repo; no build system, packaging, or linter — plain top-level Python modules run as
-scripts. Project prose (`README.md`, `data_v1/README.md`, `docs/*.pdf`) is in Chinese; code and
-docstrings are in English. Keep that split.
+**Only Part B is implemented.** Part A has no code and no results; Part C's `model="T"` raises
+`NotImplementedError` by design. `part_a_sa/README.md` and `part_c_t/README.md` say what goes
+where — read them before adding anything to either part.
 
-## Environment caveat
+Group remote: `https://github.com/ywang227/2026creditrisk_team9` (private). Project prose
+(`README.md`, `data_v1/README.md`, `part_*/README.md`, `docs/`) is in Chinese; code and docstrings
+are in English. Keep that split.
 
-The published results were produced on Windows with Python 3.13.9 / NumPy 2.4.1 / pandas 3.0.0 /
-SciPy 1.17.0 (see `results/run_environment.json`, which also pins input SHA-256 hashes). The only
-interpreter on this machine is Python 3.9 **without pandas/numpy/scipy installed**, so nothing
-here runs until deps are installed (`python -m pip install -r requirements.txt`). Do not report a
-`ModuleNotFoundError` as a code defect.
+No build system, packaging, or linter — plain modules run as scripts, with `sys.path` set from the
+repository root.
+
+## Layout and the import rule
+
+```
+core/          shared interface: __init__.py (public API), copula.py, correlation_checks.py
+part_a_sa/     Part A runner + notebook                        (README only, so far)
+part_b_gauss/  run_gauss.py, validate_gauss.py, exploration notebook
+part_c_t/      Part C runner + notebook                        (README only, so far)
+data_v1/       published read-only data package
+results/       all three models' outputs: results_<model>_<scenario>.csv
+tests/         test_copula.py (engine rules), test_regression.py (published numbers)
+```
+
+**Always import from `core`, never from `core.copula` or `core.correlation_checks`.**
+`core/__init__.py` is the single public surface, so the package internals can be reorganised
+without touching the parts. Runners and tests do:
+
+```python
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from core import load_inputs, run_model, save_results
+```
+
+**Part C's Student-t engine does not go in `part_c_t/`.** `core/copula.py` is the shared engine;
+the T work is two branches inside `default_thresholds()` and `draw_latent_variables()`, and a test
+pins the current `NotImplementedError`. `part_c_t/README.md` spells out both branches, including
+the one thing that is easy to get wrong: the chi-square scale is shared across every issuer in a
+scenario row, never drawn per issuer.
+
+## Environment
+
+Run everything with the `llm311` conda env — it matches the published library versions and needs
+no installs:
+
+```bash
+PY=~/anaconda3/envs/llm311/bin/python     # numpy 2.4.4, pandas 3.0.2, scipy 1.17.1, nbconvert
+```
+
+The system Python 3.9 has none of the dependencies. The published results came from Windows with
+Python 3.13.9 / numpy 2.4.1 / pandas 3.0.0 / scipy 1.17.0. Other conda envs (`dl`, `6.86x`,
+`pyfinance`) are pandas 2.x — fine for browsing the notebook interactively, not for producing
+numbers.
 
 ## Commands
 
 ```bash
-python -m pip install -r requirements.txt           # add -r requirements-notebook.txt for Jupyter
+$PY part_b_gauss/run_gauss.py                       # base scenario, 1,000,000 sims, seed 772
+$PY part_b_gauss/run_gauss.py --scenario all        # base, lgd75, load_up25, load_down25, load_2020
+$PY part_b_gauss/run_gauss.py --n-sims 20000 --n-bootstrap 30 --output-dir results/smoke
+$PY part_b_gauss/validate_gauss.py                  # 5 numerical checks; exits 1 if any fail
 
-python run_gaussian.py                              # base scenario, 1,000,000 sims, seed 772
-python run_gaussian.py --scenario all               # base, lgd75, load_up25, load_down25, load_2020
-python run_gaussian.py --n-sims 20000 --n-bootstrap 30 --output-dir results/smoke   # fast smoke run
-python validate_gaussian.py                         # 5 numerical checks; exits 1 if any fail
-python -m unittest discover -s tests -v             # 14 unit tests
-python -m unittest tests.test_copula.TailTests.test_discrete_var_and_fractional_tail_mass  # single test
+$PY -m unittest discover -s tests                   # 19 tests, ~3s
+MF772_SLOW=1 $PY -m unittest tests.test_regression  # reproduce the 1M numbers, ~40s
+$PY -m unittest tests.test_copula.TailTests.test_discrete_var_and_fractional_tail_mass  # one test
 ```
 
-Other `run_gaussian.py` flags: `--data-dir`, `--positions` (alternative position CSV for
-concentration/hedge experiments), `--output-dir`, `--seed`, `--batch-size`. Reruns overwrite
-same-named files in `results/`. Only `--scenario base` writes the convergence/top-issuer plots.
-`load_2020` requires `data_v1/inputs/equity_weekly.csv`.
+Ad-hoc stress runs need no code change — the model parameters are flags, and the run prints a
+capital block:
 
-A full 5-scenario run is ~5 × 1M sims × 225 issuers; use the smoke flags while iterating and only
-do the 1M run when producing reportable numbers.
+```bash
+$PY part_b_gauss/run_gauss.py --recovery 0.30 --loading-mult 1.5 --n-sims 200000
+```
 
-## Architecture
+An override tags the scenario label (`base_rec30_mult150`), so such a run cannot overwrite a
+published file even without `--output-dir`. Named scenarios live in the `SCENARIOS` table at the
+top of `run_gauss.py`; a new scenario is one table entry, not a new branch.
 
-The pipeline is **inputs → issuer losses → default simulation → risk measures → CSV**, and
-`copula.py` is written to be read in that order.
-
-- **`copula.py`** — the whole engine, consumed by every other module and the designated public
-  interface for teammates (`load_inputs` → `run_model` → `save_results`; `run_model` returns
-  `{"summary": dict, "issuers": DataFrame, "blocks": DataFrame, "losses": ndarray}`).
-  `validate_inputs()` is the gate: it fails loudly rather than silently dropping issuers, and is
-  re-run inside `prepare_issuers()`.
-- **`run_gaussian.py`** — CLI orchestration only: scenario construction (recovery override or
-  `scale_loadings`/`stress_2020_loadings`), per-scenario `run_model` calls, convergence table,
-  matplotlib plots (Agg backend), combined `gaussian_summary.csv`.
-- **`correlation_checks.py`** — pure diagnostics returning DataFrames: `implied_correlation`
-  (theoretical latent correlation), `loading_summary`, `compare_equity_correlations` (model vs.
-  pairwise-complete weekly equity correlations), `stress_2020_loadings` (re-fit a/b on calendar
-  2020 with peer-median fallback).
-- **`validate_gaussian.py`** — numerical verification of the *simulation*, not of the economics:
-  marginal PD z-scores, latent correlation vs. theory, Vasicek asymptotic + finite-granularity
-  comparison, and a 10-name end-to-end run. Writes `validation_checks.csv`, `validation_pd.csv`,
-  `validation_latent_correlation.csv`.
-- **`Gaussian_Copula_Exploration.ipynb`** — 17-section Chinese-language walkthrough that
-  **re-implements the core computations inline and imports none of the `.py` files**. It is a
-  parallel copy, so any change to model logic in `copula.py` must be mirrored there or the two
-  diverge. Its outputs go to `results/notebook/`.
-- **`tests/test_copula.py`** — unit tests pin the exact numerical conventions below (hand-computed
-  loss values, discrete ES boundary arithmetic, batch-size invariance, the reserved T interface).
-  Treat them as the specification.
+A full 5-scenario 1M run is ~70s plus bootstrap; use the smoke flags while iterating.
 
 ## Model conventions that must not be broken
 
-These are deliberate decisions documented in `README.md` and locked by tests; changing one changes
-published results.
+Deliberate decisions documented in `README.md` and locked by tests; changing one changes published
+results.
 
 - **Sign convention.** `direction` is default-risk direction, not buy/sell: `LONG` loses on
   default (own a bond, sold protection), `SHORT` gains (bought protection). `notional_usd` is
@@ -84,49 +101,67 @@ published results.
 - **Issuer netting before the default event.** All positions of an issuer are summed, then one
   default indicator is applied. Net losses may be **negative** (hedges) and must not be floored.
 - **The full 225-issuer universe is always kept, sorted by `issuer_id`, with sectors sorted**, so
-  that scenarios with different recoveries/loadings/positions share common random numbers. Never
-  drop issuers that currently have no position.
+  scenarios with different recoveries/loadings/positions share common random numbers. Never drop
+  issuers that currently have no position.
 - **`batch_size` must not alter the random stream.** `draw_latent_variables` draws one row per
-  scenario (`(size, 1 + n_sectors + n_issuers)`); batching only bounds temporary array size.
-  Normal and T-scale streams come from `SeedSequence(seed).spawn(2)`.
+  scenario; batching only bounds temporary array size. Normal and T-scale streams come from
+  `SeedSequence(seed).spawn(2)`.
 - **VaR/ES definition.** `capital_usd` *is* the 99.9% VaR with no expected-loss subtraction. VaR
   is the empirical inverse CDF; ES averages exactly the worst `(1-confidence)*N` observations with
   a fractional boundary observation, and `tail_weights()` splits weight evenly across tied
   boundary scenarios — this is what makes issuer and block `contribution_usd` sum exactly to ES.
   `incremental_var_usd` is leave-one-issuer-out VaR on the same scenarios and is **not** additive.
 - **Bootstrap** resamples the simulated loss distribution via multinomial counts on compressed
-  unique values (equivalent to the ordinary nonparametric bootstrap); the intervals capture Monte
-  Carlo error only, not PD/loading/recovery estimation error.
+  unique values; the intervals capture Monte Carlo error only, not PD/loading/recovery estimation
+  error.
+
+## Cross-platform reproducibility
+
+**VaR and ES reproduce across platforms; bootstrap intervals do not.** Measured 2026-11-08 under
+`llm311` on macOS, same code and seed: all five scenarios' VaR/ES match the published numbers to
+the reported three decimals, but base bootstrap CIs come out VaR [70.132, 72.428] /
+ES [92.634, 96.892] against the published Windows [70.132, 72.448] / [92.868, 96.630]. Issuer and
+block attribution differ at 1e-10..1e-8 USD (BLAS summation order in the matmul).
+
+So: pin VaR/ES in tests, never the intervals — `tests/test_regression.py` says this in its
+docstring, do not tighten it. Quote intervals only alongside the environment that produced them
+(`results/run_environment.json`, now written by the runner).
+
+## Notebook
+
+`part_b_gauss/Gaussian_Copula_Exploration.ipynb` is a 17-section Chinese walkthrough.
+**Sections 1–10 hand-write the engine on purpose** (one bond, then ten numbers) and a gate cell at
+the end of section 10 asserts those hand-written functions agree value-for-value with `core`.
+**Section 11 onward imports from `core` and `validate_gauss`.** If you change engine logic, the
+gate cell is what catches drift — do not delete it, and do not "simplify" sections 1–10 into
+imports.
+
+The notebook writes to `results/notebook/`, which is gitignored; the authoritative results are in
+`results/` itself. Re-executing it takes several minutes at `N_SIMS = 1_000_000`:
+
+```bash
+$PY -m nbconvert --to notebook --execute --inplace \
+  --ExecutePreprocessor.timeout=1800 part_b_gauss/Gaussian_Copula_Exploration.ipynb
+```
 
 ## Data discipline
 
-`data_v1/` is a **published, read-only snapshot** (valuation date 2026-10-14). Never edit its CSVs
-or regenerate them to "fix" a problem — report it so the data owner reruns
-`data_v1/scripts/` (`build_universe.py` → `estimate_nu.py` → `select_book.py` →
-`build_portfolio.py`, which expect `inputs/` copied to a sibling `data/` folder) and publishes v2.
+`data_v1/` is a **published, read-only snapshot** and **is tracked in git** — the data owner
+committed it that way, so do not gitignore it. Never edit its CSVs or regenerate them to "fix" a
+problem; report it so the owner reruns `data_v1/scripts/` (`build_universe.py` → `estimate_nu.py`
+→ `select_book.py` → `build_portfolio.py`, which expect `inputs/` copied to a sibling `data/`
+folder) and publishes v2. The "don't redistribute" rule in the README is about external
+submission, not this private group repo.
 
 - `universe.csv` — 225 issuers: `pd_1y`, loadings `a`/`b`, `sector`, `loading_source`, SA risk
   weights. `portfolio.csv` is the position file (the plan's `positions.csv` does not exist).
 - Known quirk: `portfolio.csv`'s `isin` column contains a stringified method object from a source
-  script bug. pandas still parses the file and the model ignores the column — leave it.
+  script bug, spanning several quoted lines. pandas parses it and the model ignores the column —
+  leave it.
 - Some v1 loadings are sector-peer medians rather than own-name regressions (`loading_source`);
   Communications (XLC) regressions start 2018-06-29, so "all loadings use ten years" is false.
 - `nu_estimate.csv` is key/value, not a one-row table:
   `pd.read_csv(..., index_col=0).iloc[:, 0].loc["nu_hat"]` ≈ 9.552.
-- `data_v1` contains licensed data — never commit, redistribute, or upload it (including
-  `2026creditrisk_team9-main.zip`). Share code, requirements, and cleared results only.
-
-## Student-t is a reserved stub
-
-`model="T"` raises `NotImplementedError` by design (Pair C's work), and a test asserts this.
-Implementing it means exactly two functions:
-
-1. `default_thresholds()` — `scipy.stats.t.ppf(pd_1y, df=nu)`, keeping target PDs unchanged.
-2. `draw_latent_variables()` — build the same correlated Gaussian latents, then divide **the whole
-   scenario row** by `sqrt(scale_rng.chisquare(nu) / nu)`; one shared scale per row, never per
-   issuer.
-
-Everything downstream (losses, VaR/ES, bootstrap, attribution, output) is reused as-is.
 
 ## Reference baseline (seed 772, 1M sims, 200 bootstrap, USD millions)
 
@@ -138,5 +173,5 @@ Everything downstream (losses, VaR/ES, bootstrap, attribution, output) is reused
 | load_down25 | 43.972 | 54.653 |
 | load_2020 | 146.460 | 205.584 |
 
-Base VaR bootstrap 95% CI [70.132, 72.448]; ES CI [92.868, 96.630]. If a refactor moves these
-numbers, the refactor changed the model.
+If a refactor moves these, the refactor changed the model. `MF772_SLOW=1` runs the test that
+checks them.

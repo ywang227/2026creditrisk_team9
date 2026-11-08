@@ -1,6 +1,42 @@
-# MF772 Gaussian copula 实现说明
+# MF772 Team 9 — 违约风险资本
 
-本部分实现 project plan 中 Pair B 负责的 Gaussian copula：一年违约模拟、99.9% VaR 和 ES、bootstrap 区间、发行人贡献、相关性检查和回收率测试。`copula.py` 同时作为后续 Student-t copula 和实验 runner 的公共接口。
+三个模型共用一个仓库：Part A 标准法（SA）、Part B Gaussian copula、Part C Student-t copula。
+本文件先说明仓库布局，再详细说明已完成的 Part B。
+
+## 仓库布局
+
+```
+core/              三个模型共用的接口；A/B/C 都从这里 import
+  __init__.py        公共 API 的唯一出口
+  copula.py          引擎：输入校验 → 发行人损失 → 违约模拟 → 风险度量
+  correlation_checks.py  因子模型诊断：理论相关性、载荷汇总、2020 载荷重估
+part_a_sa/         Part A 的 runner 和 notebook（见该目录 README）
+part_b_gauss/      Part B：run_gauss.py、validate_gauss.py、探索 notebook
+part_c_t/          Part C 的 runner 和 notebook（见该目录 README）
+data_v1/           已发布的只读数据包，估值日 2026-10-14
+results/           三个模型共用；文件名 results_<model>_<scenario>.csv
+tests/             unittest，一条命令跑全仓库
+docs/              proposal、data spec、project plan、实现说明
+```
+
+统一从 `core` 导入，不要从 `core.copula` 导入 —— 这样 `core/` 内部怎么组织都不影响调用方：
+
+```python
+import sys
+from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from core import load_inputs, run_model, save_results
+```
+
+**Part C 的 Student-t 引擎不在 `part_c_t/`。** `core/copula.py` 已经是 Gaussian 和
+Student-t 的共用引擎，T 的接入点只有 `default_thresholds()` 和 `draw_latent_variables()`
+里的两个分支，现在明确抛 `NotImplementedError`。详见 `part_c_t/README.md`。
+
+## Part B：Gaussian copula
+
+实现 project plan 中 Pair B 负责的部分：一年违约模拟、99.9% VaR 和 ES、bootstrap 区间、
+发行人贡献、相关性检查和回收率测试。
 
 代码使用普通函数、pandas 表格和 NumPy 数组，按“读数据 → 算发行人损失 → 模拟违约 → 计算风险 → 保存结果”的顺序组织。
 
@@ -8,7 +44,11 @@
 
 `Gaussian_Copula_Exploration.ipynb` 是按探索过程编排的完整版本：先查看真实数据，手算一笔债券与同名 CDS，再观察因子和违约标记，用十个数字理解 VaR/ES，之后才运行百万次模拟、bootstrap、敏感性分析及验证。每节包含中文解释和中间结果，已保留实际运行输出。
 
-Notebook 内包含全部核心计算代码，不依赖导入本项目的 `.py` 文件；仍需同级的 `data_v1` 数据包。安装并打开：
+Notebook 的前十节（手算一笔债券到用十个数字理解 VaR/ES）是从零手写推导，这是它的价值所在；
+第十节末尾有一道闸门，逐值断言手写实现与 `core` 的正式实现一致。**第十一节起改为 `from core import ...`**，
+不再平行维护第二套实现 —— 以前两边各有一份，验证层已经开始对不上（PD 表列名和数值都不同）。
+
+安装并打开：
 
 ```powershell
 python -m pip install -r requirements-notebook.txt
@@ -23,15 +63,17 @@ jupyter notebook Gaussian_Copula_Exploration.ipynb
 
 | 文件 | 作用 |
 | --- | --- |
-| `Gaussian_Copula_Exploration.ipynb` | 带中文探索过程、中间结果和图表的完整 Notebook |
-| `copula.py` | 公共模拟引擎、风险统计、发行人损失、CSV 输出 |
-| `run_gaussian.py` | Gaussian 基准和敏感性情景的运行入口 |
-| `correlation_checks.py` | 理论相关性、股票相关性比较、2020 年载荷重估 |
-| `validate_gaussian.py` | PD、潜变量相关性、Vasicek 和小账簿验证 |
+| `core/__init__.py` | 公共 API 的唯一出口，A/B/C 都从这里 import |
+| `core/copula.py` | 公共模拟引擎、风险统计、发行人损失、CSV 输出 |
+| `core/correlation_checks.py` | 理论相关性、股票相关性比较、2020 年载荷重估 |
+| `part_b_gauss/run_gauss.py` | Gaussian 基准、敏感性情景和临场压力测试的入口 |
+| `part_b_gauss/validate_gauss.py` | PD、潜变量相关性、Vasicek 和小账簿验证 |
+| `part_b_gauss/Gaussian_Copula_Exploration.ipynb` | 带中文探索过程、中间结果和图表的 Notebook |
 | `tests/test_copula.py` | 损失方向、离散 ES、接口和输入检查等单元测试 |
+| `tests/test_regression.py` | 钉住已发布的 VaR/ES，以及真实账簿上的不变量 |
 | `data_v1/universe.csv` | 全部 225 家发行人的 PD、载荷、行业等信息 |
 | `data_v1/portfolio.csv` | 基础账簿每笔头寸及其当前估值 |
-| `results/` | 运行得到的表格和图 |
+| `results/` | 运行得到的表格和图；`results/notebook/` 是 notebook 的产物，已 gitignore |
 
 ## 运行方法
 
@@ -39,22 +81,38 @@ jupyter notebook Gaussian_Copula_Exploration.ipynb
 
 ```powershell
 python -m pip install -r requirements.txt
-python run_gaussian.py
+python part_b_gauss/run_gauss.py
 ```
 
 默认参数是 1,000,000 次模拟、随机种子 772、99.9% 置信水平、200 次 bootstrap，基准回收率为 40%。先检查程序是否能运行时，可以降低模拟次数：
 
 ```powershell
-python run_gaussian.py --n-sims 20000 --n-bootstrap 30 --output-dir results/smoke
+python part_b_gauss/run_gauss.py --n-sims 20000 --n-bootstrap 30 --output-dir results/smoke
 ```
 
 小规模运行只适合检查代码流程，正式的 99.9% 尾部结果使用计划要求的 100 万次模拟。
 
 ```powershell
-python run_gaussian.py --scenario all
-python validate_gaussian.py
+python part_b_gauss/run_gauss.py --scenario all
+python part_b_gauss/validate_gauss.py
 python -m unittest discover -s tests -v
 ```
+
+回归测试默认跑快速部分（约 3 秒）。要复现已发布的 100 万次数字（约 40 秒）：
+
+```powershell
+MF772_SLOW=1 python -m unittest tests.test_regression -v
+```
+
+**临场压力测试**不必改代码，模型参数都在命令行上，并且会打印出 capital：
+
+```powershell
+python part_b_gauss/run_gauss.py --recovery 0.30 --loading-mult 1.5 --n-sims 200000
+```
+
+带 `--recovery` 或 `--loading-mult` 的运行会自动给情景名加后缀（如 `base_rec30_mult150`），
+不会覆盖 `results/` 里的正式文件。具名情景写在 `run_gauss.py` 顶部的 `SCENARIOS` 表里，
+新增情景加一行表项即可。
 
 `--scenario all` 依次运行以下情景；也可以用 `--scenario` 单独选择一项。
 
@@ -66,7 +124,7 @@ python -m unittest discover -s tests -v
 | `load_down25` | a、b 同时乘以 0.75 |
 | `load_2020` | 用 2020 年周收益重新估计载荷 |
 
-`load_2020` 需要 `data_v1/inputs/equity_weekly.csv`。`--data-dir`、`--output-dir`、`--seed` 和 `--batch-size` 可以调整输入目录、输出目录、种子和分批大小。重新运行会覆盖同名结果文件。
+`load_2020` 需要 `data_v1/inputs/equity_weekly.csv`。`--data-dir`、`--output-dir`、`--seed`、`--batch-size`、`--confidence` 可以调整输入目录、输出目录、种子、分批大小和置信水平。重新运行会覆盖同名结果文件。
 
 ## 损失如何计算
 
@@ -134,9 +192,27 @@ Bootstrap 对已模拟的组合损失分布重新抽样，输出百分位法 95%
 | load_down25 | 43.972 | 54.653 |
 | load_2020 | 146.460 | 205.584 |
 
-基准 VaR 的 bootstrap 95% 区间为 [70.132, 72.448]，ES 区间为 [92.868, 96.630] 百万美元。14 项单元测试和 5 项数值验证全部通过。完整中文说明见 `docs/Gaussian_Copula_Implementation_CN.pdf`。
+基准 VaR 的 bootstrap 95% 区间为 [70.132, 72.448]，ES 区间为 [92.868, 96.630] 百万美元。
+19 项单元测试（含回归测试）和 5 项数值验证全部通过。完整中文说明见
+`docs/Gaussian_Copula_Implementation_CN.pdf`。
 
-`validate_gaussian.py` 将结果写入 `validation_checks.csv`、`validation_pd.csv` 和 `validation_latent_correlation.csv`。检查内容包括模拟 PD 与目标 PD、潜变量样本相关性与理论相关性、均匀组合的 Vasicek 对照，以及十家发行人账簿的完整运行。单元测试另外检查确定性的计算细节。股票样本相关性与模型不完全一致是模型拟合差异，不应和随机数引擎是否正确混为一谈。
+### 跨平台可复现性
+
+**VaR 和 ES 跨平台可复现，bootstrap 区间不可。** 2026-11-08 在 macOS、Python 3.11.13 +
+numpy 2.4.4 / pandas 3.0.2 / scipy 1.17.1 下用同一份代码和种子 772 重跑，五个情景的
+99.9% VaR 和 ES 与上表逐一吻合到小数第三位；但基准 bootstrap 区间变成
+VaR [70.132, 72.428]、ES [92.634, 96.892] 百万美元，与 Windows 上的
+[70.132, 72.448]、[92.868, 96.630] 差 0.02–0.26 百万美元。
+
+同一台机器上重复运行完全一致，所以不是随机性问题。VaR 和 ES 只做比较和 `partition`，
+而 bootstrap 走 `rng.multinomial`，内部用到超越函数；一次抽样分叉后整条随机流就偏移。
+发行人和 block 的归因表也有 1e-10 ~ 1e-8 美元量级的差异，来自矩阵乘法在不同 BLAS 下的
+求和顺序。
+
+**报告里引用区间时必须注明产出环境**（见 `results/run_environment.json`）。
+`tests/test_regression.py` 因此只钉 VaR/ES，不钉区间 —— 钉了会在两个平台之间来回假失败。
+
+`part_b_gauss/validate_gauss.py` 将结果写入 `validation_checks.csv`、`validation_pd.csv` 和 `validation_latent_correlation.csv`。检查内容包括模拟 PD 与目标 PD、潜变量样本相关性与理论相关性、均匀组合的 Vasicek 对照，以及十家发行人账簿的完整运行。单元测试另外检查确定性的计算细节。股票样本相关性与模型不完全一致是模型拟合差异，不应和随机数引擎是否正确混为一谈。
 
 v1 中部分载荷来自同行中位数，而非该发行人自身回归；这些来源保存在 `loading_source`。Communications 使用 XLC，直接回归从 2018 年 6 月 29 日开始，实际为 433 周，不能表述为所有载荷均使用十年回归。股票相关性比较记录每对名称的实际周数和代理股票代码。
 
@@ -149,7 +225,7 @@ v1 中部分载荷来自同行中位数，而非该发行人自身回归；这�
 公共调用如下，返回普通字典，方便后续代码直接使用：
 
 ```python
-from copula import load_inputs, run_model, save_results
+from core import load_inputs, run_model, save_results
 
 universe, positions = load_inputs("data_v1")
 result = run_model(universe, positions, model="GAUSS", scenario="base",
@@ -160,7 +236,9 @@ save_results(result, "results")
 # result["losses"]: 每个模拟情景的组合损失数组
 ```
 
-目前 `model="T"` 明确抛出 `NotImplementedError`；尚未生成 Student-t 或 SA 结果。Student-t 接入只需完成 `default_thresholds()` 和 `draw_latent_variables()` 的 T 分支：
+目前 `model="T"` 明确抛出 `NotImplementedError`，并且 `tests/test_copula.py` 钉着这个行为；
+尚未生成 Student-t 或 SA 结果。Student-t 接入只需完成 **`core/copula.py` 里**
+`default_thresholds()` 和 `draw_latent_variables()` 的 T 分支（含代码片段的说明见 `part_c_t/README.md`）：
 
 1. 阈值改用 `scipy.stats.t.ppf(pd_1y, df=nu)`，保持目标 PD 不变。
 2. 先生成同样的相关 Gaussian 潜变量。每个情景用 `scale_rng.chisquare(nu)` 抽取一个独立值，将这一整行潜变量除以 `sqrt(chi2_draw / nu)`。同一行所有发行人共享这个缩放，不能每家单独抽取。
@@ -174,8 +252,10 @@ nu_values = pd.read_csv("data_v1/nu_estimate.csv", index_col=0).iloc[:, 0]
 nu = float(nu_values.loc["nu_hat"])  # 约 9.552036
 ```
 
-Pair A 后续提供的集中度或 CDS 对冲头寸，可以直接作为新的 `positions` 传入 `run_model()`，或用 `--positions` 读取；评级下调后的 PD 应修改 `universe` 副本中的 `pd_1y`。CDX 先拆成发行人 CDS 头寸，所有情景继续使用同一完整发行人集合。这些实验的具体选名和头寸构建仍由对应负责人完成。
+Pair A 后续提供的集中度或 CDS 对冲头寸，可以直接作为新的 `positions` 传入 `run_model()`，或用 `--positions` 读取；评级下调后的 PD 应修改 `universe` 副本中的 `pd_1y`。要把这些做成具名情景，在 `part_b_gauss/run_gauss.py` 顶部的 `SCENARIOS` 表里加一行即可，不用改控制流。CDX 先拆成发行人 CDS 头寸，所有情景继续使用同一完整发行人集合。这些实验的具体选名和头寸构建仍由对应负责人完成。
 
 ## 提交代码
 
-数据包含有许可数据。按 project plan 提交或分享时，只提交代码、依赖说明和获准分享的结果，不重新分发 `data_v1` 或包含原始数据的 ZIP。
+数据包含有许可数据。`data_v1/` 在组内这个 private 仓库里是被版本控制的（数据负责人就是这样
+发布的）；但按 project plan **对外**提交或分享时，只提交代码、依赖说明和获准分享的结果，
+不重新分发 `data_v1` 或包含原始数据的 ZIP。
