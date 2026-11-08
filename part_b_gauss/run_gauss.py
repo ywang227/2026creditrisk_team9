@@ -6,6 +6,9 @@ Examples:
     python part_b_gauss/run_gauss.py --n-sims 20000 --n-bootstrap 30
 """
 import argparse
+import hashlib
+import json
+import platform
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -15,6 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import scipy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -78,6 +82,37 @@ def override_suffix(recovery, loading_mult):
     if loading_mult is not None:
         parts.append(f"mult{round(loading_mult * 100)}")
     return "".join(f"_{part}" for part in parts)
+
+
+def write_run_environment(args, summaries, out_path):
+    """Record what produced these numbers, so a reader can tell runs apart.
+
+    Input hashes use posix keys so a Windows run and a macOS run of the same
+    data package produce the same JSON.
+    """
+    inputs = ["universe.csv", "portfolio.csv", "inputs/equity_weekly.csv"]
+    hashes = {}
+    for name in inputs:
+        path = args.data_dir / name
+        if path.exists():
+            hashes[f"{args.data_dir.name}/{name}"] = hashlib.sha256(
+                path.read_bytes()).hexdigest()
+    record = {
+        "python": platform.python_version(),
+        "platform": f"{platform.system()} {platform.machine()}",
+        "numpy": np.__version__,
+        "pandas": pd.__version__,
+        "scipy": scipy.__version__,
+        "matplotlib": matplotlib.__version__,
+        "seed": args.seed,
+        "n_sims_per_scenario": args.n_sims,
+        "n_bootstrap": args.n_bootstrap,
+        "confidence": args.confidence,
+        "scenarios": [info["scenario"] for info in summaries],
+        "run_utc": summaries[-1]["run_utc"],
+        "input_sha256": hashes,
+    }
+    out_path.write_text(json.dumps(record, indent=2) + "\n")
 
 
 def print_capital(summaries):
@@ -170,6 +205,7 @@ def main():
         baseline = combined.loc[combined.scenario == baseline_label, "capital_usd"].iloc[0]
         combined["change_vs_base_usd"] = combined.capital_usd - baseline
     combined.to_csv(args.output_dir / f"gaussian_summary{suffix}.csv", index=False)
+    write_run_environment(args, summaries, args.output_dir / f"run_environment{suffix}.json")
     print_capital(summaries)
 
 
