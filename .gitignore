@@ -1,1 +1,10 @@
 .DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+*.zip
+
+# Notebook 输出是可复现产物，权威结果在 results/ 根目录
+results/notebook/
