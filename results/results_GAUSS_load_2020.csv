@@ -1,0 +1,2 @@
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,run_utc,positions_source
+GAUSS,load_2020,146460009.41872758,146460009.41872758,205583725.02777848,0.4,0.999,1000000,772,200,,3124684.0220690537,3131195.678095794,143662583.81535393,149953247.5578057,200187119.34419748,210529696.00461763,2026-11-07T17:20:52.966925+00:00,C:\BU\MF772\group project main\data_v1\portfolio.csv

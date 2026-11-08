@@ -1,0 +1,6 @@
+check,observed,target,tolerance,passed
+marginal_pd_max_abs_z,3.000750281367239,0.0,6.0,True
+latent_correlation_max_abs_error,0.01666445752827997,0.0,0.03,True
+vasicek_asymptotic_var,0.08811796435186989,0.08731515967864281,0.012,True
+vasicek_finite_var,0.0906,0.08731515967864281,0.015,True
+ten_name_smoke_and_es_allocation,0.0,0.0,0.01,True
