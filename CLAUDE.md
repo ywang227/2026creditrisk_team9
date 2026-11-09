@@ -13,9 +13,12 @@ Part A standardised approach (SA), Part B Gaussian copula, Part C Student-t copu
 `NotImplementedError` by design. `part_a_sa/README.md` and `part_c_t/README.md` say what goes
 where — read them before adding anything to either part.
 
-Group remote: `https://github.com/ywang227/2026creditrisk_team9` (private). Project prose
-(`README.md`, `data_v1/README.md`, `part_*/README.md`, `docs/`) is in Chinese; code and docstrings
-are in English. Keep that split.
+Group remote: `https://github.com/ywang227/2026creditrisk_team9` (private).
+
+Language: `README.md`, `part_a_sa/README.md`, `part_c_t/README.md`, code and docstrings are in
+English. `data_v1/README.md` belongs to the data owner and stays in Chinese — do not translate it.
+The notebook's commentary is Chinese, since it is a teaching document; keep it that way unless
+asked.
 
 No build system, packaging, or linter — plain modules run as scripts, with `sys.path` set from the
 repository root.
