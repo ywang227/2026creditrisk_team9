@@ -8,3 +8,12 @@ venv/
 
 # Notebook 输出是可复现产物，权威结果在 results/ 根目录
 results/notebook/
+
+# LaTeX build artefacts (docs/*.tex is the source, docs/*.pdf is committed)
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.out
+*.toc
+*.log

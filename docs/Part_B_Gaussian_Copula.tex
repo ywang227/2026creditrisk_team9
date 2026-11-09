@@ -1,0 +1,1059 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{caption}
+
+\hypersetup{colorlinks=true, linkcolor=teal, urlcolor=teal, citecolor=teal}
+
+% Long \texttt{} paths must be allowed to break, or they overflow the margin.
+\setlength{\emergencystretch}{3em}
+
+\definecolor{codebg}{gray}{0.97}
+\definecolor{codekw}{RGB}{0,90,140}
+\definecolor{codestr}{RGB}{140,60,0}
+\definecolor{codecom}{RGB}{90,110,90}
+
+\lstdefinestyle{py}{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekw}\bfseries,
+  stringstyle=\color{codestr},
+  commentstyle=\color{codecom}\itshape,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=8pt,
+  frame=single,
+  rulecolor=\color{gray!30},
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=18pt,
+  framexleftmargin=18pt,
+  literate={->}{{$\rightarrow$}}2 {>=}{{$\geq$}}2 {<=}{{$\leq$}}2
+}
+\lstset{style=py}
+
+\newcommand{\PD}{\mathrm{PD}}
+\newcommand{\LGD}{\mathrm{LGD}}
+\newcommand{\VaR}{\mathrm{VaR}}
+\newcommand{\ES}{\mathrm{ES}}
+\newcommand{\EL}{\mathrm{EL}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\ind}[1]{\mathbf{1}\!\left\{#1\right\}}
+\newcommand{\sect}{\mathrm{s}}
+\DeclareMathOperator{\Corr}{Corr}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\Cov}{Cov}
+
+\theoremstyle{definition}
+\newtheorem{assumption}{Assumption}
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+
+\title{\textbf{Part B: Default Risk Capital under a Gaussian Copula}\\[0.4em]
+\large Derivation and Implementation}
+\author{MF772 Team 9 --- Pair B}
+\date{Valuation date 2026-10-14 \quad$\cdot$\quad Document compiled \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+This document derives, step by step, the default-only Gaussian copula model used for Part B of
+the MF772 project, and shows the code that implements each step. We work from the published
+\texttt{data\_v1} snapshot: a book of 115 positions across 105 issuers, drawn from a 225-name
+CDX.NA.IG/HY series 47 universe. The output is a one-year 99.9\% default risk capital charge,
+together with expected shortfall, bootstrap intervals, and an attribution of the tail to
+individual issuers and to book blocks.
+
+The structure is deliberately: mathematics first, then the code that realises it. Every equation
+is followed by the function that computes it, so the implementation can be checked against the
+derivation line by line. Section~\ref{sec:results} reports the numbers, and
+Section~\ref{sec:repro} records what is and is not reproducible across machines.
+\end{abstract}
+
+\tableofcontents
+
+\section{Scope and notation}
+
+\subsection{What the model does and does not do}
+
+The model is \emph{default-only}. It answers one question: over a one-year horizon, what is the
+distribution of losses caused by issuers defaulting? It does not model spread moves, rating
+migrations, or mark-to-market changes in the absence of default. This matches the FRTB default
+risk charge (DRC) perimeter rather than a full credit VaR model.
+
+\begin{assumption}[Single horizon, single default event]
+Each issuer either defaults once within the year or does not default. There is no timing within
+the year, no recovery uncertainty, and no second default.
+\end{assumption}
+
+\begin{assumption}[Deterministic recovery]
+Recovery is a constant $R$, identical across issuers, with $\LGD = 1 - R$. The baseline is
+$R = 0.40$; a sensitivity uses $R = 0.25$.
+\end{assumption}
+
+\subsection{Notation}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$n = 225$ & issuers in the universe (all CDX constituents, not just those held) \\
+$m = 115$ & positions in the book, across 105 distinct issuers \\
+$i, j$ & issuer indices, ordered by \texttt{issuer\_id} \\
+$p$ & position index \\
+$\sect(i)$ & sector of issuer $i$ (BICS level 1, 11 sectors) \\
+$\PD_i$ & one-year default probability of issuer $i$ \\
+$a_i, b_i$ & market and sector factor loadings of issuer $i$ \\
+$X_i$ & latent creditworthiness variable of issuer $i$ \\
+$c_i$ & default threshold of issuer $i$ \\
+$D_i$ & default indicator, $D_i = \ind{X_i < c_i}$ \\
+$\ell_i$ & net loss if issuer $i$ defaults (may be negative) \\
+$N_p$ & notional of position $p$, always positive \\
+$\tilde N_p$ & signed notional, positive for LONG, negative for SHORT \\
+$\pi_p$ & current mark-to-market P\&L of position $p$ \\
+$L$ & portfolio loss over the year \\
+$N = 10^6$ & number of simulated scenarios \\
+$\alpha = 0.999$ & confidence level \\
+$\Phi$ & standard normal CDF \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Sign convention}
+
+This is the single most error-prone definition in the project, so we state it before anything
+else. The field \texttt{direction} is the \textbf{default-risk direction}, not the buy/sell
+direction:
+
+\begin{itemize}[nosep]
+  \item \textbf{LONG} loses money if the issuer defaults: holding a bond, or having \emph{sold}
+        CDS protection.
+  \item \textbf{SHORT} makes money if the issuer defaults: having \emph{bought} CDS protection.
+\end{itemize}
+
+Accordingly $N_p > 0$ always, and
+\begin{equation}
+\tilde N_p = \begin{cases} +N_p & \text{if } p \text{ is LONG},\\ -N_p & \text{if } p \text{ is SHORT}.\end{cases}
+\end{equation}
+
+The book has four blocks: 60 IG bonds and 40 HY bonds (LONG, \$10mm each), 10 sold financial-sector
+CDS protections (LONG, \$10mm each), and 5 bought protections forming CDS--bond basis packages
+(SHORT, \$10mm each). Gross notional is \$1{,}150mm and is held fixed across all scenarios.
+
+\section{Step 1: loss given default, position by position}
+
+\subsection{Derivation}
+
+Let position $p$ reference issuer $i$. We measure loss as the \emph{drop in value from today to
+default settlement}, so that the quantity is a loss relative to the current mark, not relative to
+par.
+
+Consider first a long bond with notional $N_p$ trading at clean price $P_p$ per 100. Its current
+value is $V_p^{\text{now}} = N_p P_p / 100$, and the P\&L already recognised against par is
+\begin{equation}
+\pi_p \;=\; V_p^{\text{now}} - N_p .
+\end{equation}
+On default the holder recovers $R$ of notional, so $V_p^{\text{default}} = R\,N_p$. The loss is
+\begin{equation}
+V_p^{\text{now}} - V_p^{\text{default}}
+= \bigl(N_p + \pi_p\bigr) - R N_p
+= (1 - R)\, N_p + \pi_p .
+\label{eq:bondloss}
+\end{equation}
+
+Now consider a CDS position. Here $\pi_p$ is the current mark-to-market value \emph{to the
+holder of the position}, computed from a flat-hazard model (see Section~\ref{sec:cdsval}). A
+seller of protection pays $\LGD \cdot N_p$ on default and therefore behaves exactly like a long
+bond in \eqref{eq:bondloss}; a buyer of protection receives $\LGD \cdot N_p$, which is
+\eqref{eq:bondloss} with $N_p$ replaced by $-N_p$.
+
+Both cases collapse into one expression once the signed notional is used:
+\begin{equation}
+\boxed{\;\lambda_p \;=\; (1 - R)\,\tilde N_p + \pi_p\;}
+\label{eq:poslossfinal}
+\end{equation}
+This is the position-level loss on default of its reference issuer. For a bought protection
+$\tilde N_p < 0$, so $\lambda_p < 0$: a gain.
+
+\paragraph{What is deliberately excluded.}
+Equation~\eqref{eq:poslossfinal} contains no accrued interest, no future coupons, and no CDS
+premium carry. Accrued interest sits in a separate \texttt{accrued} column of the data and is not
+used. The justification is consistency: the model compares value today against value at default
+settlement, and coupon income over the year is a separate P\&L item that would have to be modelled
+for non-defaulting issuers too.
+
+\subsection{CDS valuation input}
+\label{sec:cdsval}
+
+The $\pi_p$ for CDS positions is supplied by the data package, computed under a flat hazard rate
+$\lambda = s / (1-R)$ with $R = 0.40$, risk-free rate $r = 5\%$, maturity 2031-12-20 and quarterly
+IMM payment dates. With $\mathrm{RPV01} = \sum_k \Delta t_k e^{-(r+\lambda)t_k}$, the value to the
+protection buyer is
+\begin{equation}
+\pi^{\text{buyer}} = (s - c)\cdot \mathrm{RPV01}\cdot N,
+\end{equation}
+where $s$ is the quoted spread and $c$ the contractual coupon (100 or 500 bp). The seller's value
+is the negative of this. Three names (AXP, PNC, COF) are priced off a sector curve rather than a
+single-name quote; this is flagged in \texttt{cds\_quote\_type}.
+
+\subsection{Aggregation to the issuer}
+
+An issuer defaults once, and \emph{all} its positions settle on that one event. Therefore the
+positions must be summed \emph{before} the default indicator is applied:
+\begin{equation}
+\boxed{\;\ell_i \;=\; \sum_{p \,:\, \text{issuer}(p) = i} \lambda_p
+\;=\; (1-R)\!\!\sum_{p \,:\, \text{issuer}(p) = i}\!\! \tilde N_p \;+\; \sum_{p \,:\, \text{issuer}(p) = i} \pi_p\;}
+\label{eq:issuerloss}
+\end{equation}
+
+\begin{proposition}[Hedges net exactly, carry does not]
+Consider an issuer held through a bond of notional $N$ and a bought protection of the same
+notional $N$. Then
+\[
+\ell_i = (1-R)(N - N) + \pi^{\text{bond}} + \pi^{\text{cds}} = \pi^{\text{bond}} + \pi^{\text{cds}} .
+\]
+\end{proposition}
+
+\noindent
+That is: the $\LGD$ exposure cancels completely, but the net of the two current valuations
+survives. This is the economically correct answer for a CDS--bond basis package, and it is why the
+five basis packages in the book have $\ell_i < 0$. Out of 105 held issuers, exactly 5 have
+$\ell_i < 0$, and these are precisely the basis names (AMZN, VZ, WMT, F, YUM).
+
+\begin{proposition}[Negative losses must not be floored]
+If one instead applied $\max(\ell_i, 0)$, the hedge would contribute zero rather than a gain in
+exactly those tail scenarios where the hedged name defaults, overstating the tail. The
+implementation therefore never floors $\ell_i$.
+\end{proposition}
+
+Finally, issuers with no position are retained with $\ell_i = 0$. This matters for a reason that
+is not about losses at all, and is explained in Section~\ref{sec:crn}.
+
+\subsection{Code}
+
+\begin{lstlisting}[caption={\texttt{core/copula.py} --- position loss, equation~\eqref{eq:poslossfinal}}]
+def position_losses(positions, recovery=0.40):
+    """Change from today's clean value to default settlement, in USD.
+
+    LONG loses on default, SHORT gains. P&L is today's mark minus par for
+    bonds, and today's value to the holder for CDS. Do not floor hedges at zero.
+    """
+    if not np.isfinite(recovery) or not 0 <= recovery <= 1:
+        raise ValueError("recovery must lie between zero and one")
+    return (1 - recovery) * positions.notional_signed_usd + positions.pnl_usd
+\end{lstlisting}
+
+\begin{lstlisting}[caption={\texttt{core/copula.py} --- issuer aggregation, equation~\eqref{eq:issuerloss}}]
+def prepare_issuers(universe, positions, recovery=0.40):
+    """Net all positions of an issuer before applying its one default event."""
+    validate_inputs(universe, positions)
+    losses = position_losses(positions, recovery).groupby(positions.issuer_id).sum()
+    # Keep the full universe and a fixed order for common random numbers.
+    issuers = universe.sort_values("issuer_id").reset_index(drop=True).copy()
+    issuers["loss_if_default_usd"] = issuers.issuer_id.map(losses).fillna(0.0)
+    return issuers
+\end{lstlisting}
+
+\section{Step 2: the Gaussian copula default model}
+
+\subsection{Latent variable construction}
+
+Each issuer is given a latent ``creditworthiness'' variable built from one market factor, one
+factor per sector, and an idiosyncratic residual:
+\begin{equation}
+\boxed{\;X_i \;=\; a_i\, M \;+\; b_i\, S_{\sect(i)} \;+\; \sqrt{1 - a_i^2 - b_i^2}\; \varepsilon_i\;}
+\label{eq:latent}
+\end{equation}
+where $M, S_1, \dots, S_K, \varepsilon_1, \dots, \varepsilon_n$ are mutually independent standard
+normals, $K = 11$ sectors.
+
+\begin{lemma}[Unit variance]
+$\Var(X_i) = 1$ for every $i$, provided $a_i^2 + b_i^2 \le 1$.
+\end{lemma}
+\begin{proof}
+By independence,
+$\Var(X_i) = a_i^2 \Var(M) + b_i^2 \Var(S_{\sect(i)}) + (1 - a_i^2 - b_i^2)\Var(\varepsilon_i)
+= a_i^2 + b_i^2 + 1 - a_i^2 - b_i^2 = 1$.
+\end{proof}
+
+\noindent
+The residual loading $\sqrt{1 - a_i^2 - b_i^2}$ exists for exactly this purpose. It is not a free
+parameter: once $a_i$ and $b_i$ are estimated, it is determined. The quantity
+$a_i^2 + b_i^2$ is therefore the \emph{systematic variance share} of issuer $i$, and the
+constraint $a_i^2 + b_i^2 \le 1$ is checked on input.
+
+\subsection{Default thresholds}
+
+\begin{proposition}[Threshold calibration]
+$\Prob(X_i < c_i) = \PD_i$ if and only if $c_i = \Phi^{-1}(\PD_i)$.
+\end{proposition}
+\begin{proof}
+$X_i$ is a linear combination of independent normals, hence normal, with mean $0$ and variance $1$
+by the lemma. So $X_i \sim \mathcal{N}(0,1)$ and
+$\Prob(X_i < c_i) = \Phi(c_i)$. Setting this equal to $\PD_i$ and inverting gives the claim.
+\end{proof}
+
+Default of issuer $i$ within the year is therefore the event
+\begin{equation}
+D_i = \ind{X_i < \Phi^{-1}(\PD_i)} .
+\label{eq:default}
+\end{equation}
+Note that the marginal default probability depends \emph{only} on $\PD_i$ and not on the
+loadings. Changing $a_i, b_i$ redistributes \emph{when} defaults happen together without changing
+\emph{how often} each name defaults. This is the defining property of a copula model, and it is
+what makes the loading sensitivities in Section~\ref{sec:scenarios} interpretable: expected loss
+is invariant, only the tail moves.
+
+\subsection{Why this is a Gaussian copula}
+
+Let $U_i = \Phi(X_i)$. Each $U_i$ is uniform on $(0,1)$, and the joint distribution of
+$(U_1,\dots,U_n)$ is by definition the Gaussian copula $C^{\mathrm{Ga}}_\Sigma$ with correlation
+matrix $\Sigma = \Corr(X)$. Default is then the event $U_i < \PD_i$, so
+\begin{equation}
+\Prob(D_{i_1} = 1, \dots, D_{i_k} = 1)
+= C^{\mathrm{Ga}}_\Sigma\!\left(\PD_{i_1}, \dots, \PD_{i_k}\right)
+\end{equation}
+restricted to the relevant margins. The marginals are the given PDs; the copula supplies the
+dependence. Replacing $\Phi$ by a Student-$t$ CDF and $X$ by a multivariate $t$ gives the
+$t$ copula of Part C, with the \emph{same} marginal PDs --- which is exactly why the two models
+are comparable and why they share one engine.
+
+\subsection{Implied latent correlation}
+
+\begin{proposition}[Correlation structure]
+For $i \neq j$,
+\begin{equation}
+\Corr(X_i, X_j) \;=\; a_i a_j \;+\; b_i b_j \,\ind{\sect(i) = \sect(j)} .
+\label{eq:impliedcorr}
+\end{equation}
+\end{proposition}
+\begin{proof}
+Since both have unit variance, $\Corr(X_i,X_j) = \Cov(X_i,X_j)$. Expanding
+\eqref{eq:latent} and using independence of $M$, the $S_k$ and the $\varepsilon$'s, the only
+surviving terms are $a_i a_j \Var(M) = a_i a_j$, and, when $\sect(i) = \sect(j)$ so that the two
+share the same sector factor, $b_i b_j \Var(S_{\sect(i)}) = b_i b_j$. Cross terms such as
+$\Cov(M, S_k)$ and $\Cov(\varepsilon_i, \varepsilon_j)$ vanish.
+\end{proof}
+
+Two remarks that matter for validation. First, \eqref{eq:impliedcorr} is the correlation of the
+\emph{latent} variables, not of the binary default indicators. The default correlation is much
+smaller and is a nonlinear function of $(\PD_i, \PD_j, \Corr(X_i,X_j))$; conflating the two is a
+standard error. Second, \eqref{eq:impliedcorr} is what the validation in
+Section~\ref{sec:valcorr} tests the simulated sample correlation against.
+
+\subsection{Common random numbers and issuer ordering}
+\label{sec:crn}
+
+We want scenario comparisons --- a different recovery, different loadings, a different book --- to
+differ because of the change being tested, not because of Monte Carlo noise. The construction
+achieves this by holding the \emph{draws} fixed:
+
+\begin{itemize}[nosep]
+  \item For a fixed seed, each scenario draws the same array of standard normals, of shape
+        $(\text{batch}) \times (1 + K + n)$.
+  \item Changing $R$ changes only $\ell_i$ in \eqref{eq:issuerloss}, not $X_i$: the \emph{same
+        issuers default in the same scenarios}, with different loss amounts.
+  \item Changing $a_i, b_i$ reuses the same underlying normals $M, S, \varepsilon$, so the
+        difference in the output is attributable to the loading change.
+\end{itemize}
+
+For this to hold, the mapping from draw columns to issuers must be stable. Hence: the full
+$n = 225$ universe is always retained, sorted by \texttt{issuer\_id}; sectors are factorised in
+sorted order; and issuers with no position are kept with $\ell_i = 0$ rather than dropped. Dropping
+an unused issuer would shift every subsequent residual column and silently destroy the comparison.
+
+A second consequence: \textbf{batching must not change the random stream}. The implementation
+draws one complete row per scenario, so slicing the scenarios into batches only bounds the size of
+temporary arrays. A unit test asserts that \texttt{batch\_size=17} and
+\texttt{batch\_size=10000} produce identical default matrices.
+
+\subsection{Code}
+
+\begin{lstlisting}[caption={\texttt{core/copula.py} --- thresholds \eqref{eq:default} and latents \eqref{eq:latent}}]
+def default_thresholds(pd_1y, model="GAUSS", nu=None):
+    """Student-t implementer: use scipy.stats.t.ppf(pd_1y, df=nu)."""
+    if model == "GAUSS":
+        if nu is not None:
+            raise ValueError("nu is only meaningful for the future T model")
+        return norm.ppf(pd_1y)
+    if model == "T":
+        raise NotImplementedError("Student-t thresholds are reserved for Pair C")
+    raise ValueError("model must be GAUSS or T")
+
+
+def draw_latent_variables(issuers, size, normal_rng, scale_rng, model="GAUSS", nu=None):
+    """One market factor, one factor per sector, one residual per issuer.
+
+    For T, divide each *whole scenario row* by sqrt(chi2(nu) / nu), using
+    scale_rng. The same scale must apply to every issuer in that row.
+    """
+    if model == "T":
+        raise NotImplementedError("Student-t common scale is reserved for Pair C")
+    if model != "GAUSS" or nu is not None:
+        raise ValueError("Use model=GAUSS with nu=None")
+    sector_codes, sectors = pd.factorize(issuers.sector, sort=True)
+    n_issuers = len(issuers)
+    # One row per scenario makes the normal stream independent of batch size.
+    draws = normal_rng.standard_normal((size, 1 + len(sectors) + n_issuers))
+    market = draws[:, :1]
+    sector = draws[:, 1:1 + len(sectors)][:, sector_codes]
+    residual = draws[:, 1 + len(sectors):]
+    a, b = issuers.a.to_numpy(), issuers.b.to_numpy()
+    residual_loading = np.sqrt(np.maximum(0, 1 - a * a - b * b))
+    return market * a + sector * b + residual * residual_loading
+\end{lstlisting}
+
+\noindent
+The expression \texttt{draws[:, 1:1+len(sectors)][:, sector\_codes]} is worth a word: it draws $K$
+independent sector factors per scenario and then \emph{broadcasts} each to all issuers in that
+sector. Issuers in the same sector therefore share a factor realisation, which is the mechanism
+behind the $b_i b_j$ term of \eqref{eq:impliedcorr}.
+
+\begin{lstlisting}[caption={\texttt{core/copula.py} --- batched simulation}]
+def simulate_defaults(issuers, n_sims=1_000_000, seed=DEFAULT_SEED,
+                      batch_size=10_000, model="GAUSS", nu=None):
+    """Return a bool matrix: row=scenario, column=issuer, True=default."""
+    thresholds = default_thresholds(issuers.pd_1y.to_numpy(), model, nu)
+    normal_seed, scale_seed = np.random.SeedSequence(seed).spawn(2)
+    normal_rng = np.random.default_rng(normal_seed)
+    scale_rng = np.random.default_rng(scale_seed)
+    defaults = np.empty((n_sims, len(issuers)), dtype=bool)
+    for start in range(0, n_sims, batch_size):
+        end = min(start + batch_size, n_sims)
+        latent = draw_latent_variables(issuers, end - start, normal_rng, scale_rng, model, nu)
+        defaults[start:end] = latent < thresholds
+    return defaults
+\end{lstlisting}
+
+\noindent
+The two independent streams from \texttt{SeedSequence(seed).spawn(2)} are a forward-compatibility
+decision: the Gaussian model consumes only \texttt{normal\_rng}, while the Student-$t$ extension
+will consume \texttt{scale\_rng} for the chi-square scale. Separating them now means that adding
+Student-$t$ cannot perturb the Gaussian stream, so the two models remain comparable on common
+random numbers.
+
+\section{Step 3: portfolio loss and risk measures}
+
+\subsection{Portfolio loss}
+
+The portfolio loss in a scenario is the sum of the losses of the issuers that defaulted:
+\begin{equation}
+\boxed{\;L \;=\; \sum_{i=1}^{n} D_i\, \ell_i\;}
+\label{eq:portloss}
+\end{equation}
+Numerically this is a single matrix product: with $\mathbf{D} \in \{0,1\}^{N \times n}$ the default
+matrix and $\boldsymbol{\ell} \in \mathbb{R}^n$ the loss vector,
+$\mathbf{L} = \mathbf{D}\boldsymbol{\ell} \in \mathbb{R}^N$.
+
+The analytical expected loss follows immediately from $\E[D_i] = \PD_i$:
+\begin{equation}
+\EL \;=\; \E[L] \;=\; \sum_{i=1}^n \PD_i\, \ell_i ,
+\label{eq:el}
+\end{equation}
+which the code reports as \texttt{target\_mean\_loss\_usd} alongside the simulated mean
+\texttt{mean\_loss\_usd}. Comparing the two is a cheap convergence check and is independent of the
+dependence structure, since \eqref{eq:el} does not involve the loadings at all.
+
+\subsection{Value at risk}
+
+$\VaR_\alpha$ is the $\alpha$-quantile of the loss distribution, taken as the generalised inverse
+\begin{equation}
+\VaR_\alpha = \inf\{x : F_L(x) \ge \alpha\} .
+\end{equation}
+On a sample of $N$ simulated losses with order statistics
+$L_{(1)} \le \dots \le L_{(N)}$ this is
+\begin{equation}
+\widehat{\VaR}_\alpha = L_{(\lceil \alpha N \rceil)} ,
+\label{eq:varhat}
+\end{equation}
+i.e.\ index $\lceil \alpha N\rceil - 1$ in zero-based terms. For $\alpha = 0.999$, $N = 10^6$ this
+is $L_{(999{,}000)}$.
+
+\paragraph{Capital.}
+We set
+\begin{equation}
+\text{capital} \;=\; \VaR_{0.999},
+\end{equation}
+with \emph{no} expected-loss deduction. This follows the project data spec and the FRTB DRC
+convention, under which the charge is the 99.9\% quantile of the loss distribution itself.
+Subtracting $\EL$ is the IRB convention, where provisions are expected to cover $\EL$; mixing the
+two frameworks would make the comparison against the standardised approach incoherent, since
+$K_{\mathrm{SA}}$ does not deduct $\EL$ either. For reference, $\EL = \$3.131$mm against a baseline
+capital of \$71.368mm, so the convention moves the number by about 4\%.
+
+\subsection{Expected shortfall with a fractional tail}
+
+The naive sample estimator ``average of all losses with $L \ge \widehat{\VaR}$'' is \emph{wrong
+here}, and understanding why is central to the implementation.
+
+The loss distribution is highly discrete. With 225 issuers each contributing a fixed $\ell_i$, the
+portfolio loss takes only the values reachable as subset sums; in the baseline run the $10^6$
+scenarios realise 42{,}487 distinct values, and ties at the tail boundary are common. If the
+boundary value $\widehat{\VaR}$ occurs $t$ times, then $\{L \ge \widehat{\VaR}\}$ contains strictly
+more than $(1-\alpha)N$ scenarios, and averaging over it understates the tail severity while
+inflating the tail population.
+
+The correct object is the \emph{upper tail mass} definition. Let
+\begin{equation}
+\tau \;=\; (1-\alpha) N
+\end{equation}
+be the exact number of scenarios the tail should contain (for $\alpha = 0.999$, $N = 10^6$:
+$\tau = 1000$). Then
+\begin{equation}
+\boxed{\;\widehat{\ES}_\alpha \;=\; \frac{1}{\tau}\left[\sum_{k=N-\lfloor\tau\rfloor+1}^{N} L_{(k)}
+\;+\; \{\tau\}\cdot L_{(N - \lfloor\tau\rfloor)}\right]\;}
+\label{eq:eshat}
+\end{equation}
+where $\{\tau\} = \tau - \lfloor\tau\rfloor$ is the fractional part. The first term sums the
+$\lfloor\tau\rfloor$ largest losses; the second adds a \emph{fraction} of the next one when
+$\tau$ is not an integer. This makes $\widehat{\ES}$ the average of exactly $\tau$ scenarios'
+worth of probability mass, regardless of ties.
+
+\begin{lstlisting}[caption={\texttt{core/copula.py} --- equations \eqref{eq:varhat} and \eqref{eq:eshat}}]
+def var_es(losses, confidence=CONFIDENCE):
+    """Empirical inverse-CDF VaR and exact upper-tail-mass ES.
+
+    ES averages the worst (1-confidence)*N observations with a fractional
+    boundary observation when necessary. This handles discrete loss ties.
+    """
+    losses = np.asarray(losses, dtype=float)
+    tail_mass = (1 - confidence) * len(losses)
+    # Remove floating point noise at integer tail sizes, e.g. 1000.000000000001.
+    if abs(tail_mass - round(tail_mass)) < 1e-9:
+        tail_mass = float(round(tail_mass))
+    whole = int(np.floor(tail_mass))
+    fraction = tail_mass - whole
+    var_index = int(np.ceil(confidence * len(losses))) - 1
+    boundary_index = max(0, len(losses) - whole - 1)
+    ordered = np.partition(losses, [var_index, boundary_index])
+    var = float(ordered[var_index])
+    tail_sum = ordered[len(losses) - whole:].sum() if whole else 0.0
+    if fraction:
+        tail_sum += fraction * ordered[boundary_index]
+    return var, float(tail_sum / tail_mass)
+\end{lstlisting}
+
+\noindent
+Two implementation points. \texttt{np.partition} is used rather than a full sort: we need only two
+order statistics, so an $O(N)$ selection is enough and a full $O(N\log N)$ sort of a million
+doubles is avoided. The $10^{-9}$ snap on \texttt{tail\_mass} removes floating point noise:
+$(1 - 0.999)\times 10^6$ evaluates to $1000.0000000000115$, and without the snap the code would
+add a spurious fractional term.
+
+Unit tests pin \eqref{eq:eshat} on hand-computed cases, including ties and negative losses:
+
+\begin{lstlisting}[caption={\texttt{tests/test\_copula.py} --- hand-computed tail cases}]
+def test_discrete_var_and_fractional_tail_mass(self):
+    cases = [
+        ([-10, 0, 10, 10, 30], 0.5, 10, 18),
+        ([-10, 0, 10, 10, 30], 0.8, 10, 30),
+        ([-10, 0, 10, 10, 30], 0.99, 30, 30),
+        ([5, 5, 5, 5], 0.6, 5, 5),
+        ([-8, -4, -2, -1], 0.5, -4, -1.5),
+    ]
+    for losses, confidence, expected_var, expected_es in cases:
+        with self.subTest(losses=losses, confidence=confidence):
+            var, es = copula.var_es(losses, confidence)
+            self.assertAlmostEqual(var, expected_var)
+            self.assertAlmostEqual(es, expected_es)
+\end{lstlisting}
+
+\noindent
+Take the first case as a worked example: $\alpha = 0.5$, $N = 5$, so $\tau = 2.5$. The two largest
+losses are $30$ and $10$; the next one down is $10$. Then
+$\widehat{\ES} = (30 + 10 + 0.5\times 10)/2.5 = 45/2.5 = 18$, and
+$\widehat{\VaR} = L_{(\lceil 2.5\rceil)} = L_{(3)} = 10$.
+
+\section{Step 4: attribution and interval estimation}
+
+\subsection{Tail weights}
+
+To attribute ES we need the tail as a \emph{weighted} set of scenarios, consistent with
+\eqref{eq:eshat}. Define the boundary loss $\beta = L_{(N - \lceil\tau\rceil)}$ and set
+\begin{equation}
+w_s \;=\; \frac{1}{\tau}\times
+\begin{cases}
+1, & L_s > \beta, \\[2pt]
+\dfrac{\tau - \#\{s' : L_{s'} > \beta\}}{\#\{s' : L_{s'} = \beta\}}, & L_s = \beta, \\[8pt]
+0, & L_s < \beta .
+\end{cases}
+\label{eq:tailweights}
+\end{equation}
+
+\begin{proposition}[The weights are a probability distribution on the tail]
+$\sum_s w_s = 1$, and $\widehat{\ES}_\alpha = \sum_s w_s L_s$.
+\end{proposition}
+\begin{proof}
+Let $A = \#\{L_s > \beta\}$ and $T = \#\{L_s = \beta\}$. The strict exceedances contribute
+$A/\tau$ and the ties contribute $T \cdot \frac{\tau - A}{T\tau} = \frac{\tau - A}{\tau}$, summing
+to $1$. The weighted mean then reproduces \eqref{eq:eshat} because the tied scenarios all share
+the value $\beta$, so distributing weight evenly among them gives the same total as taking the
+fractional multiple of $\beta$.
+\end{proof}
+
+\noindent
+Splitting the residual weight \emph{evenly} across tied scenarios is a choice, and it is the
+defensible one: tied scenarios are exchangeable with respect to the loss, so there is no
+information to prefer one over another, and any other split would make the attribution depend on
+simulation order.
+
+\subsection{Issuer contributions to ES}
+
+Define the contribution of issuer $i$ as its loss-weighted conditional default frequency in the
+tail:
+\begin{equation}
+\boxed{\;\mathrm{contrib}_i \;=\; \ell_i \sum_s w_s\, D_{s,i}
+\;=\; \ell_i \cdot \widehat{\Prob}\!\left(D_i = 1 \mid \text{tail}\right)\;}
+\label{eq:contrib}
+\end{equation}
+
+\begin{proposition}[Exact additivity]
+$\sum_{i=1}^n \mathrm{contrib}_i = \widehat{\ES}_\alpha$.
+\end{proposition}
+\begin{proof}
+Exchange the order of summation and use \eqref{eq:portloss} and the previous proposition:
+\[
+\sum_i \ell_i \sum_s w_s D_{s,i}
+= \sum_s w_s \sum_i D_{s,i}\ell_i
+= \sum_s w_s L_s
+= \widehat{\ES}_\alpha . \qedhere
+\]
+\end{proof}
+
+\noindent
+This is the Euler/allocation property of ES, and it holds \emph{exactly} in the sample --- not
+approximately --- because ES is a linear functional of the tail scenarios under the weights
+\eqref{eq:tailweights}. The same weights applied to positions rather than issuers give block
+contributions that also sum to ES. The implementation and the test suite both assert this to
+within one cent, and the validation run reports a discrepancy of $0$ on a ten-name book and
+$3.7\times10^{-9}$ USD on the full book.
+
+\subsection{Incremental VaR}
+
+A different and non-additive question: how much of the capital would disappear if the issuer were
+removed from the book entirely?
+\begin{equation}
+\mathrm{incVaR}_i \;=\; \widehat{\VaR}_\alpha\!\left(L\right) \;-\;
+\widehat{\VaR}_\alpha\!\left(L - D_i \ell_i\right)
+\label{eq:incvar}
+\end{equation}
+evaluated on the \emph{same} simulated scenarios, so that the difference is not contaminated by
+Monte Carlo noise. These increments generally do \emph{not} sum to $\widehat{\VaR}_\alpha$: VaR is
+not subadditive in general and the quantile is not a linear functional. The two columns
+\texttt{contribution\_usd} and \texttt{incremental\_var\_usd} therefore answer different
+questions and should not be compared as if they were two estimates of one quantity.
+
+\begin{lstlisting}[caption={\texttt{core/copula.py} --- equations \eqref{eq:tailweights}, \eqref{eq:contrib}, \eqref{eq:incvar}}]
+def tail_weights(losses, confidence=CONFIDENCE):
+    """Equal weights for tied boundary scenarios, summing to one."""
+    tail_mass = (1 - confidence) * len(losses)
+    boundary = np.partition(losses, len(losses) - int(np.ceil(tail_mass)))[
+        len(losses) - int(np.ceil(tail_mass))]
+    above = losses > boundary
+    tied = losses == boundary
+    weights = above.astype(float)
+    weights[tied] = (tail_mass - above.sum()) / tied.sum()
+    return weights / tail_mass
+
+
+def issuer_contributions(defaults, losses, issuers, confidence=CONFIDENCE):
+    """ES allocation and leave-one-issuer-out VaR, which are different measures."""
+    weights = tail_weights(losses, confidence)
+    tail = weights > 0
+    result = issuers[["issuer_id", "sector", "pd_1y", "loss_if_default_usd"]].copy()
+    conditional_pd = weights[tail] @ defaults[tail].astype(float)
+    result["contribution_usd"] = conditional_pd * issuers.loss_if_default_usd
+    base_var, _ = var_es(losses, confidence)
+    increments = []
+    for column, exposure in enumerate(issuers.loss_if_default_usd):
+        if exposure == 0:
+            increments.append(0.0)
+        else:
+            removed_var, _ = var_es(losses - defaults[:, column] * exposure, confidence)
+            increments.append(base_var - removed_var)
+    result["incremental_var_usd"] = increments
+    result["simulated_pd"] = defaults.mean(axis=0)
+    result["pd_mc_se"] = np.sqrt(issuers.pd_1y * (1 - issuers.pd_1y) / len(defaults))
+    return result
+\end{lstlisting}
+
+\subsection{Bootstrap intervals}
+
+To quantify Monte Carlo error we resample the $N$ simulated losses with replacement $B = 200$
+times, recompute $(\widehat{\VaR}, \widehat{\ES})$ on each resample, and report the $2.5\%$ and
+$97.5\%$ percentiles.
+
+A naive implementation would sort a million doubles 200 times. Instead, observe that the loss
+sample contains only $V \ll N$ distinct values $v_1 < \dots < v_V$ with multiplicities
+$m_1, \dots, m_V$ (in the baseline, $V = 42{,}487$ against $N = 10^6$).
+
+\begin{proposition}[Multinomial compression]
+Drawing $N$ observations with replacement from the empirical distribution is equivalent to drawing
+the vector of per-value counts
+\begin{equation}
+(M_1, \dots, M_V) \;\sim\; \mathrm{Multinomial}\!\left(N; \tfrac{m_1}{N}, \dots, \tfrac{m_V}{N}\right),
+\end{equation}
+and the resampled order statistics are determined by $(M_v)$ together with the sorted $(v_v)$.
+\end{proposition}
+\begin{proof}
+Each of the $N$ independent draws takes value $v_v$ with probability $m_v/N$; the joint law of the
+resulting counts is multinomial by definition. Since the values are already sorted, the resampled
+empirical CDF is the step function with jumps $M_v/N$ at $v_v$, and every order statistic and
+quantile is a function of that.
+\end{proof}
+
+\noindent
+The resampled VaR is read off the cumulative counts, and the resampled ES is computed as a dot
+product of values against the tail counts $\min\!\left(\max(\tau - \#\{\text{above}\},0), M_v\right)$,
+which is \eqref{eq:eshat} expressed on the compressed representation. A unit test verifies this
+against an explicitly expanded resample with the same random stream.
+
+\paragraph{What the interval does and does not cover.}
+The interval reflects sampling error of the Monte Carlo at \emph{fixed inputs}. It contains no
+uncertainty from the estimation of $\PD_i$, of the loadings $a_i, b_i$, or of the recovery rate.
+Those are far larger sources of uncertainty, and the loading sensitivities of
+Section~\ref{sec:scenarios} are the honest way to speak about them.
+
+\begin{lstlisting}[caption={\texttt{core/copula.py} --- compressed bootstrap}]
+def bootstrap_intervals(losses, confidence=CONFIDENCE, n_bootstrap=200, seed=DEFAULT_SEED + 1):
+    """Percentile 95% Monte Carlo intervals, conditional on fixed inputs.
+
+    Repeated loss values are compressed first. Multinomial counts give exactly
+    the ordinary nonparametric bootstrap without sorting a million rows 200 times.
+    """
+    values, counts = np.unique(losses, return_counts=True)
+    n = len(losses)
+    rng = np.random.default_rng(seed)
+    estimates = np.empty((n_bootstrap, 2))
+    tail_mass = (1 - confidence) * n
+    for k in range(n_bootstrap):
+        sampled_counts = rng.multinomial(n, counts / n)
+        cumulative = np.cumsum(sampled_counts)
+        var_index = np.searchsorted(cumulative, np.ceil(confidence * n), side="left")
+        # How much of each ordered loss atom lies in the upper tail?
+        higher_counts = n - cumulative
+        tail_counts = np.clip(tail_mass - higher_counts, 0, sampled_counts)
+        estimates[k] = values[var_index], np.dot(values, tail_counts) / tail_mass
+    bounds = np.quantile(estimates, [0.025, 0.975], axis=0)
+    return {"ci_lo_usd": bounds[0, 0], "ci_hi_usd": bounds[1, 0],
+            "es_ci_lo_usd": bounds[0, 1], "es_ci_hi_usd": bounds[1, 1]}
+\end{lstlisting}
+
+\section{Scenarios}
+\label{sec:scenarios}
+
+Five scenarios are run, each changing exactly one assumption and sharing the seed with the
+baseline so that common random numbers apply.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Scenario & Change & What it probes \\
+\midrule
+\texttt{base} & $R = 0.40$, v1 loadings & reference \\
+\texttt{lgd75} & $R = 0.25$, i.e.\ $\LGD = 0.75$ & severity of loss given default \\
+\texttt{load\_up25} & $(a,b) \to 1.25\,(a,b)$, cap $0.95$ & more systematic risk \\
+\texttt{load\_down25} & $(a,b) \to 0.75\,(a,b)$ & less systematic risk \\
+\texttt{load\_2020} & loadings re-fit on 2020 returns & crisis-window dependence \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Loading rescaling with a variance cap}
+
+Multiplying loadings by $\kappa$ can violate $a^2 + b^2 \le 1$. We rescale and then project back
+onto the feasible set while \emph{preserving the ratio} $a : b$, so that the market/sector split of
+systematic risk is unchanged. With $\tilde a = \kappa a$, $\tilde b = \kappa b$ and
+$\tilde v = \tilde a^2 + \tilde b^2$, and a cap $v_{\max} = 0.95$:
+\begin{equation}
+(a', b') = \sigma\,(\tilde a, \tilde b), \qquad
+\sigma = \sqrt{\frac{v_{\max}}{\max(\tilde v,\, v_{\max})}} .
+\label{eq:cap}
+\end{equation}
+If $\tilde v \le v_{\max}$ then $\sigma = 1$ and nothing changes; if $\tilde v > v_{\max}$ then
+$\sigma = \sqrt{v_{\max}/\tilde v}$ and the new systematic variance is exactly $v_{\max}$. The cap
+is set strictly below $1$ to keep a strictly positive idiosyncratic component for every issuer; at
+$a^2+b^2 = 1$ the name would be a deterministic function of the factors.
+
+\begin{lstlisting}[caption={\texttt{core/copula.py} --- equation \eqref{eq:cap}}]
+def scale_loadings(universe, multiplier, variance_cap=0.95):
+    """Scale a and b together, preserving their ratio when the cap is hit."""
+    if not np.isfinite(multiplier) or multiplier < 0 or not 0 < variance_cap < 1:
+        raise ValueError("Invalid loading multiplier or variance cap")
+    changed = universe.copy()
+    a, b = universe.a * multiplier, universe.b * multiplier
+    variance = a * a + b * b
+    scale = np.sqrt(variance_cap / variance.clip(lower=variance_cap))
+    changed["a"], changed["b"] = a * scale, b * scale
+    changed["sys_var"] = changed.a ** 2 + changed.b ** 2
+    return changed
+\end{lstlisting}
+
+\subsection{The 2020 stress re-fit}
+
+The loadings are standardised regression coefficients. For issuer $i$ with weekly log-return
+$y_t$, market proxy return $r^M_t$ (SPY) and sector ETF return $r^S_t$, first orthogonalise the
+sector against the market,
+\begin{equation}
+r^S_t = \gamma_0 + \gamma_1 r^M_t + u_t , \qquad \hat u_t = r^S_t - \hat\gamma_0 - \hat\gamma_1 r^M_t ,
+\end{equation}
+then regress
+\begin{equation}
+y_t = \beta_0 + \beta_M r^M_t + \beta_S \hat u_t + e_t ,
+\end{equation}
+and standardise:
+\begin{equation}
+a_i = \hat\beta_M \frac{\hat\sigma(r^M)}{\hat\sigma(y)}, \qquad
+b_i = \hat\beta_S \frac{\hat\sigma(\hat u)}{\hat\sigma(y)} .
+\label{eq:loadings}
+\end{equation}
+Orthogonalising first is what makes $a_i$ and $b_i$ interpretable as loadings on
+\emph{independent} factors, matching the model \eqref{eq:latent}: the regressors are uncorrelated
+by construction, so the coefficients do not absorb each other's variation.
+
+The 2020 variant restricts the sample to return dates in calendar 2020, keeps v1's eligibility for
+direct estimation (so the stress scenario does not quietly reselect names), requires at least 26
+complete weekly observations, floors negative loadings at zero, and falls back to the median of
+2020-estimated peers --- same sector and rating class, widening to same sector if fewer than three
+peers --- before applying the cap \eqref{eq:cap}.
+
+\paragraph{Honest caveat.} A 2020-only window gives roughly 52 observations, against 522 for the
+v1 full-sample fit. The resulting capital is a \emph{sensitivity test on a short, crisis-period
+sample}, not a defensible stressed capital number. Shorter windows, common sector shocks and
+estimation noise all push in the same direction here and cannot be separated.
+
+\section{Validation}
+
+The validation tests the \emph{simulation}, not the economic accuracy of the inputs. Five checks
+are run by \texttt{part\_b\_gauss/validate\_gauss.py}, and 19 unit tests cover the deterministic
+details.
+
+\subsection{Marginal default probabilities}
+
+For each issuer the simulated frequency $\hat p_i$ should match $\PD_i$ up to Monte Carlo error.
+Under the binomial sampling model,
+\begin{equation}
+\mathrm{SE}(\hat p_i) = \sqrt{\frac{\PD_i(1-\PD_i)}{N}}, \qquad
+z_i = \frac{\hat p_i - \PD_i}{\mathrm{SE}(\hat p_i)} .
+\end{equation}
+We check $\max_i |z_i| \le 6$ rather than requiring each $z_i$ to lie in its own 95\% band:
+with $n = 225$ simultaneous checks, per-name 95\% bands would produce roughly 11 false failures by
+construction. A joint threshold of $6$ standard errors is the multiple-comparison-aware statement.
+Observed: $\max_i|z_i| = 3.001$ at $N = 200{,}000$. Issuers with $\PD_i \in \{0,1\}$ are additionally
+required to match exactly.
+
+\subsection{Latent correlation}
+\label{sec:valcorr}
+
+Draw $50{,}000$ latent scenarios and compare the sample correlation matrix against the closed form
+\eqref{eq:impliedcorr} pair by pair. Observed maximum absolute error: $0.0167$, against a tolerance
+of $0.03$. This validates \eqref{eq:latent} and the sector broadcasting, independently of any
+default or loss logic.
+
+\subsection{Vasicek closed form}
+
+This is the only check that compares against mathematics \emph{outside} the implementation. Take a
+homogeneous portfolio: $b = 0$, $a = \sqrt{\rho}$, common $\PD$, common $\LGD$, equal weights.
+Then $X_i = \sqrt{\rho}\,M + \sqrt{1-\rho}\,\varepsilon_i$ and, conditional on the market factor
+$M = m$,
+\begin{equation}
+\Prob(D_i = 1 \mid M = m)
+= \Prob\!\left(\varepsilon_i < \frac{\Phi^{-1}(\PD) - \sqrt{\rho}\,m}{\sqrt{1-\rho}}\right)
+= \Phi\!\left(\frac{\Phi^{-1}(\PD) - \sqrt{\rho}\,m}{\sqrt{1-\rho}}\right) .
+\label{eq:condpd}
+\end{equation}
+Conditionally on $M$ the defaults are independent, so as the number of names grows the loss rate
+converges to its conditional mean (law of large numbers). The loss rate is then a monotone
+decreasing function of $m$, so its $\alpha$-quantile is obtained by substituting the
+$(1-\alpha)$-quantile of $M$, namely $m = \Phi^{-1}(1-\alpha) = -\Phi^{-1}(\alpha)$:
+\begin{equation}
+\boxed{\;q_\alpha \;=\; \LGD\cdot\Phi\!\left(\frac{\Phi^{-1}(\PD) + \sqrt{\rho}\,\Phi^{-1}(\alpha)}{\sqrt{1-\rho}}\right)\;}
+\label{eq:vasicek}
+\end{equation}
+which is the Vasicek / Basel asymptotic single risk factor formula.
+
+With $\PD = 1\%$, $\rho = 0.20$, $\LGD = 0.60$ and $\alpha = 0.999$, \eqref{eq:vasicek} gives
+$0.08732$. Two numerical comparisons are made: simulating \eqref{eq:condpd} directly gives
+$0.08812$ (tolerance $0.012$), and running $1{,}000$ equally weighted names through the \emph{actual
+latent engine} gives $0.09060$ (tolerance $0.015$). The second is the meaningful one: it exercises
+\texttt{draw\_latent\_variables} and \texttt{var\_es} end to end against a formula derived
+independently. The residual gap is finite-granularity noise, which is expected and is why the
+tolerance is not zero.
+
+\subsection{End-to-end additivity}
+
+A ten-issuer book is run through the full \texttt{run\_model} pipeline and the issuer and block
+contributions are checked against ES. Observed error: $0$ on the small book, and
+$3.7\times10^{-9}$ USD on the full 225-issuer book.
+
+\subsection{What the validation deliberately does not claim}
+
+The comparison of implied correlation \eqref{eq:impliedcorr} against \emph{realised equity}
+correlations, reported in \texttt{equity\_correlation\_pairs.csv} over 20{,}910 pairs, is a
+statement about \emph{model fit}, not about correctness of the random number engine. A two-factor
+model with standardised loadings cannot reproduce every pairwise equity correlation, and some
+issuers use a parent-company proxy ticker. These two things must not be conflated, and the output
+records the number of overlapping weeks and the proxy ticker for each pair so a reader can judge.
+
+\section{Results}
+\label{sec:results}
+
+Production run: seed 772, $N = 10^6$ scenarios per scenario, $B = 200$ bootstrap replications,
+Python 3.13.9 with NumPy 2.4.1, pandas 3.0.0 and SciPy 1.17.0. All figures in USD millions.
+
+\begin{center}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Scenario & Capital $=\VaR_{99.9}$ & $\ES_{99.9}$ & $\ES/\VaR$ & $\EL$ & Capital / notional \\
+\midrule
+\texttt{base}        &  71.368 &  94.830 & 1.329 & 3.131 &  6.2\% \\
+\texttt{lgd75}       &  90.868 & 120.843 & 1.330 & 4.042 &  7.9\% \\
+\texttt{load\_up25}   & 114.977 & 159.237 & 1.385 & 3.131 & 10.0\% \\
+\texttt{load\_down25} &  43.972 &  54.653 & 1.243 & 3.131 &  3.8\% \\
+\texttt{load\_2020}   & 146.460 & 205.584 & 1.404 & 3.131 & 12.7\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Baseline bootstrap 95\% intervals: $\VaR \in [70.132,\, 72.448]$, $\ES \in [92.868,\, 96.630]$.
+
+\subsection{Reading the numbers}
+
+\paragraph{The tail is 23 times the mean.} Expected loss is \$3.131mm against capital of
+\$71.368mm. That ratio is the entire content of a 99.9\% capital measure.
+
+\paragraph{Capital is far more sensitive to dependence than to severity.} Raising $\LGD$ from
+$0.60$ to $0.75$ --- a 25\% increase in every loss --- raises capital by 27\%, essentially
+linearly, because $\LGD$ only rescales $\ell_i$ and leaves the default events untouched. Scaling
+the loadings by $1.25$ raises capital by 61\%, and scaling by $0.75$ lowers it by 38\%. The
+correlation assumption is the most fragile input in the number, and it is also the one that is
+\emph{estimated} rather than given.
+
+\paragraph{The tail gets fatter as dependence rises.} $\ES/\VaR$ increases monotonically with the
+loadings: $1.243 \to 1.329 \to 1.385 \to 1.404$. Higher systematic exposure means losses deteriorate
+faster once the quantile is breached. This is a clean internal consistency signal: the model
+behaves the way the theory says it should, and no part of the code enforces it.
+
+\paragraph{Expected loss is invariant to the loadings} across \texttt{base},
+\texttt{load\_up25}, \texttt{load\_down25} and \texttt{load\_2020}, exactly as
+\eqref{eq:el} predicts, and changes only under \texttt{lgd75} where $\ell_i$ itself changes. This
+is a direct empirical confirmation of the copula property discussed in Section~2.2.
+
+\subsection{ES attribution, baseline}
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Block & Positions & ES contribution \\
+\midrule
+HY bond book          & 40 &  57.678 \\
+IG bond book          & 60 &  27.118 \\
+Financials CDS block  & 10 &  12.797 \\
+CDS--bond basis       &  5 & $-2.763$ \\
+\midrule
+Total                 & 115 & 94.830 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Every position carries the same \$10mm notional, so the comparison is clean: \textbf{40 HY bonds
+produce 61\% of the tail while 60 IG bonds produce 29\%}. The basis block contributes
+\emph{negatively}, confirming that the bought protection genuinely pays in the tail; this is the
+practical consequence of not flooring $\ell_i$ at zero.
+
+The ten largest issuer contributions account for roughly a third of ES, and they arrive by two
+distinct routes. ALLY is the largest single contributor (\$4.502mm) through \emph{exposure}: it
+appears in both the IG bond book and the financials CDS block, giving $\ell_i = \$12.90$mm at a PD
+of only $0.20\%$. SVC and RIG contribute through \emph{probability}, with $\PD = 5.02\%$ on
+exposures under \$7mm. Concentration risk in this book therefore has two separable sources, and a
+limit framework targeting only one of them would miss the other.
+
+\section{Reproducibility}
+\label{sec:repro}
+
+The runner itself writes \texttt{results/run\_environment.json}, recording the interpreter and
+library versions, the platform, the seed, the simulation and bootstrap counts, the confidence
+level, and the SHA-256 of each input file: \texttt{universe.csv}, \texttt{portfolio.csv} and the
+weekly equity price table.
+
+\paragraph{VaR and ES reproduce across platforms; bootstrap intervals do not.}
+Re-running the identical code and seed on macOS under numpy 2.4.4 / pandas 3.0.2 / scipy 1.17.1
+reproduced the $\VaR$ and $\ES$ of all five scenarios to the third decimal in USD millions. The
+baseline bootstrap intervals, however, came out as $\VaR \in [70.132, 72.428]$ and
+$\ES \in [92.634, 96.892]$, differing from the Windows values by \$0.02--0.26mm. Repeated runs on
+one machine are bitwise identical, so this is not randomness.
+
+The mechanism is that $\VaR$ and $\ES$ involve only comparisons and selection, which are exact in
+floating point, whereas the bootstrap passes through \texttt{rng.multinomial}, whose internal
+binomial sampling uses transcendental functions; once a single draw diverges in the last bit, the
+remainder of the stream shifts. The issuer and block attribution tables likewise differ at the
+$10^{-10}$--$10^{-8}$ USD level, attributable to summation order in the matrix product
+$\mathbf{D}\boldsymbol{\ell}$ under different BLAS builds.
+
+Two practical consequences, both implemented. First, any reported interval must be quoted together
+with the environment that produced it. Second, the regression test suite pins $\VaR$ and $\ES$ to
+the published values but asserts only structural properties of the intervals
+($\mathrm{ci}_{\mathrm{lo}} \le \VaR \le \mathrm{ci}_{\mathrm{hi}}$); pinning the interval values
+would fail on one platform or the other.
+
+\section{Interface for Part C}
+
+The Student-$t$ copula shares this engine. Only two branches change, both inside
+\texttt{core/copula.py}:
+
+\begin{enumerate}[nosep]
+  \item \textbf{Thresholds.} Replace $\Phi^{-1}$ by the $t_\nu$ quantile:
+        $c_i = t_\nu^{-1}(\PD_i)$. The marginal PDs are unchanged, which is what keeps the two
+        models comparable.
+  \item \textbf{Latents.} Build the same Gaussian $X$ from \eqref{eq:latent}, then draw
+        $W \sim \chi^2_\nu$ \emph{once per scenario} and set
+        \begin{equation}
+        X_i^{(t)} = \frac{X_i}{\sqrt{W/\nu}} .
+        \end{equation}
+        Every issuer in a scenario shares the same $W$. This is precisely the normal variance
+        mixture representation of the multivariate $t$; drawing $W$ per issuer instead would give
+        $t$ \emph{margins} with a Gaussian copula and destroy the tail dependence that is the whole
+        point of the exercise.
+\end{enumerate}
+
+Everything downstream --- \eqref{eq:portloss}, \eqref{eq:varhat}, \eqref{eq:eshat},
+\eqref{eq:tailweights}, \eqref{eq:contrib}, the bootstrap, and the CSV output --- is reused
+unchanged. The estimated degrees of freedom are $\hat\nu = 9.552$ with 95\% interval
+$[9.098, 10.053]$, in \texttt{data\_v1/nu\_estimate.csv}. The separate \texttt{scale\_rng} stream
+already threaded through \texttt{simulate\_defaults} exists for this draw.
+
+\section{Summary of files}
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+File & Role \\
+\midrule
+\texttt{core/\_\_init\_\_.py} & single public import surface for all three parts \\
+\texttt{core/copula.py} & engine: equations \eqref{eq:poslossfinal}--\eqref{eq:incvar} \\
+\texttt{core/correlation\_checks.py} & \eqref{eq:impliedcorr}, \eqref{eq:loadings}, loading summaries \\
+\texttt{part\_b\_gauss/run\_gauss.py} & scenario runner, capital output, run environment \\
+\texttt{part\_b\_gauss/validate\_gauss.py} & the five validation checks of Section~6 \\
+\texttt{tests/test\_copula.py} & 14 unit tests on the computation rules \\
+\texttt{tests/test\_regression.py} & pins the published capital; \texttt{MF772\_SLOW=1} for the $10^6$ run \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\end{document}
