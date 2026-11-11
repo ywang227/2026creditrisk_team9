@@ -9,7 +9,7 @@ Part A standardised approach (SA), Part B Gaussian copula, Part C Student-t copu
 115 positions / 105 issuers drawn from a 225-name CDX.NA.IG/HY series 47 universe, valuation date
 2026-10-14.
 
-**Parts B and C are implemented.** Part A has no code and no results. `part_a_sa/README.md` and
+**All three parts are implemented.** Part A's engine is `core/sa.py`, its runner `part_a_sa/run_sa.py`. `part_a_sa/README.md` and
 `part_c_t/README.md` say what goes where — read them before adding anything to either part.
 
 Group remote: `https://github.com/ywang227/2026creditrisk_team9` (private).
@@ -25,13 +25,13 @@ repository root.
 ## Layout and the import rule
 
 ```
-core/          shared interface: __init__.py (public API), copula.py, correlation_checks.py
-part_a_sa/     Part A runner + notebook                        (README only, so far)
+core/          shared interface: __init__.py (public API), copula.py, sa.py, correlation_checks.py
+part_a_sa/     run_sa.py, sa_hand_example.xlsx
 part_b_gauss/  run_gauss.py, validate_gauss.py, exploration notebook
 part_c_t/      run_t.py, validate_t.py, compare_models.py, exploration notebook
 data_v1/       published read-only data package
 results/       all three models' outputs: results_<model>_<scenario>.csv
-tests/         test_copula.py (engine rules), test_regression.py (published numbers)
+tests/         test_copula.py (engine rules), test_regression.py (published numbers), test_sa.py
 ```
 
 **Always import from `core`, never from `core.copula` or `core.correlation_checks`.**
@@ -78,7 +78,8 @@ $PY part_c_t/run_t.py --n-sims 20000 --n-bootstrap 30 --output-dir results/smoke
 $PY part_c_t/validate_t.py                          # Student-t checks; exits 1 if any fail
 $PY part_c_t/compare_models.py                      # comparison tables + figures; simulates nothing
 
-$PY -m unittest discover -s tests                   # 31 tests, ~4s
+$PY part_a_sa/run_sa.py --scenario all              # SA: base + 4 assumption-only rows (unchanged)
+$PY -m unittest discover -s tests                   # 41 tests, ~4s
 MF772_SLOW=1 $PY -m unittest tests.test_regression  # reproduce the 1M numbers, GAUSS and T, ~90s
 $PY -m unittest tests.test_copula.TailTests.test_discrete_var_and_fractional_tail_mass  # one test
 ```
@@ -131,6 +132,10 @@ results.
 - **Bootstrap** resamples the simulated loss distribution via multinomial counts on compressed
   unique values; the intervals capture Monte Carlo error only, not PD/loading/recovery estimation
   error.
+
+- **SA uses the signed notional.** `JTD = max/min(lgd_sa * notional_signed_usd + pnl_usd, 0)`;
+  the unsigned notional zeroes every hedge. Issuer/block contributions sum to the charge before
+  its floor. Base K_SA = 76.540 USD mm, HBR 0.992, pinned in `tests/test_sa.py`.
 
 ## Cross-platform reproducibility
 

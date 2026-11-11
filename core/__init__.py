@@ -24,6 +24,9 @@ What lives where:
                         The Student-t model lives *inside* this module, as the
                         T branches of default_thresholds() and
                         draw_latent_variables(); do not start a second engine.
+- sa.py                 the MAR22 standardised default risk charge (Part A):
+                        JTD, maturity scaling, obligor netting, HBR, risk
+                        weights, attribution, and the CDX look-through split.
 - correlation_checks.py factor-model diagnostics: theoretical latent correlation,
                         loading summaries, model-vs-equity comparison, and the
                         2020 stress re-fit of the loadings.
@@ -46,6 +49,14 @@ from .copula import (
     tail_weights,
     validate_inputs,
     var_es,
+)
+from .sa import (
+    RW_BY_BAND,
+    VALUATION_DATE,
+    decompose_index,
+    position_jtd,
+    risk_weight,
+    standardised_charge,
 )
 from .correlation_checks import (
     compare_equity_correlations,
@@ -77,6 +88,13 @@ __all__ = [
     "scale_loadings",
     "run_model",
     "save_results",
+    # Standardised approach (Part A)
+    "VALUATION_DATE",
+    "RW_BY_BAND",
+    "risk_weight",
+    "position_jtd",
+    "standardised_charge",
+    "decompose_index",
     # Factor-model diagnostics
     "implied_correlation",
     "loading_summary",

@@ -1,0 +1,2 @@
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,run_utc,positions_source,hbr,net_long_jtd_usd,net_short_jtd_usd,rw_net_long_usd,rw_net_short_usd,charge_pre_floor_usd,n_positions,n_issuers,sa_unchanged_by_construction
+SA,base,76539823.36211574,,,,,,,,,,,,,,,2026-11-11T16:52:57.412117+00:00,data_v1/portfolio.csv,0.9920088324606144,729807365.3216356,-5878992.945352012,77025120.25623626,489206.22300989967,76539823.36211574,115,105,False

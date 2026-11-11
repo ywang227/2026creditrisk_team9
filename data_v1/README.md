@@ -112,7 +112,7 @@ Technology/B → Technology/BB，Technology/B → Energy/B。
 - `notional_usd` 永远为正；`notional_signed_usd` LONG 为正、SHORT 为负。
 - `pnl_usd`：债券 = MV − 名义本金，MV = 净价 × 名义本金 / 100（应计利息单列在 `accrued`，不计入）；
   CDS = 对持有人的盯市价值。
-- SA：`JTD_long = max(lgd_sa × N + pnl, 0)`，`JTD_short = min(lgd_sa × N + pnl, 0)`（为负数），N 用 `notional_usd`。
+- SA：`JTD_long = max(lgd_sa × N + pnl, 0)`，`JTD_short = min(lgd_sa × N + pnl, 0)`（为负数），N 用 **`notional_signed_usd`**（空头为负；用 `notional_usd` 会让买入保护的 JTD 变成 0）。
 - copula：每家净违约损失 ℓᵢ = 该发行人所有头寸违约时的价值下降之和，净空头时为负。
   基准回收率 R = 40%（LGD 60%），另跑一次 LGD 75%。
 

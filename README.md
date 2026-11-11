@@ -1,8 +1,8 @@
 # MF772 Team 9 — Default Risk Capital
 
 Three models share this repository: Part A standardised approach (SA), Part B Gaussian copula,
-Part C Student-t copula. This file covers the layout first, then Part B. Part C is implemented
-too and is documented in `part_c_t/README.md`; Part A has no code yet.
+Part C Student-t copula. This file covers the layout first, then Part B. Parts A and C are implemented
+too and are documented in `part_a_sa/README.md` and `part_c_t/README.md`.
 
 ## Repository layout
 
@@ -11,7 +11,8 @@ core/              shared interface; A, B and C all import from here
   __init__.py        the single public API surface
   copula.py          the engine: input checks -> issuer losses -> defaults -> risk measures
   correlation_checks.py  factor diagnostics: implied correlation, loading summary, 2020 re-fit
-part_a_sa/         Part A's runner and notebook (see that directory's README)
+  sa.py              Part A engine: MAR22 JTD, netting, HBR, risk weights, CDX look-through
+part_a_sa/         Part A: run_sa.py, sa_hand_example.xlsx (see that directory's README)
 part_b_gauss/      Part B: run_gauss.py, validate_gauss.py, exploration notebook
 part_c_t/          Part C: run_t.py, validate_t.py, compare_models.py, exploration notebook
 data_v1/           published read-only data package, valuation date 2026-10-14
@@ -82,6 +83,9 @@ draft of the plan.
 | `core/__init__.py` | The single public API surface; A, B and C import from here |
 | `core/copula.py` | Simulation engine, risk statistics, issuer losses, CSV output |
 | `core/correlation_checks.py` | Implied correlation, equity-correlation comparison, 2020 re-fit |
+| `core/sa.py` | MAR22 standardised default risk charge and the CDX look-through split |
+| `part_a_sa/run_sa.py` | Entry point for the standardised charge on the base book and scenario books |
+| `tests/test_sa.py` | Pins SA to the hand-worked example, the MAR22 rules and the base number |
 | `part_b_gauss/run_gauss.py` | Entry point for the baseline, the sensitivities and ad-hoc stress runs |
 | `part_b_gauss/validate_gauss.py` | PD, latent correlation, Vasicek and small-book validation |
 | `part_b_gauss/Gaussian_Copula_Exploration.ipynb` | The step-by-step notebook, with stored output |
@@ -332,7 +336,8 @@ The Student-t model is the T branches of `default_thresholds()` and `draw_latent
 
 On the base book the Student-t 99.9% VaR is 115.776 and the ES 163.310 USD millions at the
 estimated ν, against 71.368 and 94.830 under Gaussian. The scenarios, the ν sweep, the validation
-and the comparison tables are in `part_c_t/README.md`. No SA results exist yet.
+and the comparison tables are in `part_c_t/README.md`. The standardised charge on the same book is
+76.540 USD millions (`part_a_sa/README.md`).
 
 `nu_estimate.csv` is in key-value form, not a one-row parameter table. Read the current estimate
 like this:
