@@ -9,9 +9,18 @@ and figure the moment Pair A writes results_SA_<scenario>.csv.
 
 Tables: results.csv (long), comparison_models.csv, change_in_capital.csv,
 nu_sweep.csv, comparison_by_rating.csv, comparison_by_block.csv,
-top_issuers_GAUSS_vs_T.csv.
-Figures: nu_sweep_T.png, tail_dependence_T_base.png, tornado_draft.png,
-top_issuers_T_base.png, convergence_T_base.png.
+top_issuers_GAUSS_vs_T.csv, and hedges.csv once run_experiments.py has run a hedge.
+Figures: baseline_by_block.png, ratio_by_rating.png, nu_sweep_T.png,
+tail_dependence_T_base.png, tornado_draft.png, top_issuers_T_base.png,
+convergence_T_base.png, and hedge_effectiveness.png once a hedge has been run.
+
+Comparing the copulas with the standardised charge by block or by rating needs
+one measure on both sides. The copula engines allocate ES, so their
+contributions add up to ES; the standardised charge's add up to the charge. Each
+copula's contributions are therefore also scaled by its own VaR / ES, so they
+add up to that model's capital (99.9% VaR), and every copula-to-SA ratio is
+computed on those capital allocations. The scaling keeps each name's share of
+the tail; it is the usual way to turn an ES allocation into a capital one.
 """
 import argparse
 import sys
@@ -38,6 +47,7 @@ MODEL_COLOURS = {"GAUSS": "#2a78d6", "T": "#eb6834", "SA": "#1baf7a"}
 SURFACE, INK, INK_SECONDARY, INK_MUTED = "#fcfcfb", "#0b0b0b", "#52514e", "#898781"
 GRID, AXIS = "#e1e0d9", "#c3c2b7"
 
+BLOCK_ORDER = ["IG bond book", "HY bond book", "Financials CDS block", "CDS-bond basis"]
 RATING_ORDER = ["AAA", "AA+", "AA", "AA-", "A+", "A", "A-", "BBB+", "BBB", "BBB-",
                 "BB+", "BB", "BB-", "B+", "B", "B-", "CCC+", "CCC", "CCC-", "CC", "C"]
 # Row labels for the change-in-capital table and the tornado chart. A scenario
@@ -157,8 +167,22 @@ def issuer_table(results_dir, model, scenario="base"):
     return pd.read_csv(path) if path.exists() else None
 
 
+def capital_scale(results_dir, model, scenario="base"):
+    """VaR / ES of a copula run, which turns ES contributions into capital ones."""
+    path = results_dir / f"results_{model}_{scenario}.csv"
+    if model == "SA" or not path.exists():
+        return 1.0
+    summary = pd.read_csv(path).iloc[0]
+    return float(summary.var_usd / summary.es_usd)
+
+
 def issuer_comparison(results_dir, universe, positions):
-    """Per issuer: what each model attributes to it. Copulas: ES contribution."""
+    """Per issuer: what each model attributes to it.
+
+    <model>_contribution_usd is what the engine reports (SA: the charge;
+    copulas: ES). <model>_capital_usd is the same allocation on the capital
+    scale, so all three add up to each model's capital number.
+    """
     book = positions.groupby("issuer_id").agg(
         positions=("position_id", "size"), net_notional_usd=("notional_signed_usd", "sum"))
     merged = universe[["issuer_id", "sector", "rating_final", "pd_1y", "rw_sa"]].merge(
@@ -170,39 +194,57 @@ def issuer_comparison(results_dir, universe, positions):
                 table[["issuer_id", "contribution_usd"]].rename(
                     columns={"contribution_usd": f"{model.lower()}_contribution_usd"}),
                 on="issuer_id", how="left")
+            merged[f"{model.lower()}_capital_usd"] = (
+                merged[f"{model.lower()}_contribution_usd"] * capital_scale(results_dir, model))
     return merged
 
 
+def add_ratios(table):
+    """Student-t over Gaussian on ES, and each copula over SA on the capital scale."""
+    if {"gauss_contribution_usd", "t_contribution_usd"} <= set(table.columns):
+        table["t_over_gauss_es"] = table.t_contribution_usd / table.gauss_contribution_usd
+    if "sa_capital_usd" in table:
+        # A group with no standardised charge (a net short, say) has no ratio.
+        charged = table.sa_capital_usd.where(table.sa_capital_usd > 0)
+        for model in ["gauss", "t"]:
+            if f"{model}_capital_usd" in table:
+                table[f"{model}_over_sa"] = table[f"{model}_capital_usd"] / charged
+    return table
+
+
 def rating_comparison(issuers):
-    """ES contribution by rating notch, and the copula-to-standardised ratio."""
-    value_columns = [c for c in issuers.columns if c.endswith("_contribution_usd")]
+    """Contributions by rating notch, and the copula-to-standardised capital ratio."""
+    value_columns = [c for c in issuers.columns
+                     if c.endswith("_contribution_usd") or c.endswith("_capital_usd")]
     by = issuers.groupby("rating_final").agg(
         names=("issuer_id", "size"), pd_1y=("pd_1y", "first"), rw_sa=("rw_sa", "first"),
         net_notional_usd=("net_notional_usd", "sum"),
         **{c: (c, "sum") for c in value_columns})
     by = by.reindex([r for r in RATING_ORDER if r in by.index]).reset_index()
-    if {"gauss_contribution_usd", "t_contribution_usd"} <= set(by.columns):
-        by["t_over_gauss"] = by.t_contribution_usd / by.gauss_contribution_usd
-    if "sa_contribution_usd" in by:
-        # A notch with no standardised charge (a net short, say) has no ratio.
-        charged = by.sa_contribution_usd.where(by.sa_contribution_usd > 0)
-        for model in ["gauss", "t"]:
-            if f"{model}_contribution_usd" in by:
-                by[f"{model}_over_sa"] = by[f"{model}_contribution_usd"] / charged
-    return by
+    return add_ratios(by)
 
 
 def block_comparison(results_dir):
+    """Contributions by book block, on the engines' own scale and on the capital scale."""
     frames = []
     for model in MODELS:
         path = results_dir / f"results_{model}_base_blocks.csv"
         if path.exists():
-            frames.append(pd.read_csv(path).set_index("block").contribution_usd.rename(
-                f"{model.lower()}_contribution_usd"))
-    blocks = pd.concat(frames, axis=1).reset_index()
-    if {"gauss_contribution_usd", "t_contribution_usd"} <= set(blocks.columns):
-        blocks["t_over_gauss"] = blocks.t_contribution_usd / blocks.gauss_contribution_usd
-    return blocks
+            contribution = pd.read_csv(path).set_index("block").contribution_usd
+            frames.append(contribution.rename(f"{model.lower()}_contribution_usd"))
+            frames.append((contribution * capital_scale(results_dir, model))
+                          .rename(f"{model.lower()}_capital_usd"))
+    blocks = pd.concat(frames, axis=1)
+    order = [b for b in BLOCK_ORDER if b in blocks.index]
+    blocks = blocks.loc[order + [b for b in blocks.index if b not in order]]
+    total = blocks.sum().to_frame().T.assign(block="Total").set_index("block")
+    return add_ratios(pd.concat([blocks, total]).rename_axis("block").reset_index())
+
+
+def read_experiments(results_dir):
+    """The kind (stress or hedge) of each scenario run_experiments.py has run."""
+    path = results_dir / "experiments.csv"
+    return pd.read_csv(path) if path.exists() else None
 
 
 # ---------------------------------------------------------------- figures
@@ -225,11 +267,13 @@ def new_figure(width, height, columns=1):
     return fig, axes[0]
 
 
-def titled(ax, title, subtitle=None):
+def titled(ax, title, subtitle=None, note=None):
+    """Bold title, then a subtitle line and an optional second line under it."""
+    lines = [s for s in (subtitle, note) if s]
     ax.set_title(title, loc="left", color=INK, fontsize=10.5, fontweight="bold",
-                 pad=22 if subtitle else 10)
-    if subtitle:
-        ax.annotate(subtitle, (0, 1), xycoords="axes fraction", xytext=(0, 7),
+                 pad=10 + 15 * len(lines))
+    for index, words in enumerate(reversed(lines)):
+        ax.annotate(words, (0, 1), xycoords="axes fraction", xytext=(0, 7 + 15 * index),
                     textcoords="offset points", color=INK_SECONDARY, fontsize=8.5)
 
 
@@ -353,45 +397,167 @@ def plot_tail_dependence(counts, profile, path):
     save(fig, path)
 
 
-def plot_tornado(changes, path):
-    """Change in each model's capital, one input changed at a time."""
-    shown = changes
-    order = (shown.assign(size=shown.change_usd.abs()).groupby("label")["size"].max()
-             .sort_values().index.tolist())
-    models = [m for m in MODELS if m in set(shown.model)]
-    fig, (ax,) = new_figure(7.4, 0.52 * len(order) + 1.6)
-    ax.grid(axis="y", visible=False)
-    ax.grid(axis="x", color=GRID, linewidth=0.8)
-    thickness = 0.8 / max(len(models), 2)
-    lo, hi = min(shown.change_usd.min(), 0), max(shown.change_usd.max(), 0)
-    pad = 0.13 * (hi - lo)
-    ax.set_xlim(lo - pad, hi + pad)
-    ax.set_ylim(-0.6, len(order) - 0.4)
-    fig.subplots_adjust(left=0.29, right=0.975, top=1 - 0.62 / fig.get_figheight(),
-                        bottom=0.45 / fig.get_figheight())
-    for index, model in enumerate(models):
-        rows = shown[shown.model == model].set_index("label").reindex(order)
-        offset = (index - (len(models) - 1) / 2) * thickness
-        y = np.arange(len(order)) - offset
-        present = rows.change_usd.notna().to_numpy()
-        rounded_barh(ax, y[present], rows.change_usd[present], thickness * 0.82,
+def grouped_rows(table, value, label_order, models):
+    """y positions for a bar chart whose rows hold one to three model bars.
+
+    Each row gets only as many slots as it has values, so a row that one model
+    alone was run on (the nu sweep, say) carries no empty slots.
+    """
+    slot, gap = 0.3, 0.42
+    placed, ticks, y = [], [], 0.0
+    for label in label_order:
+        present = [m for m in models
+                   if ((table.label == label) & (table.model == m)).any()]
+        for index, model in enumerate(present):
+            row = table[(table.label == label) & (table.model == model)].iloc[0]
+            placed.append((model, y + (index + 0.5) * slot, row[value]))
+        ticks.append(y + slot * len(present) / 2)
+        y += slot * len(present) + gap
+    return placed, ticks, y - gap
+
+
+def bar_rows(ax, placed, models, text_of):
+    """Draw grouped_rows() output: rounded bars plus a value label at each end."""
+    for model in models:
+        mine = [(y, v) for m, y, v in placed if m == model]
+        rounded_barh(ax, [y for y, _ in mine], [v for _, v in mine], 0.26,
                      MODEL_COLOURS[model])
-        for position, value in zip(y[present], rows.change_usd[present]):
-            ax.annotate(f"{value / 1e6:+,.0f}" if abs(value) >= 5e5 else "0", (value, position),
+        for position, value in mine:
+            ax.annotate(text_of(value), (value, position),
                         xytext=(4 if value >= 0 else -4, 0), textcoords="offset points",
                         ha="left" if value >= 0 else "right", va="center",
                         color=INK_SECONDARY, fontsize=8)
+
+
+def bar_frame(height, extra_top=0.0, left=0.29):
+    fig, (ax,) = new_figure(7.4, 0.36 * height + 2.0 + extra_top)
+    ax.grid(axis="y", visible=False)
+    ax.grid(axis="x", color=GRID, linewidth=0.8)
+    ax.set_ylim(height + 0.25, -0.25)
+    fig.subplots_adjust(left=left, right=0.975,
+                        top=1 - (0.62 + extra_top) / fig.get_figheight(),
+                        bottom=0.8 / fig.get_figheight())
+    return fig, ax
+
+
+def bar_finish(ax, ticks, labels, models, formatter):
     ax.axvline(0, color=AXIS, linewidth=1)
-    ax.set_yticks(np.arange(len(order)), order)
+    ax.set_yticks(ticks, labels)
     ax.tick_params(axis="y", labelcolor=INK, labelsize=9)
     ax.spines["bottom"].set_visible(False)
-    ax.xaxis.set_major_formatter(FuncFormatter(
-        lambda v, _: f"{v / 1e6:+,.0f}" if abs(v) > 1e-9 else "0"))
-    titled(ax, "What moves capital" if "SA" in models else "What moves copula capital",
-           "Change in capital against each model's own base book, USD millions")
-    ax.legend(handles=[Patch(facecolor=MODEL_COLOURS[m], label=MODEL_NAMES[m]) for m in models],
-              frameon=False, fontsize=8.5, labelcolor=INK_SECONDARY, handlelength=1.4,
-              loc="lower right")
+    ax.xaxis.set_major_formatter(FuncFormatter(formatter))
+    handles = [Patch(facecolor=MODEL_COLOURS[m], label=MODEL_NAMES[m]) for m in models]
+    ax.figure.legend(handles=handles, frameon=False, fontsize=8.5, labelcolor=INK_SECONDARY,
+                     handlelength=1.4, ncols=len(models), loc="lower left",
+                     bbox_to_anchor=(ax.get_position().x0 - 0.01, 0.01))
+
+
+def plot_tornado(changes, path, experiments=None):
+    """Change in each model's capital, one input changed at a time.
+
+    Hedges are not stress tests and are left out. A standardised charge that
+    an assumption cannot move is drawn as no bar and said once under the title.
+    """
+    shown = changes.copy()
+    if experiments is not None:
+        hedges = set(experiments.loc[experiments.kind == "hedge", "label"])
+        shown = shown[~shown.scenario.isin(hedges)]
+    sa_flat = shown[(shown.model == "SA") & (shown.change_usd.abs() < 1)]
+    shown = shown.drop(sa_flat.index)
+    order = (shown.assign(size=shown.change_usd.abs()).groupby("label")["size"].max()
+             .sort_values(ascending=False).index.tolist())
+    models = [m for m in MODELS if m in set(shown.model)]
+    placed, ticks, height = grouped_rows(shown, "change_usd", order, models)
+    fig, ax = bar_frame(height, extra_top=0.22 if len(sa_flat) else 0.0)
+    lo, hi = min(shown.change_usd.min(), 0), max(shown.change_usd.max(), 0)
+    ax.set_xlim(lo - 0.13 * (hi - lo), hi + 0.13 * (hi - lo))
+    bar_rows(ax, placed, models,
+             lambda v: f"{v / 1e6:+,.0f}" if abs(v) >= 9.95e6 else f"{v / 1e6:+,.1f}")
+    titled(ax, "What moves capital" if "SA" in set(changes.model) else "What moves copula capital",
+           "Change in capital against each model's own base book, USD millions",
+           "The standardised charge does not move under these assumption changes."
+           if len(sa_flat) else None)
+    bar_finish(ax, ticks, order, models,
+               lambda v, _: f"{v / 1e6:+,.0f}" if abs(v) > 1e-9 else "0")
+    save(fig, path)
+
+
+def plot_baseline_blocks(blocks, path):
+    """Each model's capital split by book block, all on the capital scale."""
+    models = [m for m in MODELS if f"{m.lower()}_capital_usd" in blocks]
+    table = blocks.melt(id_vars="block", value_vars=[f"{m.lower()}_capital_usd" for m in models],
+                        var_name="model", value_name="capital_usd")
+    table["model"] = table.model.str.replace("_capital_usd", "").str.upper()
+    table = table.rename(columns={"block": "label"}).dropna(subset=["capital_usd"])
+    order = [b for b in blocks.block if b != "Total"] + ["Total"]
+    placed, ticks, height = grouped_rows(table, "capital_usd", order, models)
+    fig, ax = bar_frame(height, left=0.24)
+    lo, hi = min(table.capital_usd.min(), 0), table.capital_usd.max()
+    ax.set_xlim(lo - 0.08 * (hi - lo), hi * 1.12)
+    ax.axhline(ticks[-1] - 0.15 * len(models) - 0.21, color=AXIS, linewidth=0.8)
+    bar_rows(ax, placed, models, lambda v: f"{v / 1e6:,.1f}")
+    titled(ax, "Where the three capital numbers come from",
+           "Base book; copula ES contributions scaled to each model's 99.9% VaR, USD millions")
+    bar_finish(ax, ticks, order, models, millions)
+    save(fig, path)
+
+
+def plot_ratio_by_rating(by_rating, path):
+    """Copula capital over the standardised charge, notch by notch, on a log scale.
+
+    Lines join the notches that share one standardised risk weight, so the
+    pattern inside each band is what the eye follows.
+    """
+    rows = by_rating.dropna(subset=["gauss_over_sa"]).reset_index(drop=True)
+    x = np.arange(len(rows))
+    fig, (ax,) = new_figure(8.0, 4.5)
+    ax.set_yscale("log")
+    ax.tick_params(which="minor", length=0)
+    bands = rows.rw_sa.ne(rows.rw_sa.shift()).cumsum()
+    for band, group in rows.groupby(bands):
+        start, end = group.index.min(), group.index.max()
+        if band % 2 == 0:  # shade every other risk-weight band
+            ax.axvspan(start - 0.5, end + 0.5, color=GRID, alpha=0.45, linewidth=0)
+        ax.annotate(f"RW {group.rw_sa.iloc[0] * 100:g}%",
+                    ((start + end) / 2, 1), xycoords=("data", "axes fraction"),
+                    xytext=(0, -5), textcoords="offset points", ha="center", va="top",
+                    color=INK_SECONDARY, fontsize=8)
+        for model in ["GAUSS", "T"]:
+            ax.plot(group.index, group[f"{model.lower()}_over_sa"], color=MODEL_COLOURS[model],
+                    linewidth=2, solid_capstyle="round", zorder=3)
+    for model in ["GAUSS", "T"]:
+        ax.plot(x, rows[f"{model.lower()}_over_sa"], linestyle="none", marker="o",
+                markersize=6.5, markerfacecolor=MODEL_COLOURS[model], markeredgecolor=SURFACE,
+                markeredgewidth=1.4, zorder=4, label=MODEL_NAMES[model])
+    ax.axhline(1, color=INK_MUTED, linewidth=1, linestyle=(0, (4, 3)))
+    ax.annotate("copula = standardised", (-0.4, 1), xytext=(0, 5),
+                textcoords="offset points", ha="left", color=INK_SECONDARY, fontsize=8)
+    ax.set_xticks(x, [f"{r}\n{p:.2%}" for r, p in zip(rows.rating_final, rows.pd_1y)])
+    ax.set_xlim(-0.5, len(rows) - 0.5)
+    ax.set_yticks([0.5, 1, 2, 5, 10])
+    ax.set_ylim(0.45, 26)
+    ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"{v:g}\u00d7"))
+    ax.set_xlabel("Rating notch and one-year PD", color=INK_SECONDARY, fontsize=9)
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.86, bottom=0.2)
+    titled(ax, "Within each SA risk weight, copula capital rises with the PD",
+           "Copula capital allocation over the standardised charge, base book, log scale")
+    legend(ax, loc="upper right", bbox_to_anchor=(1, 0.93))
+    save(fig, path)
+
+
+def plot_hedges(hedges, path):
+    """Share of each model's capital that each hedge removes."""
+    order = (hedges.groupby("label").effectiveness.max().sort_values(ascending=False)
+             .index.tolist())
+    models = [m for m in MODELS if m in set(hedges.model)]
+    placed, ticks, height = grouped_rows(hedges, "effectiveness", order, models)
+    fig, ax = bar_frame(height)
+    lo, hi = min(hedges.effectiveness.min(), 0), max(hedges.effectiveness.max(), 0)
+    ax.set_xlim(lo - 0.1 * (hi - lo) - 1e-9, hi + 0.16 * (hi - lo) + 1e-9)
+    bar_rows(ax, placed, models, lambda v: f"{v:.1%}")
+    titled(ax, "Capital each hedge removes",
+           "Reduction in each model's capital against its own unhedged base book")
+    bar_finish(ax, ticks, order, models, lambda v, _: f"{v:.0%}")
     save(fig, path)
 
 
@@ -461,7 +627,12 @@ def main():
 
     comparison = model_comparison(table)
     comparison.to_csv(out / "comparison_models.csv", index=False)
+    experiments = read_experiments(out)
     changes = capital_changes(table)
+    changes["kind"] = "assumption"
+    if experiments is not None:
+        kinds = experiments.drop_duplicates("label").set_index("label").kind
+        changes["kind"] = changes.scenario.map(kinds).fillna("assumption")
     changes.to_csv(out / "change_in_capital.csv", index=False)
     sweep = nu_sweep(table)
     sweep.to_csv(out / "nu_sweep.csv", index=False)
@@ -474,6 +645,10 @@ def main():
     if both:
         issuers.nlargest(10, "t_contribution_usd").to_csv(
             out / "top_issuers_GAUSS_vs_T.csv", index=False)
+    hedges = None
+    if experiments is not None and (experiments.kind == "hedge").any():
+        hedges = experiments[experiments.kind == "hedge"]
+        hedges.to_csv(out / "hedges.csv", index=False)
 
     with pd.option_context("display.width", 200, "display.float_format", "{:,.3f}".format):
         print("\nCapital by scenario (USD millions)")
@@ -488,7 +663,8 @@ def main():
             if column.endswith("_usd"):
                 shown[column] = shown[column] / 1e6
         print(shown.to_string(index=False))
-        print("\nES contribution by rating notch, base book (USD millions)")
+        print("\nContribution by rating notch, base book (USD millions; ratios to SA on"
+              " the capital scale)")
         shown = by_rating.copy()
         shown["pd_1y"] = shown.pd_1y.map("{:.2%}".format)
         shown["rw_sa"] = shown.rw_sa.map("{:.1%}".format)
@@ -496,11 +672,26 @@ def main():
             if column.endswith("_usd"):
                 shown[column] = shown[column] / 1e6
         print(shown.to_string(index=False))
+        print("\nContribution by block, base book (USD millions)")
+        shown = blocks.copy()
+        for column in shown.columns:
+            if column.endswith("_usd"):
+                shown[column] = shown[column] / 1e6
+        print(shown.to_string(index=False))
+        if hedges is not None:
+            print("\nHedges")
+            print(hedges.to_string(index=False))
 
     if args.no_figures:
         return
     plot_nu_sweep(sweep, out / "nu_sweep_T.png")
-    plot_tornado(changes, out / "tornado_draft.png")
+    plot_tornado(changes, out / "tornado_draft.png", experiments)
+    if "sa_capital_usd" in blocks:
+        plot_baseline_blocks(blocks, out / "baseline_by_block.png")
+    if {"gauss_over_sa", "t_over_sa"} <= set(by_rating.columns):
+        plot_ratio_by_rating(by_rating, out / "ratio_by_rating.png")
+    if hedges is not None:
+        plot_hedges(hedges, out / "hedge_effectiveness.png")
     if both:
         plot_top_issuers(issuers, out / "top_issuers_T_base.png")
     counts_path, profile_path = out / "default_counts_base.csv", out / "tail_profile_base.csv"

@@ -76,7 +76,7 @@
 \title{\textbf{Part C: Default Risk Capital\\[0.15em] under a Student-$t$ Copula}\\[0.4em]
 \large Model, Results and Validation}
 \author{MF772 Team 9 --- Pair C}
-\date{Valuation date 2026-10-14 \quad$\cdot$\quad Document compiled \today}
+\date{Valuation date 2026-10-14 \quad$\cdot$\quad Updated \today\ with the standardised charge}
 
 \begin{document}
 \maketitle
@@ -86,7 +86,8 @@
 At the estimated $\nuhat = 9.55$ degrees of freedom, the Student-$t$ copula sets the one-year
 99.9\% default risk capital of the base book at USD~115.8 million. That is 62\% above the
 Gaussian copula's USD~71.4 million. Expected shortfall rises from 94.8 to 163.3, an increase of
-72\%.
+72\%. Against the Basel standardised charge of USD~76.5 million on the same book, the Student-$t$
+copula needs 1.51 times as much capital and the Gaussian copula 0.93 times.
 
 The two models use the same default probabilities, the same factor loadings and the same
 positions. The only difference is how strongly issuers move together in extreme scenarios. This
@@ -109,6 +110,9 @@ its engine.
         contribution rises 2.24 times, the HY book's 1.57 times.
   \item \textbf{Tail dependence does not pass through the factor loadings.} Cutting loadings by
         25\% lowers Gaussian capital by 38\% but Student-$t$ capital by only 24\%.
+  \item \textbf{The standardised charge sits between the two copulas.} It agrees with the
+        Gaussian copula on the IG book, where Student-$t$ needs more than twice as much, and it
+        charges HY more heavily than either copula.
 \end{itemize}
 
 \noindent
@@ -477,6 +481,113 @@ capital by only 24\%.
 one small scale would still push many issuers towards default together. The choice of copula
 therefore matters more, not less, on a book with low correlations.
 
+\section{Against the standardised charge}
+\label{sec:sa}
+
+The Basel MAR22 standardised charge on the same book is $K_{\mathrm{SA}} = 76.540$
+\cite{parta}. The Student-$t$ copula needs 1.51 times that, and the Gaussian copula 0.93 times.
+The standardised charge contains no correlation and applies a fixed 75\% LGD to senior debt, so
+none of the assumption scenarios in Section~\ref{sec:sensitivity} moves it.
+
+\paragraph{At equal loss severity the gap widens.} The copula base case assumes 40\% recovery,
+that is 60\% LGD. At the 75\% LGD the standardised charge uses, Gaussian capital is 90.9 and
+Student-$t$ capital 147.7: 1.19 and 1.93 times the standardised charge.
+
+\paragraph{One scale for both sides.} The copula engines allocate ES, so their issuer and block
+contributions add up to ES; the standardised contributions add up to $K_{\mathrm{SA}}$. To compare
+them, each copula's contributions are multiplied by its own $\VaR/\ES$ (0.753 for Gaussian, 0.709
+for Student-$t$), so they add up to that model's capital. Every copula-to-standardised ratio in
+this section uses that scale.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Capital, USD millions} & \multicolumn{2}{c}{Ratio to SA} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Block & SA & Gaussian & Student-$t$ & Gaussian & Student-$t$ \\
+\midrule
+IG bond book         &  20.234 &  20.409 &  43.137 & 1.01 & 2.13 \\
+HY bond book         &  55.765 &  43.408 &  64.359 & 0.78 & 1.15 \\
+Financials CDS block &   3.829 &   9.631 &  12.764 & 2.52 & 3.33 \\
+CDS--bond basis      & $-3.288$ & $-2.080$ & $-4.484$ & & \\
+\midrule
+Total                &  76.540 &  71.368 & 115.776 & 0.93 & 1.51 \\
+\bottomrule
+\end{tabular}
+\caption{Capital by book block under the three methods. Copula ES contributions are scaled to
+each model's 99.9\% VaR. Source: \texttt{results/comparison\_by\_block.csv}.}
+\label{tab:sablocks}
+\end{table}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{IG is where Student-$t$ and the standardised charge disagree most.} The
+        standardised charge and the Gaussian copula put almost the same capital on the IG book,
+        20.2 and 20.4. Student-$t$ puts 43.1 there, because the shared scale magnifies low PDs
+        most (Appendix~\ref{app:conditional}).
+  \item \textbf{The standardised charge is heaviest on HY.} Its 15\% and 30\% risk weights exceed
+        what either copula needs for the HY book.
+  \item \textbf{It is lightest on financials.} The standardised charge treats banks and insurers
+        as one corporate bucket with no concentration add-on, while the copula's sector factor
+        makes them default together.
+\end{itemize}
+
+Figure~\ref{fig:ratio} shows the same comparison by rating notch. Within each risk-weight band
+the copula-to-standardised ratio rises with the PD, and it falls back where the weight steps up:
+the Gaussian ratio goes from 0.93 at BBB+ to 1.69 at BBB$-$, then drops to 0.54 at BB+. One risk
+weight covers PDs that differ by a factor of about three. The A$-$ notch stands out because it
+holds most of the financials block.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=6.4cm,
+  ymode=log, ymin=0.42, ymax=32,
+  xmin=0.5, xmax=13.5,
+  xtick={1,...,13},
+  xticklabels={AAA,AA,A,A$-$,BBB+,BBB,BBB$-$,BB+,BB,BB$-$,B+,B,B$-$},
+  ytick={0.5,1,2,5,10}, yticklabels={0.5,1,2,5,10},
+  ylabel={Copula capital / SA charge},
+  axis x line*=bottom, axis y line*=left,
+  axis line style={axisgray}, tick style={axisgray},
+  ymajorgrids, grid style={gridline},
+  tick label style={font=\small, text=ink}, label style={font=\small, text=ink},
+  clip=false,
+]
+\fill[gridline, opacity=0.6] (axis cs:1.5,0.42) rectangle (axis cs:2.5,32);
+\fill[gridline, opacity=0.6] (axis cs:4.5,0.42) rectangle (axis cs:7.5,32);
+\fill[gridline, opacity=0.6] (axis cs:10.5,0.42) rectangle (axis cs:13.5,32);
+\node[font=\footnotesize, text=ink] at (axis cs:1,23) {0.5\%};
+\node[font=\footnotesize, text=ink] at (axis cs:2,23) {2\%};
+\node[font=\footnotesize, text=ink] at (axis cs:3.5,23) {3\%};
+\node[font=\footnotesize, text=ink] at (axis cs:6,23) {6\%};
+\node[font=\footnotesize, text=ink] at (axis cs:9,23) {15\%};
+\node[font=\footnotesize, text=ink] at (axis cs:12,23) {30\%};
+\draw[dashed, ink, line width=0.6pt] (axis cs:0.5,1) -- (axis cs:13.5,1);
+\node[anchor=south west, font=\footnotesize, text=ink] at (axis cs:0.55,1.02) {copula = SA};
+% Lines join the notches that share one risk weight.
+\addplot[gauss, line width=1.2pt, mark=*, mark size=2.2pt] coordinates {(1,5.556)};
+\addplot[gauss, line width=1.2pt, mark=*, mark size=2.2pt] coordinates {(2,1.603)};
+\addplot[gauss, line width=1.2pt, mark=*, mark size=2.2pt] coordinates {(3,0.766) (4,2.618)};
+\addplot[gauss, line width=1.2pt, mark=*, mark size=2.2pt] coordinates {(5,0.927) (6,0.903) (7,1.693)};
+\addplot[gauss, line width=1.2pt, mark=*, mark size=2.2pt] coordinates {(8,0.538) (9,0.721) (10,1.086)};
+\addplot[gauss, line width=1.2pt, mark=*, mark size=2.2pt] coordinates {(11,0.736) (12,0.761) (13,0.937)};
+\addplot[student, line width=1.2pt, mark=square*, mark size=2.2pt] coordinates {(1,12.755)};
+\addplot[student, line width=1.2pt, mark=square*, mark size=2.2pt] coordinates {(2,3.306)};
+\addplot[student, line width=1.2pt, mark=square*, mark size=2.2pt] coordinates {(3,2.100) (4,3.810)};
+\addplot[student, line width=1.2pt, mark=square*, mark size=2.2pt] coordinates {(5,1.809) (6,1.988) (7,2.767)};
+\addplot[student, line width=1.2pt, mark=square*, mark size=2.2pt] coordinates {(8,1.078) (9,1.267) (10,1.620)};
+\addplot[student, line width=1.2pt, mark=square*, mark size=2.2pt] coordinates {(11,0.989) (12,0.972) (13,1.100)};
+\end{axis}
+\end{tikzpicture}
+\caption{Copula capital relative to the standardised charge by rating notch, base book, log
+scale. Circles: Gaussian copula. Squares: Student-$t$ copula. Shading and the percentages at the top
+mark the standardised risk weight. The single A+ name is a net short and has no ratio.
+Source: \texttt{results/comparison\_by\_rating.csv}.}
+\label{fig:ratio}
+\end{figure}
+
 \section{Validation}
 \label{sec:validation}
 
@@ -541,13 +652,14 @@ capital. Four assumptions limit how far it can be read.
 
 \noindent
 Two notes on precision. The capital interval is about 3 either side of 115.8, and the 99.99\%
-figures rest on only 100 scenarios. The Student-$t$ results were produced on one platform so far
-(Linux, Python 3.13.18, NumPy 2.5.3, pandas 3.0.5, SciPy 1.18.1), while the Gaussian results are
-confirmed on three.
+figures rest on only 100 scenarios. The Student-$t$ results were produced on Linux (Python
+3.13.18, NumPy 2.5.3, pandas 3.0.5, SciPy 1.18.1), and their VaR and ES reproduce exactly on
+macOS; the bootstrap intervals, as for the Gaussian model, vary slightly across machines.
 
 \paragraph{Source of the figures.} Every number comes from the repository's \texttt{results/}
 folder. Three scripts in \texttt{part\_c\_t/} produce it: \texttt{run\_t.py},
-\texttt{validate\_t.py} and \texttt{compare\_models.py}. The estimate of $\nu$ is
+\texttt{validate\_t.py} and \texttt{compare\_models.py}; the standardised charge comes from
+\texttt{part\_a\_sa/run\_sa.py}. The estimate of $\nu$ is
 \texttt{nu\_estimate.csv} in \texttt{data\_v1/}, written by \texttt{scripts/estimate\_nu.py}.
 
 \appendix
@@ -702,6 +814,11 @@ Vasicek, O. (2002).
 MF772 Team 9 (2026).
 \newblock Project proposal, Sections 4.3 to 4.5.
 \newblock \texttt{docs/proposal.pdf}.
+
+\bibitem{parta}
+MF772 Team 9, Pair A (2026).
+\newblock Part A: Standardised default risk charge (MAR22).
+\newblock \texttt{part\_a\_sa/README.md}.
 
 \bibitem{partb}
 MF772 Team 9, Pair B (2026).

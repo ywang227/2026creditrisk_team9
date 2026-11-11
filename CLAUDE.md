@@ -28,10 +28,11 @@ repository root.
 core/          shared interface: __init__.py (public API), copula.py, sa.py, correlation_checks.py
 part_a_sa/     run_sa.py, sa_hand_example.xlsx
 part_b_gauss/  run_gauss.py, validate_gauss.py, exploration notebook
-part_c_t/      run_t.py, validate_t.py, compare_models.py, exploration notebook
+part_c_t/      run_t.py, validate_t.py, run_experiments.py, compare_models.py, notebook
 data_v1/       published read-only data package
 results/       all three models' outputs: results_<model>_<scenario>.csv
-tests/         test_copula.py (engine rules), test_regression.py (published numbers), test_sa.py
+tests/         test_copula.py (engine rules), test_regression.py (published numbers), test_sa.py,
+               test_experiments.py (the three-engine runner)
 ```
 
 **Always import from `core`, never from `core.copula` or `core.correlation_checks`.**
@@ -79,7 +80,8 @@ $PY part_c_t/validate_t.py                          # Student-t checks; exits 1 
 $PY part_c_t/compare_models.py                      # comparison tables + figures; simulates nothing
 
 $PY part_a_sa/run_sa.py --scenario all              # SA: base + 4 assumption-only rows (unchanged)
-$PY -m unittest discover -s tests                   # 41 tests, ~4s
+$PY part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv  # books x 3 engines
+$PY -m unittest discover -s tests                   # 48 tests, ~8s
 MF772_SLOW=1 $PY -m unittest tests.test_regression  # reproduce the 1M numbers, GAUSS and T, ~90s
 $PY -m unittest tests.test_copula.TailTests.test_discrete_var_and_fractional_tail_mass  # one test
 ```
@@ -133,6 +135,14 @@ results.
   unique values; the intervals capture Monte Carlo error only, not PD/loading/recovery estimation
   error.
 
+- **Stress books and hedges go through `part_c_t/run_experiments.py`**, never one runner at a
+  time: it runs all three engines with the base run's seed and scenario count and refuses a base
+  made with other settings. Hedges are rows added to the base book (`add_positions`); a changed
+  universe must update `rw_sa` and `pd_1y` with `rating_final`. Labels of the assumption
+  scenarios are reserved.
+- **Copula-to-SA comparisons are on the capital scale.** Copula issuer and block contributions add
+  up to ES; `compare_models.py` multiplies them by that model's VaR / ES (`*_capital_usd`) before
+  dividing by SA. Never divide a raw ES contribution by an SA contribution.
 - **SA uses the signed notional.** `JTD = max/min(lgd_sa * notional_signed_usd + pnl_usd, 0)`;
   the unsigned notional zeroes every hedge. Issuer/block contributions sum to the charge before
   its floor. Base K_SA = 76.540 USD mm, HBR 0.992, pinned in `tests/test_sa.py`.
@@ -145,10 +155,10 @@ the reported three decimals, but base bootstrap CIs come out VaR [70.132, 72.428
 ES [92.634, 96.892] against the published Windows [70.132, 72.448] / [92.868, 96.630]. Issuer and
 block attribution differ at 1e-10..1e-8 USD (BLAS summation order in the matmul).
 
-The Student-t numbers were produced on Linux (Python 3.13.18, numpy 2.5.3) and have not been rerun
-on Windows or macOS. They depend on one more stream, `Generator.chisquare`; if
-`MF772_SLOW=1 ... tests.test_regression` fails for T where it passes for GAUSS, that stream differs
-on the platform: rerun `part_c_t/run_t.py --scenario all` in the reference environment and re-pin.
+The Student-t numbers were produced on Linux (Python 3.13.18, numpy 2.5.3) and reproduce exactly on
+macOS (Anaconda Python 3.13, 2026-11-11). They depend on one more stream, `Generator.chisquare`; if
+`MF772_SLOW=1 ... tests.test_regression` fails for T where it passes for GAUSS on some other
+machine, that stream differs there: rerun `part_c_t/run_t.py --scenario all` and re-pin.
 
 So: pin VaR/ES in tests, never the intervals — `tests/test_regression.py` says this in its
 docstring, do not tighten it. Quote intervals only alongside the environment that produced them
