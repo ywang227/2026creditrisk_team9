@@ -1,0 +1,2 @@
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,run_utc,positions_source
+T,load_up25,153406000.0,153406000.0,222375852.1526636,0.4,0.999,1000000,772,200,9.552035969057062,3108748.507235519,3131195.678095794,150024129.1832594,156067799.40462604,216999265.68794492,227065187.52140394,2026-11-11T03:53:42.646498+00:00,data_v1/portfolio.csv

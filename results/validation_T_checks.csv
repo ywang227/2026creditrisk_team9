@@ -1,0 +1,14 @@
+check,observed,target,tolerance,passed,note
+marginal_pd_max_abs_z,3.2270013323329363,0.0,6.0,True,"225 issuers at nu 9.552, 200,000 scenarios"
+latent_correlation_max_abs_error,0.013893548222053076,0.0,0.03,True,the shared scale leaves the latent correlation matrix unchanged
+gaussian_limit_var_nu_1e3,71423900.0,71368143.717304,1427362.8743460802,True,"T at nu 1,000 against GAUSS, same seed, 1,000,000 scenarios, within 2.0%"
+gaussian_limit_es_nu_1e3,95626399.92497595,94830320.69788852,1896606.4139577704,True,"T at nu 1,000 against GAUSS, same seed, 1,000,000 scenarios, within 2.0%"
+gaussian_limit_var_nu_1e6,71368529.89344126,71368143.717304,356840.71858652006,True,"T at nu 1,000,000 against GAUSS, same seed, 1,000,000 scenarios, within 0.5%"
+gaussian_limit_es_nu_1e6,94780741.88674906,94830320.69788852,474151.6034894426,True,"T at nu 1,000,000 against GAUSS, same seed, 1,000,000 scenarios, within 0.5%"
+pair_joint_tail_max_abs_z,1.9751481996758244,0.0,4.0,True,simulated against the bivariate t joint tail probability by quadrature
+es_over_var_t_exceeds_gaussian,1.4105621509498543,1.3287485950807467,,True,passes when observed > target: a fatter tail beyond the 99.9% point
+p_at_least_20_book_defaults_t_exceeds_gaussian,0.001271,0.000192,,True,"passes when observed > target: same PDs, more joint defaults"
+mean_loss_matches_gaussian,3115335.211538701,3135104.25119491,62702.0850238982,True,"expected loss depends on the PDs only, not on the copula"
+t_vasicek_asymptotic_var,0.1714265532974066,0.17561103636300518,0.012,True,"uniform pool, PD 1%, rho 0.20, LGD 60%; Gaussian Vasicek gives 0.0873"
+t_vasicek_finite_var,0.1722,0.17561103636300518,0.015,True,"uniform pool, PD 1%, rho 0.20, LGD 60%; Gaussian Vasicek gives 0.0873"
+ten_name_smoke_and_es_allocation,7.450580596923828e-09,0.0,0.01,True,issuer and block ES contributions add up to ES

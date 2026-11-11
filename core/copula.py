@@ -1,13 +1,15 @@
 """Shared default-only copula engine for the MF772 project.
 
 Read this file in order: inputs -> issuer losses -> defaults -> risk measures.
-The Student-t step belongs in default_thresholds() and draw_latent_variables().
+Gaussian and Student-t differ only in default_thresholds() and
+draw_latent_variables(); everything downstream is shared.
 """
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from scipy.stats import norm
+from scipy.stats import t as student_t
 
 DEFAULT_SEED = 772
 CONFIDENCE = 0.999
@@ -81,27 +83,45 @@ def prepare_issuers(universe, positions, recovery=0.40):
     return issuers
 
 
-def default_thresholds(pd_1y, model="GAUSS", nu=None):
-    """Student-t implementer: use scipy.stats.t.ppf(pd_1y, df=nu)."""
+def check_model(model, nu):
+    """GAUSS takes no nu; T needs a finite positive nu (degrees of freedom)."""
     if model == "GAUSS":
         if nu is not None:
-            raise ValueError("nu is only meaningful for the future T model")
+            raise ValueError("nu is only meaningful for the T model")
+    elif model == "T":
+        if (nu is None or isinstance(nu, bool) or not isinstance(nu, (int, float, np.number))
+                or not np.isfinite(nu) or nu <= 0):
+            raise ValueError("model=T needs a finite positive nu")
+    else:
+        raise ValueError("model must be GAUSS or T")
+
+
+def default_thresholds(pd_1y, model="GAUSS", nu=None):
+    """Quantile of the latent margin at each PD, so the target PDs are unchanged.
+
+    The Gaussian latent has standard normal margins; the Student-t latent has
+    t_nu margins, so its threshold is the t_nu quantile of the same PD.
+    """
+    check_model(model, nu)
+    if model == "GAUSS":
         return norm.ppf(pd_1y)
-    if model == "T":
-        raise NotImplementedError("Student-t thresholds are reserved for Pair C")
-    raise ValueError("model must be GAUSS or T")
+    return student_t.ppf(pd_1y, df=nu)
 
 
 def draw_latent_variables(issuers, size, normal_rng, scale_rng, model="GAUSS", nu=None):
     """One market factor, one factor per sector, one residual per issuer.
 
     For T, divide each *whole scenario row* by sqrt(chi2(nu) / nu), using
-    scale_rng. The same scale must apply to every issuer in that row.
+    scale_rng. The same scale must apply to every issuer in that row: that
+    shared draw is the normal variance mixture which makes the row multivariate
+    t. A separate draw per issuer would still give every name a t margin, but
+    with no shared shock there is no tail dependence, and joint defaults come
+    out even rarer than under the Gaussian copula.
+
+    The Gaussian part consumes normal_rng exactly as model=GAUSS does, so at a
+    given seed both models start from the same correlated normals.
     """
-    if model == "T":
-        raise NotImplementedError("Student-t common scale is reserved for Pair C")
-    if model != "GAUSS" or nu is not None:
-        raise ValueError("Use model=GAUSS with nu=None")
+    check_model(model, nu)
     sector_codes, sectors = pd.factorize(issuers.sector, sort=True)
     n_issuers = len(issuers)
     # One row per scenario makes the normal stream independent of batch size.
@@ -111,7 +131,12 @@ def draw_latent_variables(issuers, size, normal_rng, scale_rng, model="GAUSS", n
     residual = draws[:, 1 + len(sectors):]
     a, b = issuers.a.to_numpy(), issuers.b.to_numpy()
     residual_loading = np.sqrt(np.maximum(0, 1 - a * a - b * b))
-    return market * a + sector * b + residual * residual_loading
+    latent = market * a + sector * b + residual * residual_loading
+    if model == "T":
+        # size=(size, 1): one chi-square per scenario row, broadcast over issuers.
+        scale = np.sqrt(scale_rng.chisquare(nu, size=(size, 1)) / nu)
+        latent = latent / scale
+    return latent
 
 
 def simulate_defaults(issuers, n_sims=1_000_000, seed=DEFAULT_SEED,
@@ -231,7 +256,7 @@ def issuer_contributions(defaults, losses, issuers, confidence=CONFIDENCE):
 def run_model(universe, positions, scenario="base", model="GAUSS", nu=None,
               recovery=0.40, n_sims=1_000_000, seed=DEFAULT_SEED,
               confidence=CONFIDENCE, n_bootstrap=200, batch_size=10_000):
-    """Public interface for Pair C's experiment runner and future Student-t model."""
+    """Public interface for both copulas: model="GAUSS", or model="T" with nu."""
     issuers = prepare_issuers(universe, positions, recovery)
     defaults = simulate_defaults(issuers, n_sims, seed, batch_size, model, nu)
     losses = portfolio_losses(defaults, issuers.loss_if_default_usd.to_numpy(), batch_size)

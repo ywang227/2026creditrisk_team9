@@ -1,0 +1,713 @@
+\documentclass[11pt,a4paper]{article}
+
+% Same layout and macros as docs/Part_B_Gaussian_Copula.tex, plus pgfplots for the figures.
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\pgfplotsset{compat=1.16}
+\hypersetup{colorlinks=true, linkcolor=teal, urlcolor=teal, citecolor=teal}
+\hypersetup{pdftitle={Part C: Default Risk Capital under a Student-t Copula},
+            pdfauthor={MF772 Team 9, Pair C}}
+\captionsetup{font=small, labelfont=bf}
+
+% Long \texttt{} paths must be allowed to break, or they overflow the margin.
+\setlength{\emergencystretch}{3em}
+
+% Team-wide model colours, as in results/*.png: Gaussian blue, Student-t orange.
+\definecolor{gauss}{HTML}{2A78D6}
+\definecolor{student}{HTML}{EB6834}
+\definecolor{ink}{HTML}{52514E}
+\definecolor{axisgray}{HTML}{C3C2B7}
+\definecolor{gridline}{HTML}{E1E0D9}
+
+\definecolor{codebg}{gray}{0.97}
+\definecolor{codekw}{RGB}{0,90,140}
+\definecolor{codestr}{RGB}{140,60,0}
+\definecolor{codecom}{RGB}{90,110,90}
+
+\lstdefinestyle{py}{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekw}\bfseries,
+  stringstyle=\color{codestr},
+  commentstyle=\color{codecom}\itshape,
+  frame=single,
+  rulecolor=\color{gray!30},
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=6pt,
+  framexleftmargin=6pt
+}
+\lstset{style=py}
+
+\newcommand{\PD}{\mathrm{PD}}
+\newcommand{\LGD}{\mathrm{LGD}}
+\newcommand{\VaR}{\mathrm{VaR}}
+\newcommand{\ES}{\mathrm{ES}}
+\newcommand{\EL}{\mathrm{EL}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\ind}[1]{\mathbf{1}\!\left\{#1\right\}}
+\newcommand{\sect}{\mathrm{s}}
+\newcommand{\nuhat}{\hat\nu}
+\DeclareMathOperator{\Corr}{Corr}
+\DeclareMathOperator{\Var}{Var}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\textbf{Part C: Default Risk Capital\\[0.15em] under a Student-$t$ Copula}\\[0.4em]
+\large Model, Results and Validation}
+\author{MF772 Team 9 --- Pair C}
+\date{Valuation date 2026-10-14 \quad$\cdot$\quad Document compiled \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+At the estimated $\nuhat = 9.55$ degrees of freedom, the Student-$t$ copula sets the one-year
+99.9\% default risk capital of the base book at USD~115.8 million. That is 62\% above the
+Gaussian copula's USD~71.4 million. Expected shortfall rises from 94.8 to 163.3, an increase of
+72\%.
+
+The two models use the same default probabilities, the same factor loadings and the same
+positions. The only difference is how strongly issuers move together in extreme scenarios. This
+document states the model, reports the results and their sensitivity, and records the numerical
+validation. It is the companion of the Part~B write-up \cite{partb} and reuses its notation and
+its engine.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Main findings}
+\label{sec:findings}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{The gap is confined to the tail.} Below the 95\% quantile the two loss
+        distributions barely differ. The ratio of Student-$t$ to Gaussian VaR is 1.62 at 99.9\%
+        and 1.78 at 99.99\%.
+  \item \textbf{Investment grade carries most of the increase.} The IG bond book's tail
+        contribution rises 2.24 times, the HY book's 1.57 times.
+  \item \textbf{Tail dependence does not pass through the factor loadings.} Cutting loadings by
+        25\% lowers Gaussian capital by 38\% but Student-$t$ capital by only 24\%.
+\end{itemize}
+
+\noindent
+All figures are in USD millions. Unless stated otherwise they use $N = 10^6$ scenarios, seed 772,
+40\% recovery and a one-year horizon, on the \texttt{data\_v1} snapshot: 115 positions across 105
+issuers, simulated inside the full 225-name universe.
+
+\section{The Student-$t$ copula default model}
+\label{sec:model}
+
+\subsection{Latent variables}
+
+The Student-$t$ model keeps the Gaussian two-factor latent variable of Part~B and divides it by
+one random scale per scenario, as specified in the project proposal \cite{proposal}. For issuer $i$ in sector $\sect(i)$, the Gaussian latent variable
+is
+\begin{equation}
+X_i \;=\; a_i\, M \;+\; b_i\, S_{\sect(i)} \;+\; \sqrt{1 - a_i^2 - b_i^2}\;\varepsilon_i ,
+\label{eq:latent}
+\end{equation}
+where the market factor $M$, the sector factors $S_k$ and the residuals $\varepsilon_i$ are
+independent standard normals. Each $X_i$ is standard normal, and the loadings imply a correlation
+matrix $\Sigma = \Corr(X)$ across issuers.
+
+Each scenario then draws one chi-square variable $W$ with $\nu$ degrees of freedom, independent
+of everything else. Every issuer in that scenario is divided by the same scale:
+\begin{equation}
+\boxed{\;T_i \;=\; \frac{X_i}{\sqrt{W/\nu}}, \qquad W \sim \chi^2_\nu, \qquad i = 1, \dots, 225\;}
+\label{eq:tlatent}
+\end{equation}
+
+\subsection{Default thresholds}
+
+\begin{proposition}[Threshold calibration]
+\label{prop:threshold}
+Let $t_\nu$ denote the distribution function of the Student-$t$ distribution with $\nu$ degrees
+of freedom. Then $\Prob(T_i < c_i) = \PD_i$ if and only if $c_i = t_\nu^{-1}(\PD_i)$.
+\end{proposition}
+\begin{proof}
+$X_i \sim \mathcal{N}(0,1)$ and $W \sim \chi^2_\nu$ are independent, so $T_i = X_i/\sqrt{W/\nu}$
+has a $t_\nu$ distribution by the definition of that distribution. Hence
+$\Prob(T_i < c_i) = t_\nu(c_i)$, and setting this equal to $\PD_i$ and inverting gives the claim.
+\end{proof}
+
+\noindent
+Issuer $i$ therefore defaults within the year on the event
+\begin{equation}
+D_i = \ind{T_i < t_\nu^{-1}(\PD_i)} .
+\label{eq:default}
+\end{equation}
+
+\subsection{What changes and what does not}
+
+The vector $(T_1, \dots, T_n) = X/\sqrt{W/\nu}$ with $X \sim \mathcal{N}(0, \Sigma)$ is the normal
+variance mixture representation of the multivariate $t$ distribution \cite{demarta}. Its copula
+is the $t$ copula $C^{t}_{\nu,\Sigma}$, with the same matrix $\Sigma$ as the Gaussian model. Three
+properties follow.
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{PDs are unchanged.} By Proposition~\ref{prop:threshold} the threshold is a
+        quantile of the latent variable's own distribution.
+  \item \textbf{Pairwise correlations are unchanged.} Both copulas are elliptical with the same
+        $\Sigma$, so Kendall's tau, $\tau_{ij} = \tfrac{2}{\pi}\arcsin \Sigma_{ij}$, is identical
+        in the two models.
+  \item \textbf{Tail dependence is added.} A small $W$ is a shock shared by all issuers, on top
+        of $M$ and $S$.
+\end{itemize}
+
+\subsection{Tail dependence}
+
+The strength of the third property is the lower tail dependence coefficient. It is the limiting
+probability that one issuer is in its worst tail given that another is. For a pair with
+correlation $\rho$ (Proposition~\ref{prop:lambda} in the appendix),
+\begin{equation}
+\boxed{\;\lambda_L \;=\; 2\, t_{\nu+1}\!\left( -\sqrt{\frac{(\nu+1)(1-\rho)}{1+\rho}} \right)\;}
+\label{eq:lambda}
+\end{equation}
+It is zero for the Gaussian copula at any correlation below one. Table~\ref{tab:pair} evaluates
+it at $\nuhat$ for $\rho = 0.25$ and $\rho = 0.35$, which are about the book's median cross-sector
+and same-sector correlations.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+ & & \multicolumn{2}{c}{Tail level $q = 1\%$} & \multicolumn{2}{c}{Tail level $q = 0.1\%$} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Correlation & $\lambda_L$ & Student-$t$ & Gaussian & Student-$t$ & Gaussian \\
+\midrule
+$\rho = 0.25$ & 0.029 & 0.096 & 0.044 & 0.059 & 0.010 \\
+$\rho = 0.35$ & 0.047 & 0.130 & 0.070 & 0.086 & 0.021 \\
+\bottomrule
+\end{tabular}
+\caption{Probability that one issuer is below its $q$-quantile given that another is, at
+$\nuhat = 9.55$, with its limit $\lambda_L$ as $q \to 0$. Values by numerical integration.}
+\label{tab:pair}
+\end{table}
+
+The limit understates the effect at the level that matters for capital. At a tail level of
+0.1\%, the joint probability for a pair with $\rho = 0.25$ is already 5.8 times the Gaussian
+value. Student-$t$ converges to a positive number and Gaussian to zero, so the ratio keeps
+growing as the level falls.
+
+\section{Calibration of the degrees of freedom}
+\label{sec:calibration}
+
+The estimate is $\nuhat = 9.55$, with a 95\% profile-likelihood interval of $[9.10,\ 10.05]$. It
+comes from the same weekly equity returns that give the factor loadings, and the method follows
+Demarta and McNeil \cite{demarta}.
+
+\begin{enumerate}[leftmargin=1.6em]
+  \item Take the $d = 187$ issuers with estimated loadings and a full history: $n = 522$ weekly
+        log returns, October 2016 to October 2026.
+  \item Convert each return series to pseudo-observations by rank,
+        $u_{t,i} = \mathrm{rank}(r_{t,i})/(n+1)$, so no marginal model is needed.
+  \item Fix the correlation matrix at the one implied by the two-factor loadings. The degrees of
+        freedom are then the only free parameter.
+  \item Maximise the $t$ copula log-likelihood over $\nu$,
+        \begin{equation}
+        \ell(\nu) \;=\; \sum_{t=1}^{n}\left[\,\log f_{\nu,\Sigma}(x_t)
+              \;-\; \sum_{i=1}^{d} \log f_\nu(x_{t,i})\right],
+        \qquad x_{t,i} = t_\nu^{-1}(u_{t,i}),
+        \label{eq:loglik}
+        \end{equation}
+        where $f_{\nu,\Sigma}$ is the $d$-variate $t$ density and $f_\nu$ the univariate one.
+        The interval holds every $\nu$ with $\ell(\nu) \ge \ell(\nuhat) - 1.92$.
+\end{enumerate}
+
+The interval is narrow because it rests on about 97{,}600 observations, and it measures sampling
+error only. The larger uncertainty is the proxy itself: weekly equity co-movement stands in for
+one-year default dependence. The $\nu$ sweep in Section~\ref{sec:sensitivity} measures how much
+that assumption matters.
+
+\section{Implementation}
+\label{sec:implementation}
+
+The Student-$t$ model is two branches in the shared engine \texttt{core/copula.py}; nothing else
+is duplicated. The thresholds use the $t$ quantile, and each scenario row of latent variables is
+divided by one chi-square scale:
+
+\begin{lstlisting}
+# default_thresholds(): the t quantile of the same PD
+return student_t.ppf(pd_1y, df=nu)
+
+# draw_latent_variables(): the Gaussian latents, then one scale per scenario row
+latent = market * a + sector * b + residual * residual_loading
+scale = np.sqrt(scale_rng.chisquare(nu, size=(size, 1)) / nu)
+latent = latent / scale
+\end{lstlisting}
+
+\noindent
+Losses, VaR, ES, the bootstrap and the attribution are the Gaussian code of Part~B, unchanged.
+Two implementation choices matter for the results.
+
+\paragraph{Common random numbers.} At a given seed the Student-$t$ run consumes the same normal
+draws as the Gaussian run, plus one separate chi-square stream. Differences between the two
+models therefore come from the model, not from sampling.
+
+\paragraph{One scale per scenario, not per issuer.} The argument \texttt{size=(size, 1)} draws
+one $W$ per row. A separate scale for each issuer still gives $t$ margins and still reproduces
+every PD. It removes the shared shock, however: at a 1\% tail level a pair's joint probability
+drops below the Gaussian value. A unit test pins the shared scale.
+
+\paragraph{Risk measures.} Capital is the 99.9\% VaR of the simulated loss, taken as an order
+statistic. ES is the average of the worst 0.1\% of scenarios, which is 1{,}000 observations in a
+run of $10^6$. Intervals come from 200 bootstrap resamples and measure simulation error only.
+
+\section{Baseline results}
+\label{sec:results}
+
+The Student-$t$ copula raises capital on the base book by 44.4, from 71.4 to 115.8
+(Table~\ref{tab:baseline}). The 95\% bootstrap intervals are far apart, so the difference is not
+simulation noise.
+
+\begin{table}[h]
+\centering
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrcrcr@{}}
+\toprule
+ & \multicolumn{2}{c}{Gaussian} & \multicolumn{2}{c}{Student-$t$} & \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+USD millions & Estimate & 95\% interval & Estimate & 95\% interval & Ratio \\
+\midrule
+Capital $= \VaR_{99.9}$   &  71.368 & $[70.132,\ 72.448]$   & 115.776 & $[112.123,\ 118.139]$ & 1.622 \\
+$\ES_{99.9}$              &  94.830 & $[92.868,\ 96.630]$   & 163.310 & $[158.382,\ 167.163]$ & 1.722 \\
+\addlinespace
+$\VaR_{99.9}$ at 75\% LGD &  90.868 & $[89.120,\ 92.600]$   & 147.719 & $[143.777,\ 150.816]$ & 1.626 \\
+$\ES_{99.9}$ at 75\% LGD  & 120.843 & $[118.438,\ 123.533]$ & 208.536 & $[203.867,\ 213.673]$ & 1.726 \\
+\addlinespace
+Expected loss, simulated  &   3.135 &                       &   3.115 &                       & 0.994 \\
+\bottomrule
+\end{tabular}
+\caption{Base book, $N = 10^6$ scenarios, seed 772, $\nuhat = 9.552$. Intervals are 95\% bootstrap intervals from 200 resamples.}
+\label{tab:baseline}
+\end{table}
+
+\paragraph{Expected loss is the same in both models.} It matches its analytic value of 3.131,
+because it depends only on each issuer's PD and loss given default, not on the copula.
+
+\paragraph{ES rises more than VaR.} The ratio of ES to VaR goes from 1.33 to 1.41, so the tail
+beyond the capital point is fatter as well. Raising LGD to 75\% scales both models almost equally
+and leaves the ratios unchanged.
+
+\section{Where the extra capital comes from}
+\label{sec:tail}
+
+The extra capital comes entirely from the far tail of the loss distribution. Below the 95\% level
+the two models give almost the same loss quantiles, and at 90\% Student-$t$ is slightly lower
+(Figure~\ref{fig:tail}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=\linewidth, height=6.2cm,
+  xmin=0.6, xmax=8.9, ymin=0, ymax=250,
+  xtick={1,...,7},
+  xticklabels={90\%,95\%,99\%,99.5\%,99.9\%,99.95\%,99.99\%},
+  ytick={0,50,100,150,200,250},
+  xlabel={Confidence level}, ylabel={VaR, USD millions},
+  axis x line*=bottom, axis y line*=left,
+  axis line style={axisgray}, tick style={axisgray},
+  ymajorgrids, grid style={gridline},
+  tick label style={font=\small, text=ink}, label style={font=\small, text=ink},
+  clip=false,
+]
+\draw[dashed, axisgray, line width=0.6pt] (axis cs:5,0) -- (axis cs:5,242);
+\node[anchor=east, align=right, font=\footnotesize, text=ink] at (axis cs:4.93,224)
+  {capital is read\\at 99.9\%};
+\addplot[gauss, line width=1.2pt, mark=*, mark size=2.2pt]
+  coordinates {(1,10.173) (2,15.238) (3,32.495) (4,42.394) (5,71.368) (6,85.396) (7,129.582)};
+\addplot[student, line width=1.5pt, mark=square*, mark size=2.2pt]
+  coordinates {(1,9.105) (2,15.706) (3,42.027) (4,58.971) (5,115.776) (6,146.794) (7,231.253)};
+\node[anchor=west, font=\small] at (axis cs:7.12,231.253) {Student-$t$ \ 231.3};
+\node[anchor=west, font=\small] at (axis cs:7.12,129.582) {Gaussian \ 129.6};
+\node[anchor=south east, font=\small] at (axis cs:4.93,117) {115.8};
+\node[anchor=north west, font=\small] at (axis cs:5.07,70) {71.4};
+\node[anchor=south west, font=\footnotesize, text=ink] at (axis cs:0.75,56) {almost no gap below 95\%};
+\end{axis}
+\end{tikzpicture}
+\caption{VaR of the base book by confidence level. Circles: Gaussian copula. Squares: Student-$t$
+copula at $\nuhat$. The ratio of the two is 1.62 at the 99.9\% capital point. Source:
+\texttt{results/tail\_profile\_base.csv}.}
+\label{fig:tail}
+\end{figure}
+
+The shape changes at both ends (Table~\ref{tab:counts}). Under Student-$t$ the probability of at
+least one default in the year falls from 32\% to 26\%, so quiet years are more common. The
+probability that at least 20 book names default together rises from 0.019\% to 0.127\%, a factor
+of 6.6. Expected loss is unchanged, so mass has moved from the middle of the distribution to its
+two ends.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Book names defaulting in the year & Gaussian & Student-$t$ & Ratio \\
+\midrule
+At least 1  & 32.34\%   & 26.24\%   & 0.81 \\
+At least 5  &  2.016\%  &  2.719\%  & 1.35 \\
+At least 10 &  0.278\%  &  0.698\%  & 2.51 \\
+At least 20 &  0.0192\% &  0.1271\% & 6.62 \\
+At least 30 &  0.0026\% &  0.0373\% & 14.3 \\
+\bottomrule
+\end{tabular}
+\caption{Probability of at least $k$ defaults among the 105 book issuers, $N = 10^6$ scenarios.}
+\label{tab:counts}
+\end{table}
+
+The ES attribution in Table~\ref{tab:blocks} shows which positions carry the increase.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Block, ES contribution in USD millions & Gaussian & Student-$t$ & Ratio \\
+\midrule
+IG bond book         &  27.118 &  60.847 & 2.244 \\
+HY bond book         &  57.678 &  90.783 & 1.574 \\
+Financials CDS block &  12.797 &  18.005 & 1.407 \\
+CDS--bond basis      & $-2.763$ & $-6.325$ & 2.289 \\
+\midrule
+Total $= \ES_{99.9}$ &  94.830 & 163.310 & 1.722 \\
+\bottomrule
+\end{tabular}
+\caption{Contribution of each book block to the 99.9\% expected shortfall of the base book.}
+\label{tab:blocks}
+\end{table}
+
+\paragraph{Investment grade gains most.} Its share of ES rises from 29\% to 37\%, while the HY
+book's share falls from 61\% to 56\%. By rating, the multiple runs from 2.9 for A down to 1.25
+for B$-$.
+
+\paragraph{The reason is the shared scale.} In its worst one-in-a-thousand states an A-rated
+issuer's conditional PD is 82 times its unconditional PD, against 5 times for B$-$
+(Appendix~\ref{app:conditional}). The basis block is a net hedge, and its benefit grows in the
+same proportion.
+
+\section{Sensitivity}
+\label{sec:sensitivity}
+
+Capital falls steadily as the degrees of freedom grow and converges to the Gaussian number
+(Figure~\ref{fig:sweep}). Only $\nu$ changes in this sweep; the book and every other input stay
+fixed.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar, bar width=30pt,
+  width=0.9\linewidth, height=5.6cm,
+  xmin=0.4, xmax=5.6, ymin=0, ymax=195,
+  xtick={1,...,5},
+  xticklabels={$\nu = 4$, $\nu = 8$, $\nuhat = 9.55$, $\nu = 15$, $\nu = 30$},
+  axis x line*=bottom, axis y line=none,
+  axis line style={axisgray}, tick style={draw=none},
+  tick label style={font=\small, text=ink},
+  clip=false,
+]
+\addplot[fill=student!40, draw=none, bar shift=0pt]
+  coordinates {(1,165.093) (2,126.269) (4,100.890) (5,86.399)};
+\addplot[fill=student, draw=none, bar shift=0pt] coordinates {(3,115.776)};
+\node[above, align=center, font=\small] at (axis cs:1,165.093) {165.1\\[-2pt]{\footnotesize\color{ink}$2.31\times$}};
+\node[above, align=center, font=\small] at (axis cs:2,126.269) {126.3\\[-2pt]{\footnotesize\color{ink}$1.77\times$}};
+\node[above, align=center, font=\small] at (axis cs:3,115.776) {115.8\\[-2pt]{\footnotesize\color{ink}$1.62\times$}};
+\node[above, align=center, font=\small] at (axis cs:4,100.890) {100.9\\[-2pt]{\footnotesize\color{ink}$1.41\times$}};
+\node[above, align=center, font=\small] at (axis cs:5,86.399) {86.4\\[-2pt]{\footnotesize\color{ink}$1.21\times$}};
+\draw[gauss, dashed, line width=0.9pt] (axis cs:0.45,71.368) -- (axis cs:5.55,71.368)
+  node[right, font=\small, text=black] {Gaussian \ 71.4};
+\end{axis}
+\end{tikzpicture}
+\caption{Capital ($\VaR_{99.9}$, USD millions) of the base book by degrees of freedom, and as a
+multiple of the Gaussian capital (dashed line). The darker bar is the estimate. Source:
+\texttt{results/nu\_sweep.csv}.}
+\label{fig:sweep}
+\end{figure}
+
+ES follows the same path, from 234.6 at $\nu = 4$ to 94.8 under Gaussian. Capital is still 21\%
+above the Gaussian level at $\nu = 30$. Interpolating the sweep, the estimate's 95\% interval
+moves capital by about 3 or less in either direction. That is the size of the bootstrap interval,
+so estimation error in $\nu$ is not the main uncertainty.
+
+The other assumptions were rerun at $\nuhat$ (Table~\ref{tab:scenarios}).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Scenario, $\VaR_{99.9}$ in USD millions & Gaussian & Student-$t$ & Difference & Ratio \\
+\midrule
+Base book                      &  71.368 & 115.776 & 44.408 & 1.622 \\
+Loadings scaled up 25\%        & 114.977 & 153.406 & 38.429 & 1.334 \\
+Loadings scaled down 25\%      &  43.972 &  88.483 & 44.511 & 2.012 \\
+Loadings re-estimated on 2020  & 146.460 & 185.457 & 38.997 & 1.266 \\
+\bottomrule
+\end{tabular}
+\caption{Loading scenarios of Part~B, rerun under the Student-$t$ copula at $\nuhat$.}
+\label{tab:scenarios}
+\end{table}
+
+\paragraph{The Student-$t$ add-on is close to constant in dollars.} It lies between 38 and 45 in
+every loading scenario and on the base book. As a ratio it is therefore largest where factor
+correlation is lowest. Cutting loadings by 25\% lowers Gaussian capital by 38\% but Student-$t$
+capital by only 24\%.
+
+\paragraph{The shared scale does not act through the loadings.} Even with all loadings at zero,
+one small scale would still push many issuers towards default together. The choice of copula
+therefore matters more, not less, on a book with low correlations.
+
+\section{Validation}
+\label{sec:validation}
+
+Every numerical check of the Student-$t$ branch passes (Table~\ref{tab:validation}). The checks
+confirm that the simulation does what the model specifies; they do not test the inputs.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}L{0.42\linewidth}L{0.36\linewidth}L{0.15\linewidth}@{}}
+\toprule
+Check & Result & Requirement \\
+\midrule
+PDs unchanged: 225 issuers, 200{,}000 scenarios & Largest $|z|$ 3.23 & Below 6 \\
+\addlinespace[3pt]
+Latent correlation matrix unchanged by the shared scale & Largest error 0.014 & Below 0.03 \\
+\addlinespace[3pt]
+Gaussian limit: $\nu = 10^6$, same seed & VaR 71.369 and ES 94.781, against 71.368 and 94.830 & Within 0.5\% \\
+\addlinespace[3pt]
+Joint tail probability of a pair, against numerical integration & Largest $|z|$ 1.98 & Below 4 \\
+\addlinespace[3pt]
+Uniform pool, against the semi-analytic quantile of Proposition~\ref{prop:pool} & 0.171 asymptotic and 0.172 with 1{,}000 names, against 0.176 & Within 0.012 and 0.015 \\
+\addlinespace[3pt]
+Issuer and block ES contributions add up to ES & Error below USD 0.01 & Additive \\
+\bottomrule
+\end{tabular}
+\caption{Numerical checks of the Student-$t$ branch, from \texttt{part\_c\_t/validate\_t.py}.}
+\label{tab:validation}
+\end{table}
+
+The Gaussian-limit check is the strongest. Because the two models share their normal draws, a
+very large $\nu$ must reproduce the Gaussian run almost scenario by scenario, and it does.
+
+Two checks use reference values that involve no simulation. The pair check integrates the
+bivariate $t$ joint probability numerically. The uniform-pool check extends the Vasicek test
+\cite{vasicek} used for the Gaussian model. For a pool with 1\% PD, correlation 0.20 and 60\%
+LGD, the 99.9\% loss rate is 17.6\% under Student-$t$ against 8.7\% under Gaussian.
+
+The unit tests cover the deterministic rules, and the regression tests pin the VaR and ES of
+every scenario. The commands are \texttt{python part\_c\_t/validate\_t.py} and
+\texttt{python -m unittest discover -s tests}.
+
+\section{Limitations}
+\label{sec:limitations}
+
+The Student-$t$ number is a sensitivity to one modelling choice, not a better estimate of true
+capital. Four assumptions limit how far it can be read.
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{One scale for every issuer.} Tail dependence has the same strength for any two
+        names with the same correlation, and the upper and lower tails are symmetric. A grouped
+        $t$ copula, with one scale per sector, would relax this \cite{demarta}. The project does
+        not implement it.
+  \item \textbf{The degrees of freedom are a proxy.} They come from weekly equity returns and are
+        applied to one-year default dependence. The likelihood interval does not cover this model
+        uncertainty; the $\nu$ sweep does.
+  \item \textbf{Default only, fixed recovery.} As in the Gaussian model, there is no rating
+        migration, spread movement or recovery risk.
+  \item \textbf{Hypothetical positions.} Issuers, ratings and sectors are real, but position
+        sizes are not. Ratios and sensitivities carry more weight than capital levels.
+\end{itemize}
+
+\noindent
+Two notes on precision. The capital interval is about 3 either side of 115.8, and the 99.99\%
+figures rest on only 100 scenarios. The Student-$t$ results were produced on one platform so far
+(Linux, Python 3.13.18, NumPy 2.5.3, pandas 3.0.5, SciPy 1.18.1), while the Gaussian results are
+confirmed on three.
+
+\paragraph{Source of the figures.} Every number comes from the repository's \texttt{results/}
+folder. Three scripts in \texttt{part\_c\_t/} produce it: \texttt{run\_t.py},
+\texttt{validate\_t.py} and \texttt{compare\_models.py}. The estimate of $\nu$ is
+\texttt{nu\_estimate.csv} in \texttt{data\_v1/}, written by \texttt{scripts/estimate\_nu.py}.
+
+\appendix
+
+\section{Default probability given the shared scale}
+\label{app:conditional}
+
+Conditioning on the scale shows why issuers default together. Write $s = \sqrt{W/\nu}$ for the
+scale and $c_i = t_\nu^{-1}(\PD_i)$ for the threshold.
+
+\begin{proposition}[Conditional default probability]
+\label{prop:conditional}
+$\Prob(D_i = 1 \mid s) = \Phi(c_i\, s)$, and $\E_s\!\left[\Phi(c_i\, s)\right] = \PD_i$.
+\end{proposition}
+\begin{proof}
+Because $s > 0$, multiplying both sides of the default condition by $s$ keeps the inequality:
+\begin{equation}
+T_i < c_i \;\iff\; \frac{X_i}{s} < c_i \;\iff\; X_i < c_i\, s .
+\end{equation}
+$X_i$ is independent of $s$ and standard normal, so $\Prob(X_i < c_i\, s \mid s) = \Phi(c_i\, s)$.
+Taking the expectation over $s$ gives the unconditional probability, which is
+$\Prob(T_i < c_i) = \PD_i$ by Proposition~\ref{prop:threshold}.
+\end{proof}
+
+The threshold $c_i$ is negative. A small $s$ moves $c_i\, s$ towards zero and raises the
+conditional default probability of every issuer at once. Table~\ref{tab:conditional} evaluates it
+at three quantiles of $s$.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & Median state & Worst 1\% & Worst 0.1\% & Worst 0.1\% as a \\
+Rating & $\PD_i$ & $s = 0.97$ & $s = 0.50$ & $s = 0.37$ & multiple of $\PD_i$ \\
+\midrule
+A     & 0.05\% & 0.0003\% &  1.04\% &  4.09\% & 82 \\
+BBB$-$ & 0.20\% & 0.014\%  &  3.11\% &  8.01\% & 40 \\
+B+    & 1.80\% & 0.93\%   & 11.35\% & 18.16\% & 10 \\
+B$-$  & 5.02\% & 3.96\%   & 18.38\% & 24.88\% &  5 \\
+\bottomrule
+\end{tabular}
+\caption{Conditional default probability $\Phi(c_i\, s)$ at three quantiles of the shared scale,
+$\nuhat = 9.55$.}
+\label{tab:conditional}
+\end{table}
+
+The lower the PD, the more the shared scale magnifies it. This is why investment-grade names gain
+most under Student-$t$.
+
+\section{Lower tail dependence coefficient}
+\label{app:lambda}
+
+Write $U_i = t_\nu(T_i)$, and let $C$ be the copula of a pair $(U_1, U_2)$ with correlation
+$\rho$. The coefficient is defined as
+\begin{equation}
+\lambda_L \;=\; \lim_{q \to 0^+} \Prob(U_2 \le q \mid U_1 \le q)
+\;=\; \lim_{q \to 0^+} \frac{C(q, q)}{q} .
+\label{eq:lambdadef}
+\end{equation}
+
+\begin{proposition}[Tail dependence of the $t$ copula]
+\label{prop:lambda}
+For $\rho < 1$ the lower tail dependence coefficient of the $t$ copula is given by
+\eqref{eq:lambda}, and $\lambda_L \to 0$ as $\nu \to \infty$, the Gaussian case.
+\end{proposition}
+\begin{proof}
+\emph{Step 1.} Numerator and denominator of \eqref{eq:lambdadef} both go to zero, so apply
+L'H\^opital's rule. The two names are exchangeable, which gives the factor 2:
+\begin{equation}
+\frac{d}{dq}\, C(q, q) \;=\; \Prob(U_2 \le q \mid U_1 = q) + \Prob(U_1 \le q \mid U_2 = q)
+\;=\; 2\, \Prob(U_2 \le q \mid U_1 = q) .
+\end{equation}
+On the scale of $T$, $q \to 0^+$ is $x = t_\nu^{-1}(q) \to -\infty$, so
+\begin{equation}
+\lambda_L \;=\; 2 \lim_{x \to -\infty} \Prob(T_2 \le x \mid T_1 = x) .
+\end{equation}
+
+\emph{Step 2.} For a bivariate $t$ with correlation $\rho$, the conditional distribution is again
+$t$, with one more degree of freedom \cite{demarta}:
+\begin{equation}
+T_2 \mid T_1 = x \;\sim\; \rho\, x + \sqrt{\frac{(\nu + x^2)(1 - \rho^2)}{\nu + 1}}\;\, t_{\nu+1} .
+\end{equation}
+The conditional scale grows with $x^2$. That is the difference from the normal case and the
+source of the fat joint tail.
+
+\emph{Step 3.} Standardise the event $T_2 \le x$:
+\begin{equation}
+\Prob(T_2 \le x \mid T_1 = x)
+\;=\; t_{\nu+1}\!\left( \frac{x}{\sqrt{\nu + x^2}} \cdot
+      \frac{(1 - \rho)\sqrt{\nu + 1}}{\sqrt{1 - \rho^2}} \right) .
+\end{equation}
+
+\emph{Step 4.} As $x \to -\infty$ the first factor goes to $-1$. Since
+$1 - \rho^2 = (1 - \rho)(1 + \rho)$, the second factor is
+$\sqrt{(\nu+1)(1-\rho)/(1+\rho)}$, which gives \eqref{eq:lambda}. As $\nu \to \infty$ the argument goes
+to $-\infty$, so the coefficient is zero for the Gaussian copula.
+\end{proof}
+
+\section{Loss quantile of a uniform pool}
+\label{app:pool}
+
+This is the reference value for the uniform-pool check of Section~\ref{sec:validation}. Take a
+very large pool with one factor, correlation $\rho$ and the same $\PD$ for every name, and let
+$c = t_\nu^{-1}(\PD)$.
+
+\begin{proposition}[Default-rate distribution of a uniform pool]
+\label{prop:pool}
+Given the factor $M$ and the scale $s$, the default rate of the pool is
+\begin{equation}
+p(M, s) \;=\; \Phi\!\left( \frac{c\, s - \sqrt{\rho}\, M}{\sqrt{1 - \rho}} \right),
+\label{eq:poolrate}
+\end{equation}
+and its distribution function is
+\begin{equation}
+\boxed{\;\Prob\big(p(M, s) \le x\big) \;=\;
+\E_s\!\left[ \Phi\!\left( \frac{\sqrt{1 - \rho}\;\Phi^{-1}(x) - c\, s}{\sqrt{\rho}} \right) \right]\;}
+\label{eq:poolcdf}
+\end{equation}
+\end{proposition}
+\begin{proof}
+With $X_i = \sqrt{\rho}\, M + \sqrt{1 - \rho}\,\varepsilon_i$, name $i$ defaults when
+$X_i < c\, s$ (Proposition~\ref{prop:conditional}), that is, when
+$\varepsilon_i < (c\, s - \sqrt{\rho}\, M)/\sqrt{1 - \rho}$. Given $M$ and $s$ the defaults are
+independent with this common probability, so by the law of large numbers the default rate of a
+very large pool converges to \eqref{eq:poolrate}. The rate is at most $x$ exactly when $M$ is
+large enough:
+\begin{equation}
+p(M, s) \le x \;\iff\; M \;\ge\; \frac{c\, s - \sqrt{1 - \rho}\;\Phi^{-1}(x)}{\sqrt{\rho}} .
+\end{equation}
+Taking the probability over $M \sim \mathcal{N}(0,1)$ given $s$, and then the expectation over
+$s$, gives \eqref{eq:poolcdf}.
+\end{proof}
+
+\noindent
+Equation~\eqref{eq:poolcdf} is a one-dimensional integral. Solving it numerically for the $x$
+that gives $0.999$ yields the quantile with no simulation. As $\nu \to \infty$, $s = 1$ and the
+expression reduces to the Vasicek formula \cite{vasicek} used in Part~B.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{demarta}
+Demarta, S. and McNeil, A.~J. (2005).
+\newblock The $t$ copula and related copulas.
+\newblock \emph{International Statistical Review}, 73(1), 111--129.
+
+\bibitem{vasicek}
+Vasicek, O. (2002).
+\newblock Loan portfolio value.
+\newblock \emph{Risk}, December.
+
+\bibitem{proposal}
+MF772 Team 9 (2026).
+\newblock Project proposal, Sections 4.3 to 4.5.
+\newblock \texttt{docs/proposal.pdf}.
+
+\bibitem{partb}
+MF772 Team 9, Pair B (2026).
+\newblock Part B: Default risk capital under a Gaussian copula.
+\newblock \texttt{docs/Part\_B\_Gaussian\_Copula.pdf}.
+\end{thebibliography}
+}
+
+\end{document}

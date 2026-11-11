@@ -1,8 +1,8 @@
 # MF772 Team 9 — Default Risk Capital
 
 Three models share this repository: Part A standardised approach (SA), Part B Gaussian copula,
-Part C Student-t copula. This file covers the layout first, then Part B, which is the part that
-is finished.
+Part C Student-t copula. This file covers the layout first, then Part B. Part C is implemented
+too and is documented in `part_c_t/README.md`; Part A has no code yet.
 
 ## Repository layout
 
@@ -13,7 +13,7 @@ core/              shared interface; A, B and C all import from here
   correlation_checks.py  factor diagnostics: implied correlation, loading summary, 2020 re-fit
 part_a_sa/         Part A's runner and notebook (see that directory's README)
 part_b_gauss/      Part B: run_gauss.py, validate_gauss.py, exploration notebook
-part_c_t/          Part C's runner and notebook (see that directory's README)
+part_c_t/          Part C: run_t.py, validate_t.py, compare_models.py, exploration notebook
 data_v1/           published read-only data package, valuation date 2026-10-14
 results/           shared by all three models; files named results_<model>_<scenario>.csv
 tests/             unittest; one command runs the whole repository
@@ -32,9 +32,8 @@ from core import load_inputs, run_model, save_results
 ```
 
 **Part C's Student-t engine does not belong in `part_c_t/`.** `core/copula.py` is already the
-shared engine for both Gaussian and Student-t; the T work is two branches, in
-`default_thresholds()` and `draw_latent_variables()`, which currently raise
-`NotImplementedError`. See `part_c_t/README.md`.
+shared engine for both Gaussian and Student-t; the Student-t model is two branches, in
+`default_thresholds()` and `draw_latent_variables()`. See `part_c_t/README.md`.
 
 ## Part B: Gaussian copula
 
@@ -86,8 +85,12 @@ draft of the plan.
 | `part_b_gauss/run_gauss.py` | Entry point for the baseline, the sensitivities and ad-hoc stress runs |
 | `part_b_gauss/validate_gauss.py` | PD, latent correlation, Vasicek and small-book validation |
 | `part_b_gauss/Gaussian_Copula_Exploration.ipynb` | The step-by-step notebook, with stored output |
-| `tests/test_copula.py` | Unit tests: loss direction, discrete ES, interface and input checks |
-| `tests/test_regression.py` | Pins the published VaR/ES and invariants on the real book |
+| `part_c_t/run_t.py` | Entry point for the Student-t scenarios and the ν sweep |
+| `part_c_t/validate_t.py` | PD, Gaussian-limit, tail-dependence and t-Vasicek validation |
+| `part_c_t/compare_models.py` | Comparison tables and figures across SA, Gaussian and Student-t |
+| `part_c_t/Student_t_Copula_Exploration.ipynb` | The Student-t notebook, with derivations and stored output |
+| `tests/test_copula.py` | Unit tests: loss direction, discrete ES, Student-t rules, interface and input checks |
+| `tests/test_regression.py` | Pins the published Gaussian and Student-t VaR/ES and invariants on the real book |
 | `data_v1/universe.csv` | PD, loadings, sector and more for all 225 issuers |
 | `data_v1/portfolio.csv` | Every position in the base book with its current valuation |
 | `results/` | Tables and plots from a run; `results/notebook/` is the notebook's, and gitignored |
@@ -117,8 +120,8 @@ python part_b_gauss/validate_gauss.py
 python -m unittest discover -s tests -v
 ```
 
-The regression tests run their fast part by default, about 3 seconds. To reproduce the published
-1,000,000-simulation numbers, about 40 seconds:
+The regression tests run their fast part by default, a few seconds. To reproduce the published
+1,000,000-simulation numbers of both copulas, about 90 seconds:
 
 ```powershell
 MF772_SLOW=1 python -m unittest tests.test_regression -v
@@ -251,8 +254,8 @@ The production run used Python 3.13.9, NumPy 2.4.1, pandas 3.0.0 and SciPy 1.17.
 | load_2020 | 146.460 | 205.584 |
 
 The baseline bootstrap 95% intervals are [70.132, 72.448] for VaR and [92.868, 96.630] for ES, in
-USD millions. All 19 unit tests, including the regression tests, and all 5 numerical validation
-checks pass. The full write-up, in Chinese, is `docs/Gaussian_Copula_Implementation_CN.pdf`.
+USD millions. All unit tests, including the regression tests (31 since the Student-t tests were
+added), and all 5 numerical validation checks pass. The full write-up, in Chinese, is `docs/Gaussian_Copula_Implementation_CN.pdf`.
 
 ### Cross-platform reproducibility
 
@@ -311,17 +314,25 @@ save_results(result, "results")
 # result["losses"]: portfolio loss for every simulated scenario
 ```
 
-`model="T"` currently raises `NotImplementedError`, and `tests/test_copula.py` pins that behaviour.
-No Student-t or SA results exist yet. Wiring up Student-t means completing the T branches of
-`default_thresholds()` and `draw_latent_variables()` **in `core/copula.py`**; `part_c_t/README.md`
-has the code for both:
+`model="T"` with `nu` runs the Student-t copula through the same call:
 
-1. Take thresholds from `scipy.stats.t.ppf(pd_1y, df=nu)`, leaving the target PDs unchanged.
-2. Build the same correlated Gaussian latents first. Draw one independent value per scenario with
-   `scale_rng.chisquare(nu)` and divide that whole row of latents by `sqrt(chi2_draw / nu)`. Every
-   issuer in a row shares that scale; it must not be drawn per issuer.
-3. Reuse the existing loss, VaR, ES, bootstrap and output code, and add checks for unchanged PDs,
-   convergence to Gaussian at large degrees of freedom, tail dependence, and a ν sweep.
+```python
+result = run_model(universe, positions, model="T", nu=nu, scenario="base",
+                   n_sims=1_000_000, seed=772, recovery=0.40)
+```
+
+The Student-t model is the T branches of `default_thresholds()` and `draw_latent_variables()`
+**in `core/copula.py`**:
+
+1. Thresholds come from `scipy.stats.t.ppf(pd_1y, df=nu)`, leaving the target PDs unchanged.
+2. The same correlated Gaussian latents are built first. One independent value per scenario is
+   drawn with `scale_rng.chisquare(nu, size=(size, 1))` and that whole row of latents is divided by
+   `sqrt(chi2_draw / nu)`. Every issuer in a row shares that scale; it must not be drawn per issuer.
+3. The loss, VaR, ES, bootstrap and output code is reused unchanged.
+
+On the base book the Student-t 99.9% VaR is 115.776 and the ES 163.310 USD millions at the
+estimated ν, against 71.368 and 94.830 under Gaussian. The scenarios, the ν sweep, the validation
+and the comparison tables are in `part_c_t/README.md`. No SA results exist yet.
 
 `nu_estimate.csv` is in key-value form, not a one-row parameter table. Read the current estimate
 like this:

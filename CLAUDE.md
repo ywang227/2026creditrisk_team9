@@ -9,16 +9,15 @@ Part A standardised approach (SA), Part B Gaussian copula, Part C Student-t copu
 115 positions / 105 issuers drawn from a 225-name CDX.NA.IG/HY series 47 universe, valuation date
 2026-10-14.
 
-**Only Part B is implemented.** Part A has no code and no results; Part C's `model="T"` raises
-`NotImplementedError` by design. `part_a_sa/README.md` and `part_c_t/README.md` say what goes
-where — read them before adding anything to either part.
+**Parts B and C are implemented.** Part A has no code and no results. `part_a_sa/README.md` and
+`part_c_t/README.md` say what goes where — read them before adding anything to either part.
 
 Group remote: `https://github.com/ywang227/2026creditrisk_team9` (private).
 
 Language: `README.md`, `part_a_sa/README.md`, `part_c_t/README.md`, code and docstrings are in
 English. `data_v1/README.md` belongs to the data owner and stays in Chinese — do not translate it.
-The notebook's commentary is Chinese, since it is a teaching document; keep it that way unless
-asked.
+Part B's notebook commentary is Chinese, since it is a teaching document; keep it that way unless
+asked. Part C's notebook is in English.
 
 No build system, packaging, or linter — plain modules run as scripts, with `sys.path` set from the
 repository root.
@@ -29,7 +28,7 @@ repository root.
 core/          shared interface: __init__.py (public API), copula.py, correlation_checks.py
 part_a_sa/     Part A runner + notebook                        (README only, so far)
 part_b_gauss/  run_gauss.py, validate_gauss.py, exploration notebook
-part_c_t/      Part C runner + notebook                        (README only, so far)
+part_c_t/      run_t.py, validate_t.py, compare_models.py, exploration notebook
 data_v1/       published read-only data package
 results/       all three models' outputs: results_<model>_<scenario>.csv
 tests/         test_copula.py (engine rules), test_regression.py (published numbers)
@@ -46,10 +45,11 @@ from core import load_inputs, run_model, save_results
 ```
 
 **Part C's Student-t engine does not go in `part_c_t/`.** `core/copula.py` is the shared engine;
-the T work is two branches inside `default_thresholds()` and `draw_latent_variables()`, and a test
-pins the current `NotImplementedError`. `part_c_t/README.md` spells out both branches, including
-the one thing that is easy to get wrong: the chi-square scale is shared across every issuer in a
-scenario row, never drawn per issuer.
+the Student-t model is two branches inside `default_thresholds()` and `draw_latent_variables()`.
+`part_c_t/README.md` spells out both, and `tests/test_copula.py::StudentTTests` pins the one thing
+that is easy to get wrong: the chi-square scale is shared across every issuer in a scenario row,
+never drawn per issuer. `part_c_t/run_t.py` takes its named scenarios from the `SCENARIOS` table in
+`part_b_gauss/run_gauss.py`, so that table is the single place to add a scenario for both copulas.
 
 ## Environment
 
@@ -73,8 +73,13 @@ $PY part_b_gauss/run_gauss.py --scenario all        # base, lgd75, load_up25, lo
 $PY part_b_gauss/run_gauss.py --n-sims 20000 --n-bootstrap 30 --output-dir results/smoke
 $PY part_b_gauss/validate_gauss.py                  # 5 numerical checks; exits 1 if any fail
 
-$PY -m unittest discover -s tests                   # 19 tests, ~3s
-MF772_SLOW=1 $PY -m unittest tests.test_regression  # reproduce the 1M numbers, ~40s
+$PY part_c_t/run_t.py --scenario all                # 5 shared scenarios at nu_hat + nu_4/8/15/30
+$PY part_c_t/run_t.py --n-sims 20000 --n-bootstrap 30 --output-dir results/smoke
+$PY part_c_t/validate_t.py                          # Student-t checks; exits 1 if any fail
+$PY part_c_t/compare_models.py                      # comparison tables + figures; simulates nothing
+
+$PY -m unittest discover -s tests                   # 31 tests, ~4s
+MF772_SLOW=1 $PY -m unittest tests.test_regression  # reproduce the 1M numbers, GAUSS and T, ~90s
 $PY -m unittest tests.test_copula.TailTests.test_discrete_var_and_fractional_tail_mass  # one test
 ```
 
@@ -90,6 +95,11 @@ published file even without `--output-dir`. Named scenarios live in the `SCENARI
 top of `run_gauss.py`; a new scenario is one table entry, not a new branch.
 
 A full 5-scenario 1M run is ~70s plus bootstrap; use the smoke flags while iterating.
+
+`run_t.py` has the same flags plus `--nu`, and `--positions`/`--universe` for a scenario book.
+Those two require `--label`, which names the scenario, so a custom book cannot overwrite
+`results_T_base.csv`. (`run_gauss.py --positions` has no such guard: it writes under the plain
+scenario name. Pass `--output-dir` there.)
 
 ## Model conventions that must not be broken
 
@@ -109,6 +119,10 @@ results.
 - **`batch_size` must not alter the random stream.** `draw_latent_variables` draws one row per
   scenario; batching only bounds temporary array size. Normal and T-scale streams come from
   `SeedSequence(seed).spawn(2)`.
+- **Student-t reuses the Gaussian draws.** `model="T"` consumes the normal stream exactly as
+  `GAUSS` does, then divides each scenario row by
+  `sqrt(scale_rng.chisquare(nu, size=(size, 1)) / nu)`. Thresholds are `t.ppf(pd_1y, df=nu)`, so
+  target PDs are unchanged. `nu` must be given for `T` and must be `None` for `GAUSS`.
 - **VaR/ES definition.** `capital_usd` *is* the 99.9% VaR with no expected-loss subtraction. VaR
   is the empirical inverse CDF; ES averages exactly the worst `(1-confidence)*N` observations with
   a fractional boundary observation, and `tail_weights()` splits weight evenly across tied
@@ -126,6 +140,11 @@ the reported three decimals, but base bootstrap CIs come out VaR [70.132, 72.428
 ES [92.634, 96.892] against the published Windows [70.132, 72.448] / [92.868, 96.630]. Issuer and
 block attribution differ at 1e-10..1e-8 USD (BLAS summation order in the matmul).
 
+The Student-t numbers were produced on Linux (Python 3.13.18, numpy 2.5.3) and have not been rerun
+on Windows or macOS. They depend on one more stream, `Generator.chisquare`; if
+`MF772_SLOW=1 ... tests.test_regression` fails for T where it passes for GAUSS, that stream differs
+on the platform: rerun `part_c_t/run_t.py --scenario all` in the reference environment and re-pin.
+
 So: pin VaR/ES in tests, never the intervals — `tests/test_regression.py` says this in its
 docstring, do not tighten it. Quote intervals only alongside the environment that produced them
 (`results/run_environment.json`, now written by the runner).
@@ -139,7 +158,11 @@ the end of section 10 asserts those hand-written functions agree value-for-value
 gate cell is what catches drift — do not delete it, and do not "simplify" sections 1–10 into
 imports.
 
-The notebook writes to `results/notebook/`, which is gitignored; the authoritative results are in
+`part_c_t/Student_t_Copula_Exploration.ipynb` is the English Part C walkthrough. It hand-writes
+only the two Student-t steps, gates them against `core` in section 4, and imports `core` and
+`validate_t` for everything else; it re-executes in about two minutes.
+
+Both notebooks write to `results/notebook/`, which is gitignored; the authoritative results are in
 `results/` itself. Re-executing it takes several minutes at `N_SIMS = 1_000_000`:
 
 ```bash
@@ -175,6 +198,20 @@ submission, not this private group repo.
 | load_up25 | 114.977 | 159.237 |
 | load_down25 | 43.972 | 54.653 |
 | load_2020 | 146.460 | 205.584 |
+
+Student-t, same seed and counts (`nu_hat` = 9.552 unless the name says otherwise):
+
+| scenario | 99.9% VaR | 99.9% ES |
+| --- | ---: | ---: |
+| base | 115.776 | 163.310 |
+| lgd75 | 147.719 | 208.536 |
+| load_up25 | 153.406 | 222.376 |
+| load_down25 | 88.483 | 119.357 |
+| load_2020 | 185.457 | 267.221 |
+| nu_4 | 165.093 | 234.631 |
+| nu_8 | 126.269 | 175.660 |
+| nu_15 | 100.890 | 139.144 |
+| nu_30 | 86.399 | 118.914 |
 
 If a refactor moves these, the refactor changed the model. `MF772_SLOW=1` runs the test that
 checks them.
