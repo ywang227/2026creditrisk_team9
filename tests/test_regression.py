@@ -9,13 +9,12 @@ This file checks that the published deliverable still comes out of the code:
 
       MF772_SLOW=1 python -m unittest tests.test_regression -v
 
-The Student-t numbers were produced on Linux with numpy 2.5.3. They use the
-same normal stream as the Gaussian ones plus one chi-square draw per scenario
-from Generator.chisquare. The Gaussian numbers are known to reproduce on
-Windows, macOS and Linux; the chi-square stream has only been run on the one
-platform. If the Student-t tests fail somewhere the Gaussian tests pass, that
-stream differs there: rerun part_c_t/run_t.py --scenario all in the team's
-reference environment and pin its numbers here.
+The Student-t numbers were produced on Linux with numpy 2.5.3 and reproduce
+exactly on macOS (Anaconda Python 3.13, checked 2026-11-11). They use the same
+normal stream as the Gaussian ones plus one chi-square draw per scenario from
+Generator.chisquare. If the Student-t tests fail somewhere the Gaussian tests
+pass, that stream differs there: rerun part_c_t/run_t.py --scenario all in the
+team's reference environment and pin its numbers here.
 
 Bootstrap confidence intervals are deliberately NOT pinned to the published
 values. Measured 2026-11-08: the same code and seed give VaR CI

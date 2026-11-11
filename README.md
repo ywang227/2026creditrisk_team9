@@ -14,7 +14,7 @@ core/              shared interface; A, B and C all import from here
   sa.py              Part A engine: MAR22 JTD, netting, HBR, risk weights, CDX look-through
 part_a_sa/         Part A: run_sa.py, sa_hand_example.xlsx (see that directory's README)
 part_b_gauss/      Part B: run_gauss.py, validate_gauss.py, exploration notebook
-part_c_t/          Part C: run_t.py, validate_t.py, compare_models.py, exploration notebook
+part_c_t/          Part C: run_t.py, validate_t.py, run_experiments.py, compare_models.py, notebook
 data_v1/           published read-only data package, valuation date 2026-10-14
 results/           shared by all three models; files named results_<model>_<scenario>.csv
 tests/             unittest; one command runs the whole repository
@@ -86,11 +86,13 @@ draft of the plan.
 | `core/sa.py` | MAR22 standardised default risk charge and the CDX look-through split |
 | `part_a_sa/run_sa.py` | Entry point for the standardised charge on the base book and scenario books |
 | `tests/test_sa.py` | Pins SA to the hand-worked example, the MAR22 rules and the base number |
+| `tests/test_experiments.py` | Checks the three-engine experiment runner |
 | `part_b_gauss/run_gauss.py` | Entry point for the baseline, the sensitivities and ad-hoc stress runs |
 | `part_b_gauss/validate_gauss.py` | PD, latent correlation, Vasicek and small-book validation |
 | `part_b_gauss/Gaussian_Copula_Exploration.ipynb` | The step-by-step notebook, with stored output |
 | `part_c_t/run_t.py` | Entry point for the Student-t scenarios and the ν sweep |
 | `part_c_t/validate_t.py` | PD, Gaussian-limit, tail-dependence and t-Vasicek validation |
+| `part_c_t/run_experiments.py` | Sends each stress book and hedge through all three engines |
 | `part_c_t/compare_models.py` | Comparison tables and figures across SA, Gaussian and Student-t |
 | `part_c_t/Student_t_Copula_Exploration.ipynb` | The Student-t notebook, with derivations and stored output |
 | `tests/test_copula.py` | Unit tests: loss direction, discrete ES, Student-t rules, interface and input checks |
@@ -258,8 +260,8 @@ The production run used Python 3.13.9, NumPy 2.4.1, pandas 3.0.0 and SciPy 1.17.
 | load_2020 | 146.460 | 205.584 |
 
 The baseline bootstrap 95% intervals are [70.132, 72.448] for VaR and [92.868, 96.630] for ES, in
-USD millions. All unit tests, including the regression tests (31 since the Student-t tests were
-added), and all 5 numerical validation checks pass. The full write-up, in Chinese, is `docs/Gaussian_Copula_Implementation_CN.pdf`.
+USD millions. All unit tests, including the regression tests (48 since the Student-t, SA and runner tests
+were added), and all 5 numerical validation checks pass. The full write-up, in Chinese, is `docs/Gaussian_Copula_Implementation_CN.pdf`.
 
 ### Cross-platform reproducibility
 
