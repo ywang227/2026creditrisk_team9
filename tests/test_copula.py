@@ -149,14 +149,109 @@ class SimulationTests(unittest.TestCase):
         zero = copula.scale_loadings(original, 0.)
         np.testing.assert_allclose(zero[["a", "b"]], 0.)
 
-    def test_student_t_interface_explicitly_reserved(self):
-        with self.assertRaises(NotImplementedError):
-            copula.simulate_defaults(small_universe(), 10, model="T", nu=4)
-        with self.assertRaises(NotImplementedError):
-            copula.draw_latent_variables(small_universe(), 10,
-                np.random.default_rng(1), np.random.default_rng(2), model="T", nu=4)
+
+class StudentTTests(unittest.TestCase):
+    def test_model_and_nu_must_agree(self):
+        issuers = small_universe()
+        rngs = lambda: (np.random.default_rng(1), np.random.default_rng(2))
         with self.assertRaises(ValueError):
             copula.default_thresholds([.1], model="GAUSS", nu=4)
+        for bad_nu in [None, 0, -3, np.inf, np.nan, "4", True]:
+            with self.subTest(nu=bad_nu):
+                with self.assertRaises(ValueError):
+                    copula.default_thresholds([.1], model="T", nu=bad_nu)
+                with self.assertRaises(ValueError):
+                    copula.draw_latent_variables(issuers, 10, *rngs(), model="T", nu=bad_nu)
+                with self.assertRaises(ValueError):
+                    copula.simulate_defaults(issuers, 10, model="T", nu=bad_nu)
+        with self.assertRaises(ValueError):
+            copula.draw_latent_variables(issuers, 10, *rngs(), model="GAUSS", nu=4)
+        with self.assertRaises(ValueError):
+            copula.simulate_defaults(issuers, 10, model="CLAYTON")
+
+    def test_thresholds_are_t_quantiles(self):
+        # Closed forms: nu=1 is Cauchy, tan(pi*(p-1/2)); nu=2 is (2p-1)/sqrt(2p(1-p)).
+        p = np.array([.1, .25, .5, .9])
+        np.testing.assert_allclose(copula.default_thresholds(p, "T", 1),
+                                   np.tan(np.pi * (p - .5)), atol=1e-12)
+        np.testing.assert_allclose(copula.default_thresholds(p, "T", 2),
+                                   (2 * p - 1) / np.sqrt(2 * p * (1 - p)), atol=1e-12)
+        # Fatter tails push a small-PD threshold further out than the normal one.
+        self.assertLess(copula.default_thresholds(.001, "T", 4),
+                        copula.default_thresholds(.001, "GAUSS"))
+        np.testing.assert_allclose(copula.default_thresholds(p, "T", 1e9),
+                                   copula.default_thresholds(p, "GAUSS"), atol=1e-7)
+
+    def test_one_chi_square_scale_is_shared_by_the_whole_row(self):
+        """The rule that is easy to break: never draw the scale per issuer."""
+        issuers, n, nu = small_universe(), 500, 5
+        gauss = copula.draw_latent_variables(
+            issuers, n, np.random.default_rng(81), np.random.default_rng(82))
+        student = copula.draw_latent_variables(
+            issuers, n, np.random.default_rng(81), np.random.default_rng(82), "T", nu)
+        # Same normals, so the ratio isolates the scale: one value per row.
+        ratio = gauss / student
+        np.testing.assert_allclose(ratio, ratio[:, :1] * np.ones(len(issuers)), rtol=1e-12)
+        expected = np.sqrt(np.random.default_rng(82).chisquare(nu, size=(n, 1)) / nu)
+        np.testing.assert_allclose(ratio[:, :1], expected, rtol=1e-12)
+        self.assertGreater(np.ptp(ratio[:, 0]), .5)
+
+    def test_seed_is_reproducible_across_batch_sizes(self):
+        issuers = small_universe()
+        first = copula.simulate_defaults(issuers, 1234, seed=6, batch_size=17, model="T", nu=4)
+        second = copula.simulate_defaults(issuers, 1234, seed=6, batch_size=10000,
+                                          model="T", nu=4)
+        np.testing.assert_array_equal(first, second)
+        other_nu = copula.simulate_defaults(issuers, 1234, seed=6, model="T", nu=8)
+        self.assertFalse(np.array_equal(first, other_nu))
+
+    def test_marginal_default_frequencies_are_unchanged(self):
+        issuers = small_universe()
+        n = 100000
+        p = issuers.pd_1y.to_numpy()
+        tolerance = 6 * np.sqrt(p * (1 - p) / n) + 1 / n
+        for nu in [3, 9.55]:
+            with self.subTest(nu=nu):
+                defaults = copula.simulate_defaults(issuers, n, seed=29, model="T", nu=nu)
+                self.assertTrue(np.all(np.abs(defaults.mean(axis=0) - p) < tolerance))
+        issuers["pd_1y"] = [0., 1., 0., 1.]
+        endpoint = copula.simulate_defaults(issuers, 100, seed=29, model="T", nu=3)
+        np.testing.assert_array_equal(endpoint, np.tile([False, True, False, True], (100, 1)))
+
+    def test_latent_correlation_is_kept_and_margins_are_t(self):
+        nu, n = 12, 200000
+        latent = copula.draw_latent_variables(small_universe(), n,
+                    np.random.default_rng(81), np.random.default_rng(82), "T", nu)
+        target = [[1, .23, .06, .12], [.23, 1, .10, .20],
+                  [.06, .10, 1, .11], [.12, .20, .11, 1]]
+        np.testing.assert_allclose(np.corrcoef(latent, rowvar=False), target, atol=.02)
+        # A t_nu margin has variance nu / (nu - 2).
+        np.testing.assert_allclose(latent.var(axis=0), nu / (nu - 2), atol=.03)
+
+    def test_large_nu_recovers_the_gaussian_defaults(self):
+        issuers = small_universe()
+        gauss = copula.simulate_defaults(issuers, 50000, seed=6)
+        student = copula.simulate_defaults(issuers, 50000, seed=6, model="T", nu=1e9)
+        self.assertLess((gauss != student).mean(), 1e-4)
+
+    def test_low_nu_clusters_defaults(self):
+        """Same PDs, same correlation, more joint defaults: that is tail dependence."""
+        issuers, n = small_universe(), 200000
+        gauss = copula.simulate_defaults(issuers, n, seed=6)
+        student = copula.simulate_defaults(issuers, n, seed=6, model="T", nu=3)
+        # A (PD 2%) and B (PD 10%) defaulting together.
+        joint_gauss = (gauss[:, 0] & gauss[:, 1]).mean()
+        joint_student = (student[:, 0] & student[:, 1]).mean()
+        self.assertGreater(joint_student, 1.3 * joint_gauss)
+
+    def test_full_runner_allocations_match_es(self):
+        result = copula.run_model(small_universe(), small_positions(), model="T", nu=5,
+                                  n_sims=4000, confidence=.95, n_bootstrap=20, batch_size=113)
+        self.assertEqual(result["summary"]["model"], "T")
+        self.assertEqual(result["summary"]["nu"], 5)
+        for table in ["issuers", "blocks"]:
+            self.assertAlmostEqual(result[table].contribution_usd.sum(),
+                                   result["summary"]["es_usd"], places=9)
 
 
 class InputTests(unittest.TestCase):

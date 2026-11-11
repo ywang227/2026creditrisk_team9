@@ -1,0 +1,31 @@
+{
+  "model": "T",
+  "python": "3.13.18",
+  "platform": "Linux x86_64",
+  "numpy": "2.5.3",
+  "pandas": "3.0.5",
+  "scipy": "1.18.1",
+  "seed": 772,
+  "n_sims_per_scenario": 1000000,
+  "n_bootstrap": 200,
+  "confidence": 0.999,
+  "nu_hat": 9.552035969057062,
+  "scenarios": {
+    "base": 9.552035969057062,
+    "lgd75": 9.552035969057062,
+    "load_up25": 9.552035969057062,
+    "load_down25": 9.552035969057062,
+    "load_2020": 9.552035969057062,
+    "nu_4": 4.0,
+    "nu_8": 8.0,
+    "nu_15": 15.0,
+    "nu_30": 30.0
+  },
+  "run_utc": "2026-11-11T03:54:31.881402+00:00",
+  "input_sha256": {
+    "data_v1/universe.csv": "d524c9107b75c2a4afdbce64dc86a36901925a20be7a2a8d69448b8e022b54b3",
+    "data_v1/portfolio.csv": "85397583b6120bfe26566b7cb11423c890edd98e9957f3630d341e8ce3669090",
+    "data_v1/nu_estimate.csv": "734d3d63a58d43a849d21ff146d82549dcff536752772de7ada5f1fa2689e376",
+    "data_v1/inputs/equity_weekly.csv": "dd5420043bdfcd5944568dd21a2a3f56156dc04e85828a63fbc05995753cdb60"
+  }
+}

@@ -15,11 +15,13 @@ or part_c_t/:
                        n_sims=1_000_000, seed=772, recovery=0.40)
     save_results(result, "results")
 
+For Student-t pass model="T" and nu (see part_c_t/README.md for reading nu).
+
 What lives where:
 
 - copula.py             the default-only engine, read in the order
                         inputs -> issuer losses -> defaults -> risk measures.
-                        Pair C's Student-t work goes *inside* this module, in the
+                        The Student-t model lives *inside* this module, as the
                         T branches of default_thresholds() and
                         draw_latent_variables(); do not start a second engine.
 - correlation_checks.py factor-model diagnostics: theoretical latent correlation,

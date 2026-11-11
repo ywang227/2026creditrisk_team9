@@ -1,0 +1,74 @@
+\documentclass[11pt,a4paper]{article}
+
+% One-page draft of the Student-t section for the 10-page team report.
+% Layout matches docs/Part_B_Gaussian_Copula.tex. To use it in the team report, copy everything
+% between the two "paste" markers below; the notation follows the project proposal (p_i for the
+% one-year default probability). The long version is docs/Part_C_Student_t_Copula.tex.
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{microtype}
+
+\newcommand{\VaR}{\mathrm{VaR}}
+\newcommand{\ES}{\mathrm{ES}}
+\newcommand{\ind}[1]{\mathbf{1}\!\left\{#1\right\}}
+
+\pagestyle{empty}
+
+\begin{document}
+
+% ---------------------------------------------------------------- paste from here
+\section*{Student-$t$ copula}
+
+\paragraph{Model.} The Student-$t$ copula keeps the Gaussian latent variables $X_i$ and divides
+every issuer in a scenario by one shared scale:
+\begin{equation*}
+T_i = \frac{X_i}{\sqrt{W/\nu}}, \qquad W \sim \chi^2_\nu, \qquad
+D_i = \ind{T_i < t_\nu^{-1}(p_i)} .
+\end{equation*}
+Thresholds are reset to $t$ quantiles, so every marginal PD is unchanged. Both copulas have the
+same correlation matrix and the same Kendall's tau. The only difference is tail dependence: a
+small $W$ is a shock common to all issuers. Its strength is the lower tail dependence coefficient,
+\begin{equation*}
+\lambda_L = 2\, t_{\nu+1}\!\left( -\sqrt{\frac{(\nu+1)(1-\rho)}{1+\rho}} \right),
+\end{equation*}
+which is zero under Gaussian and 0.03 to 0.05 for typical pairs in our book.
+
+\paragraph{Calibration.} We estimate $\nu$ by maximum likelihood from the ranks of 522 weekly
+equity returns for 187 issuers, holding the correlation matrix at its factor-implied value
+(Demarta and McNeil, 2005). The estimate is $\hat\nu = 9.55$, with a 95\% interval of
+$[9.10,\ 10.05]$.
+
+\paragraph{Validation.} The model is two branches in the shared engine and reuses the Gaussian
+normal draws, so differences between the models are not sampling noise. Simulated default
+frequencies match the input PDs for all 225 issuers. With $\nu = 10^6$ the engine reproduces the
+Gaussian VaR to within 0.01\%. Joint tail probabilities match values from numerical integration.
+
+\paragraph{Result.} The Student-$t$ copula raises capital on the base book by 62\%.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+99.9\%, base book, USD millions & Gaussian & Student-$t$ & Ratio \\
+\midrule
+VaR, the capital number & 71.4 & 115.8 & 1.62 \\
+Expected shortfall      & 94.8 & 163.3 & 1.72 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+Expected loss is identical in the two models. Their loss quantiles coincide below the 95\% level
+and separate only in the tail, where the ratio reaches 1.78 at 99.99\%. Twenty or more book names
+defaulting in one year is 6.6 times as likely under Student-$t$. Investment grade carries most of
+the increase: the IG bond book's ES contribution rises 2.24 times against 1.57 times for HY,
+because the shared scale magnifies low PDs most.
+
+\paragraph{Sensitivity.} Capital falls from 165.1 at $\nu = 4$ to 86.4 at $\nu = 30$, still 21\%
+above Gaussian. The Student-$t$ add-on is nearly constant in dollars, 38 to 45 across the loading
+scenarios, because the shared scale does not act through the factor loadings. With loadings cut
+by 25\% the ratio therefore rises to 2.0: the choice of copula matters most on a low-correlation
+book.
+% ---------------------------------------------------------------- paste to here
+
+\end{document}
