@@ -1,0 +1,694 @@
+\documentclass[11pt,a4paper]{article}
+
+% Same layout and macros as docs/Part_B_Gaussian_Copula.tex and docs/Part_C_Student_t_Copula.tex.
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{caption}
+\usepackage{hyperref}
+
+\pgfplotsset{compat=1.16}
+\hypersetup{colorlinks=true, linkcolor=teal, urlcolor=teal, citecolor=teal}
+\hypersetup{pdftitle={Part A: The Standardised Default Risk Charge},
+            pdfauthor={MF772 Team 9, Pair A}}
+\captionsetup{font=small, labelfont=bf}
+
+% Long \texttt{} paths must be allowed to break, or they overflow the margin.
+\setlength{\emergencystretch}{3em}
+
+% Team-wide model colours, as in results/*.png and MODEL_COLOURS in compare_models.py.
+\definecolor{sa}{HTML}{1BAF7A}
+\definecolor{gauss}{HTML}{2A78D6}
+\definecolor{student}{HTML}{EB6834}
+\definecolor{ink}{HTML}{52514E}
+\definecolor{axisgray}{HTML}{C3C2B7}
+\definecolor{gridline}{HTML}{E1E0D9}
+
+\definecolor{codebg}{gray}{0.97}
+\definecolor{codekw}{RGB}{0,90,140}
+\definecolor{codestr}{RGB}{140,60,0}
+\definecolor{codecom}{RGB}{90,110,90}
+
+\lstdefinestyle{py}{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{codekw}\bfseries,
+  stringstyle=\color{codestr},
+  commentstyle=\color{codecom}\itshape,
+  frame=single,
+  rulecolor=\color{gray!30},
+  breaklines=true,
+  breakatwhitespace=true,
+  showstringspaces=false,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=6pt,
+  framexleftmargin=6pt
+}
+\lstset{style=py}
+
+\newcommand{\PD}{\mathrm{PD}}
+\newcommand{\LGD}{\mathrm{LGD}}
+\newcommand{\VaR}{\mathrm{VaR}}
+\newcommand{\ES}{\mathrm{ES}}
+\newcommand{\JTD}{\mathrm{JTD}}
+\newcommand{\HBR}{\mathrm{HBR}}
+\newcommand{\RW}{\mathrm{RW}}
+\newcommand{\PnL}{\mathrm{P\&L}}
+\newcommand{\KSA}{K_{\mathrm{SA}}}
+
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem*{remark}{Remark}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\title{\textbf{Part A: The Standardised\\[0.15em] Default Risk Charge}\\[0.4em]
+\large Method, Results and Validation}
+\author{MF772 Team 9 --- Pair A}
+\date{Valuation date 2026-10-14 \quad$\cdot$\quad Updated \today\ with the week 3 stress books}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Under the Basel MAR22 standardised approach the base book needs a default risk charge of
+USD~76.5 million, 6.7\% of its USD~1{,}150 million notional. The Gaussian copula needs 0.93 times
+that and the Student-$t$ copula 1.51 times. At the 75\% loss given default that the standardised
+charge itself uses, the ratios become 1.19 and 1.93.
+
+The standardised charge is a rule, not a model: it uses each issuer's rating but not its default
+probability, and no correlation. This document states the rule as implemented, validates it
+against a hand-worked example, reports where the charge comes from and how it compares with the
+two copulas \cite{partb,partc}, and records how it responds to the week~3 stress books.
+\end{abstract}
+
+\setcounter{tocdepth}{1}
+\tableofcontents
+
+\section{Main findings}
+\label{sec:findings}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{High yield drives the charge.} The HY bond book is 35\% of notional and 73\% of
+        $\KSA$, because the 15\% and 30\% risk weights are 2.5 to 5 times the 6\% BBB weight.
+  \item \textbf{The charge is lightest on financials.} It puts 3.8 on the financials CDS block,
+        against 9.6 under the Gaussian copula and 12.8 under Student-$t$: the standardised
+        approach has no sector concentration term.
+  \item \textbf{A downgrade across the investment-grade line is a cliff.} Moving the book's ten
+        BBB$-$ issuers to BB+ raises $\KSA$ by 10.3\%, while their default probability only
+        rises from 0.20\% to 0.26\%.
+  \item \textbf{Single-name concentration lowers the charge.} Putting 20\% of bond notional in
+        one BBB or BBB+ name reduces $\KSA$ by 8.0\% to 9.7\%, almost linearly in the share
+        moved. The charge is a weighted sum and cannot see concentration.
+\end{itemize}
+
+\noindent
+All figures are in USD millions, on the \texttt{data\_v1} snapshot: 115 positions across 105
+issuers drawn from the 225 CDX.NA.IG and CDX.NA.HY series~47 names, valuation date 2026-10-14.
+The charge is deterministic, so it carries no simulation error and no interval.
+
+\section{The standardised default risk charge}
+\label{sec:method}
+
+\subsection{Scope}
+
+The book holds only non-securitisation exposures: senior unsecured bonds and single-name CDS.
+Every issuer is a corporate, so the whole book falls into one MAR22 bucket \cite{mar22}
+(MAR22.22) and the total charge is that bucket's charge. Equity, securitisation and
+correlation-trading positions, which MAR22 treats separately, do not arise.
+
+\subsection{Gross jump-to-default}
+
+For position $p$ with signed notional $N_p$ (positive for a long, negative for a short),
+mark-to-market gain or loss $\PnL_p$ and loss given default $\LGD_p$, the gross jump-to-default
+amount is (MAR22.13--22.14)
+\begin{equation}
+\JTD_p \;=\;
+\begin{cases}
+\max\left(\LGD_p\, N_p + \PnL_p,\ 0\right) & \text{for a long},\\[2pt]
+\min\left(\LGD_p\, N_p + \PnL_p,\ 0\right) & \text{for a short}.
+\end{cases}
+\label{eq:jtd}
+\end{equation}
+Long and short follow the default-risk direction of the project's sign convention
+\cite{partb}: a held bond and sold protection lose on default and are long; bought protection
+gains and is short. $\LGD_p$ is 75\% for senior debt and 100\% for subordinated debt
+(MAR22.12). For a bond, $\PnL_p$ is market value minus notional; for a CDS it is the contract's
+mark to the holder.
+
+\begin{remark}
+$N_p$ must carry its sign. With the unsigned notional, bought protection would give
+$\min(0.75\,|N_p| + \PnL_p, 0) = 0$, and every hedge in the book would disappear. A unit test
+pins this.
+\end{remark}
+
+\subsection{Maturity scaling}
+
+A position with less than one year to maturity is scaled by its remaining life, floored at three
+months (MAR22.16--22.17):
+\begin{equation}
+\JTD_p^{\,\mathrm{sc}} \;=\; \JTD_p \cdot \min\!\left(\max\!\left(\tau_p,\ 0.25\right),\ 1\right),
+\label{eq:maturity}
+\end{equation}
+with $\tau_p$ in years. Every position in the base book and every hedge has more than a year to
+run, so all weights are one; the scaling is implemented and tested for books that need it.
+
+\subsection{Netting by obligor}
+
+The scaled amounts of each obligor $i$ are added (MAR22.18--22.20):
+\begin{equation}
+\JTD_i^{\,\mathrm{net}} \;=\; \sum_{p \in i} \JTD_p^{\,\mathrm{sc}} .
+\label{eq:net}
+\end{equation}
+A short may offset a long only if it is of the same or lower seniority (MAR22.19). Every v1
+position is senior, so netting is unrestricted; the engine refuses, rather than nets, a senior
+short against only a subordinated long.
+
+\subsection{Hedge benefit ratio and the charge}
+
+Shorts on one obligor cannot offset longs on another in full. They are recognised through the
+hedge benefit ratio (MAR22.23)
+\begin{equation}
+\HBR \;=\; \frac{\sum_i \JTD_i^{\,\mathrm{net},+}}
+                {\sum_i \JTD_i^{\,\mathrm{net},+} + \sum_i \left|\JTD_i^{\,\mathrm{net},-}\right|},
+\label{eq:hbr}
+\end{equation}
+and the bucket charge is (MAR22.24)
+\begin{equation}
+\KSA \;=\; \max\!\left(\sum_i \RW_i\, \JTD_i^{\,\mathrm{net},+}
+           \;-\; \HBR \sum_i \RW_i \left|\JTD_i^{\,\mathrm{net},-}\right|,\ 0\right).
+\label{eq:charge}
+\end{equation}
+The ratio is computed on unweighted amounts: the more the book is long, the more of its shorts
+count as hedges.
+
+\subsection{Risk weights}
+
+$\RW_i$ comes from issuer $i$'s rating band (Table~\ref{tab:rw}). The data package takes the
+worse of the S\&P and Moody's ratings, which meets the MAR22.24 rule that the higher weight
+applies when two ratings differ.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Rating band & AAA & AA & A & BBB & BB & B & CCC and below \\
+\midrule
+Risk weight & 0.5\% & 2\% & 3\% & 6\% & 15\% & 30\% & 50\% \\
+\bottomrule
+\end{tabular}
+\caption{MAR22.24 risk weights for corporates, by rating band; notches within a band share the
+weight. Source: \texttt{RW\_BY\_BAND} in \texttt{core/sa.py}, \texttt{rw\_sa} in
+\texttt{data\_v1/universe.csv}.}
+\label{tab:rw}
+\end{table}
+
+\subsection{What the charge does not use}
+
+The charge reads a rating, not a default probability, and has no correlation, no recovery
+assumption beyond the fixed $\LGD$ and no simulation. It is therefore unchanged by every
+assumption scenario of the copulas: \texttt{lgd75}, the three loading scenarios and the $\nu$
+sweep. The runner writes those rows with \texttt{sa\_unchanged\_by\_construction} set, so the
+change-in-capital table and the tornado chart show the standardised charge at zero rather than
+blank \cite{standard}.
+
+\section{Implementation}
+\label{sec:implementation}
+
+The engine is \texttt{core/sa.py}, exported from \texttt{core} like the copula engine, so the
+runners, the experiment runner and the tests all call it the same way. Its core is a few lines:
+
+\begin{lstlisting}
+raw = lgd_sa * notional_signed_usd + pnl_usd                    # signed N
+jtd = np.where(direction == "LONG", np.maximum(raw, 0), np.minimum(raw, 0))
+jtd_scaled = jtd * np.clip(years_to_maturity, 0.25, 1.0)
+net = jtd_scaled.groupby(issuer_id).sum()                        # obligor netting
+hbr = net.clip(lower=0).sum() / net.abs().sum()
+k_sa = max((rw * net.clip(lower=0)).sum() - hbr * (rw * -net.clip(upper=0)).sum(), 0)
+\end{lstlisting}
+
+\paragraph{Attribution.} A net-long issuer contributes $\RW_i\,\JTD_i^{\mathrm{net}}$ and a
+net-short issuer $\HBR\cdot\RW_i\,\JTD_i^{\mathrm{net}}$, which is negative. The contributions add
+up exactly to the charge before its floor (Proposition~\ref{prop:additive}). A position's share
+of its issuer's contribution is proportional to its scaled JTD, which gives additive block
+totals.
+
+\paragraph{Index look-through.} \texttt{decompose\_index()} splits a CDX trade into one
+single-name CDS row per constituent (MAR22.21): weight times notional, the index mark allocated
+pro rata, and the seniority recorded in \texttt{cdx\_members.csv}. The same rows feed the copula
+engine, which also needs single names. In CDX.NA.HY series~47, Boyd Gaming and TransDigm
+reference subordinated debt and take a 100\% LGD.
+
+\paragraph{Running it.} \texttt{part\_a\_sa/run\_sa.py} writes
+\texttt{results/results\_SA\_<ID>.csv} with the issuer and block files, in the same layout as
+the copula runners. Stress and hedge books go through \texttt{part\_c\_t/run\_experiments.py},
+which sends each book to all three engines.
+
+\section{Validation}
+\label{sec:validation}
+
+\subsection{Hand-worked example}
+
+Three issuers and four positions exercise every step: netting, maturity scaling, the
+three-month floor and the hedge benefit ratio (Table~\ref{tab:hand}). The same calculation, with
+live formulas, is in \texttt{part\_a\_sa/sa\_hand\_example.xlsx}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Position & Issuer, rating, RW & $N$ & $\PnL$ & JTD & Weight & Scaled JTD \\
+\midrule
+Long bond               & X, BBB, 6\% & 10 & $-0.5$ & 7.000    & 1    & 7.000 \\
+Bought CDS              & X, BBB, 6\% & $-4$ & $+0.1$ & $-2.900$ & 1    & $-2.900$ \\
+Sold CDS, 6 months left & Y, BB, 15\% & 5  & $+0.2$ & 3.950    & 0.5  & 1.975 \\
+Bought CDS, 2 months left & Z, A, 3\% & $-8$ & $-0.1$ & $-6.100$ & 0.25 & $-1.525$ \\
+\bottomrule
+\end{tabular}
+\caption{Hand-worked example, USD millions. The last row hits the three-month floor.}
+\label{tab:hand}
+\end{table}
+
+\noindent
+Net JTD is 4.100 for X, 1.975 for Y and $-1.525$ for Z, so
+$\HBR = 6.075/7.600 = 0.799342$ and
+\[
+\KSA = 0.06 \times 4.100 + 0.15 \times 1.975 - 0.799342 \times 0.03 \times 1.525
+     = 0.54225 - 0.03657 = 0.5056801 .
+\]
+The engine returns the same number to $10^{-10}$.
+
+\subsection{Unit tests}
+
+\texttt{tests/test\_sa.py} and \texttt{tests/test\_books.py} add 16 tests to the repository's
+suite, all passing (Table~\ref{tab:tests}).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}L{0.42\linewidth}L{0.50\linewidth}@{}}
+\toprule
+Check & What it pins \\
+\midrule
+Hand-worked example & JTD, maturity weights, net JTD, HBR and $\KSA$ of Table~\ref{tab:hand} \\
+Attribution & Issuer, block and position contributions add up to $\KSA$ \\
+Floors & A long JTD is floored at zero, a short capped at zero, the charge floored at zero \\
+Signed notional & Bought protection has a negative JTD \\
+Seniority & A senior short cannot offset a subordinated long \\
+Risk weights & Table~\ref{tab:rw}, and every \texttt{rw\_sa} in the universe matches its rating \\
+Index look-through & 125 IG and 100 HY rows, weights sum to 100\%, two subordinated HY names \\
+Base book & $\KSA = 76.540$, $\HBR = 0.992$ \\
+Stress books & Every book matches the standard; the fallen-angel and concentration moves follow
+their closed forms (Appendix~\ref{app:closed}) \\
+\bottomrule
+\end{tabular}
+\caption{Tests of the standardised charge.}
+\label{tab:tests}
+\end{table}
+
+\section{Baseline results}
+\label{sec:results}
+
+The base book needs a charge of 76.540 (Table~\ref{tab:baseline}). After netting, 100 issuers
+are net long and five are net short; the five shorts are almost fully recognised, because the book
+is almost entirely long.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lr@{}}
+\toprule
+USD millions & Base book \\
+\midrule
+Net long JTD, 100 issuers                          & 729.807 \\
+Net short JTD, 5 issuers                           & $-5.879$ \\
+Hedge benefit ratio                                & 0.992 \\
+$\sum \RW_i\,\JTD_i^{\mathrm{net},+}$              & 77.025 \\
+$\sum \RW_i\,|\JTD_i^{\mathrm{net},-}|$            & 0.489 \\
+\midrule
+$\KSA = 77.025 - 0.992 \times 0.489$               & \textbf{76.540} \\
+\bottomrule
+\end{tabular}
+\caption{The standardised charge on the base book. Source: \texttt{results/results\_SA\_base.csv}.}
+\label{tab:baseline}
+\end{table}
+
+\paragraph{The five net shorts are the basis packages.} Each holds a USD~10mm bond and USD~10mm
+of bought protection. The bonds trade below par, so the bond's JTD is below $0.75 \times 10$
+while the protection's is close to $-0.75\times10$. For Walmart, a bond at 85.69 gives
+$7.5 - 1.43 = 6.07$ and the protection $-7.5 - 0.35 = -7.85$: net short 1.78. Equal-notional
+protection over-hedges a discounted bond under the standardised approach.
+
+\section{Where the charge comes from}
+\label{sec:attribution}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Block & Notional & Share & $\KSA$ contribution & Share of $\KSA$ \\
+\midrule
+IG bond book, 60 issuers          & 600   & 52\% & 20.234   & 26.4\% \\
+HY bond book, 40 issuers          & 400   & 35\% & 55.765   & 72.9\% \\
+Financials CDS block, 10 sold     & 100   &  9\% &  3.829   &  5.0\% \\
+CDS--bond basis, 5 bought         &  50   &  4\% & $-3.288$ & $-4.3\%$ \\
+\midrule
+Total                             & 1{,}150 & 100\% & 76.540 & 100\% \\
+\bottomrule
+\end{tabular}
+\caption{The standardised charge by book block. Source: \texttt{results/results\_SA\_base\_blocks.csv}.}
+\label{tab:blocks}
+\end{table}
+
+\noindent
+High yield carries almost three quarters of the charge (Table~\ref{tab:blocks}). By issuer, the
+ten largest contributions are all B-rated names at the 30\% weight, each about 2.2: RIG, NBR,
+NCLH, CLF, NWL, SVC, MGM, AXL, UNITUS and PFSI. By sector the charge follows rating mix, not
+clustering (Figure~\ref{fig:sector}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar width=4pt, scale only axis,
+  width=0.74\linewidth, height=8.4cm,
+  xmin=0, xmax=36,
+  ytick=data,
+  symbolic y coords={Cons. Staples,Industrials,Technology,Utilities,Health Care,Materials,Communications,Energy,Cons. Disc.,Financials},
+  enlarge y limits=0.07,
+  xlabel={Share of each method's capital, \%},
+  axis x line*=bottom, axis y line*=left,
+  axis line style={axisgray}, tick style={axisgray},
+  xmajorgrids, grid style={gridline},
+  tick label style={font=\small, text=ink}, label style={font=\small, text=ink},
+  legend style={font=\small, draw=none, at={(0.5,1.02)}, anchor=south, legend columns=3},
+  reverse legend,
+  legend cell align=left,
+]
+\addplot[fill=student, draw=none] coordinates {(2.4,Cons. Staples) (5.1,Industrials) (5.7,Technology) (4.8,Utilities) (6.2,Health Care) (7.2,Materials) (7.7,Communications) (14.6,Energy) (20.9,Cons. Disc.) (25.4,Financials)};
+\addplot[fill=gauss, draw=none] coordinates {(1.0,Cons. Staples) (3.9,Industrials) (4.4,Technology) (3.1,Utilities) (3.6,Health Care) (7.3,Materials) (7.4,Communications) (14.4,Energy) (22.5,Cons. Disc.) (32.4,Financials)};
+\addplot[fill=sa, draw=none] coordinates {(3.7,Cons. Staples) (3.7,Industrials) (4.1,Technology) (4.9,Utilities) (7.2,Health Care) (8.1,Materials) (11.0,Communications) (14.5,Energy) (25.9,Cons. Disc.) (16.8,Financials)};
+\legend{Student-$t$\quad, Gaussian\quad, SA}
+\end{axis}
+\end{tikzpicture}
+\caption{Share of capital by sector, base book. Shares are scale-free, so the copula ES
+contributions can be compared with the standardised contributions directly. Financials carry
+17\% of $\KSA$ but 32\% of Gaussian and 25\% of Student-$t$ capital; the defensive sectors go
+the other way.}
+\label{fig:sector}
+\end{figure}
+
+\section{Against the copulas}
+\label{sec:copulas}
+
+\subsection{Levels}
+
+The Gaussian copula needs 71.368 and the Student-$t$ copula 115.776, 0.93 and 1.51 times
+$\KSA$. Part of the Gaussian shortfall is a difference in severity, not in method: the copulas
+assume 60\% LGD, the standardised charge 75\%. At 75\% LGD (\texttt{lgd75}) the copulas need
+90.868 and 147.719, so both lie above the standardised charge (Table~\ref{tab:levels}).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Copula capital} & \multicolumn{2}{c}{Ratio to $\KSA$} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Copula loss given default & $\KSA$ & Gaussian & Student-$t$ & Gaussian & Student-$t$ \\
+\midrule
+60\% (base)                         & 76.540 & 71.368 & 115.776 & 0.93 & 1.51 \\
+75\%, as in the standardised charge & 76.540 & 90.868 & 147.719 & 1.19 & 1.93 \\
+\bottomrule
+\end{tabular}
+\caption{Capital levels, USD millions. Copula capital is the 99.9\% one-year VaR. Source:
+\texttt{results/comparison\_models.csv}.}
+\label{tab:levels}
+\end{table}
+
+\subsection{By block and by rating}
+
+Copula issuer and block contributions add up to ES. Following the team's rule, they are scaled
+by each model's VaR/ES before any ratio to the standardised charge \cite{partc}
+(Table~\ref{tab:sablocks}).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Capital, USD millions} & \multicolumn{2}{c}{Ratio to SA} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Block & SA & Gaussian & Student-$t$ & Gaussian & Student-$t$ \\
+\midrule
+IG bond book         &  20.234 &  20.409 &  43.137 & 1.01 & 2.13 \\
+HY bond book         &  55.765 &  43.408 &  64.359 & 0.78 & 1.15 \\
+Financials CDS block &   3.829 &   9.631 &  12.764 & 2.52 & 3.33 \\
+CDS--bond basis      & $-3.288$ & $-2.080$ & $-4.484$ & & \\
+\midrule
+Total                &  76.540 &  71.368 & 115.776 & 0.93 & 1.51 \\
+\bottomrule
+\end{tabular}
+\caption{Capital by block under the three methods; copula contributions scaled to each model's
+VaR. Source: \texttt{results/comparison\_by\_block.csv}.}
+\label{tab:sablocks}
+\end{table}
+
+\noindent
+The standardised charge agrees with the Gaussian copula on investment grade, is heavier on high
+yield than either copula, and is lightest on financials, where the copula's sector factor makes
+defaults cluster. By rating notch, one risk weight covers default probabilities that differ by a
+factor of about three: within the 6\% band the Gaussian-to-standardised ratio is 0.93 at BBB+ and
+1.69 at BBB$-$, and it drops to 0.54 at BB+, where the weight steps up to 15\%. The full notch
+picture is Figure~4 of Part~C \cite{partc}.
+
+\subsection{An outside benchmark}
+
+To check the level of all three numbers, the book was also run through the single-factor
+asymptotic formula behind the Basel IRB approach \cite{gordy,vasicek} (Appendix~\ref{app:asrf}).
+The Gaussian copula lies between a lower bound that keeps only the market factor and an upper
+bound that treats each issuer's whole systematic variance as one common factor
+(Figure~\ref{fig:asrf}). The engine is therefore consistent with its inputs. At the IRB's own
+correlations of 12\% to 24\%, the book would need only 37.7; the equity-based loadings average
+$a^2+b^2 \approx 0.43$, about twice that.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xbar, bar width=9pt, bar shift=0pt, scale only axis,
+  width=0.5\linewidth, height=5.0cm,
+  xmin=0, xmax=135, ymin=0.4, ymax=6.6,
+  ytick={1,...,6},
+  yticklabels={ASRF: Basel IRB correlation, ASRF: market factor only, Gaussian copula VaR, Standardised charge, ASRF: $a^2+b^2$ as one factor, Student-$t$ copula VaR},
+  y dir=reverse,
+  xlabel={USD millions},
+  axis x line*=bottom, axis y line*=left,
+  axis line style={axisgray}, tick style={axisgray},
+  xmajorgrids, grid style={gridline},
+  tick label style={font=\small, text=ink}, label style={font=\small, text=ink},
+  nodes near coords, nodes near coords align={horizontal},
+  every node near coord/.append style={font=\footnotesize, text=ink, /pgf/number format/fixed, /pgf/number format/precision=1},
+]
+\addplot[fill=axisgray, draw=none] coordinates {(37.7,1) (56.6,2) (95.4,5)};
+\addplot[fill=gauss, draw=none] coordinates {(71.4,3)};
+\addplot[fill=sa, draw=none] coordinates {(76.5,4)};
+\addplot[fill=student, draw=none] coordinates {(115.8,6)};
+\end{axis}
+\end{tikzpicture}
+\caption{The base book under the three methods and three asymptotic single-factor benchmarks.
+Grey bars are the benchmarks.}
+\label{fig:asrf}
+\end{figure}
+
+\section{Stress tests}
+\label{sec:stress}
+
+Pair A built the eight week~3 books of the stress-test standard \cite{standard} in
+\texttt{books/}, from \texttt{data\_v1/} by \texttt{books/build\_books.py}. Each changes one
+input; total notional stays at 1{,}150 (Table~\ref{tab:books}).
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}L{0.24\linewidth}L{0.70\linewidth}@{}}
+\toprule
+ID & Change from base \\
+\midrule
+\texttt{fallen\_angel} & The ten BBB$-$ issuers (AES, ALLY, ARW, BA, BAX, CPB, FCX, ORCL,
+OVV, RDN) moved to BB+: risk weight 6\% to 15\%, PD 0.20\% to 0.26\%; positions unchanged \\
+\texttt{conc\_len\_05/10/20pct} & Lennar's bond (BBB, PD 0.13\%) at 5\%, 10\% and 20\% of bond
+notional; the other 99 bonds scaled to 9.60, 9.09 and 8.08 each \\
+\texttt{conc\_bby\_05/10/20pct} & The same for Best Buy (BBB+, PD 0.08\%) \\
+\texttt{conc\_sector\_x2} & The 21 Consumer Discretionary bonds doubled, the other bonds
+multiplied by 0.734 \\
+\bottomrule
+\end{tabular}
+\caption{The week 3 stress books. Details in \texttt{books/README.md}.}
+\label{tab:books}
+\end{table}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+ID & $\KSA$ & Change & Change, \% \\
+\midrule
+\texttt{base}            & 76.540 &          &           \\
+\texttt{fallen\_angel}   & 84.428 & $+7.888$ & $+10.3$ \\
+\texttt{conc\_len\_05pct} & 75.244 & $-1.295$ & $-1.7$ \\
+\texttt{conc\_len\_10pct} & 73.626 & $-2.914$ & $-3.8$ \\
+\texttt{conc\_len\_20pct} & 70.390 & $-6.149$ & $-8.0$ \\
+\texttt{conc\_bby\_05pct} & 74.979 & $-1.561$ & $-2.0$ \\
+\texttt{conc\_bby\_10pct} & 73.029 & $-3.511$ & $-4.6$ \\
+\texttt{conc\_bby\_20pct} & 69.130 & $-7.410$ & $-9.7$ \\
+\texttt{conc\_sector\_x2} & 84.880 & $+8.340$ & $+10.9$ \\
+\bottomrule
+\end{tabular}
+\caption{The standardised charge on the stress books, USD millions. Source:
+\texttt{results/experiments.csv}. The copula columns follow from the full $10^6$-scenario run on
+the reference machine.}
+\label{tab:stress}
+\end{table}
+
+\paragraph{Fallen angels: a rule, not a change in risk.} The ten issuers' net JTD is 87.6. The
+whole move is that amount times the nine-point rise in the risk weight, $0.09 \times 87.6 =
+7.888$ (Appendix~\ref{app:closed}). The default probability behind it rises by only a quarter of
+its level. A desk that crosses the investment-grade line sees its charge jump, which is the cliff
+the copulas do not have.
+
+\paragraph{Single-name concentration lowers the charge.} This goes against the standard's
+expected direction for concentration \cite{standard}, so the reason is recorded here. The charge
+is a weighted sum with no concentration term. A dollar of the Lennar bond costs
+$6\% \times 0.732 = 4.4$ cents of charge (its JTD per dollar is $0.75 - 0.018$); the average
+dollar of the bond book costs 7.6 cents, because 40\% of it is BB and B. Moving notional into
+Lennar or Best Buy therefore lowers $\KSA$, almost linearly in the share moved: the changes at
+5\%, 10\% and 20\% stand in the ratio $4:9:19$ of the points moved above 1\%, up to a small
+change in the hedge benefit ratio. A copula instead sees one large exposure whose default alone
+can reach the 99.9\% tail.
+
+\paragraph{Sector doubling raises the charge for a different reason.} Thirteen of the 21
+Consumer Discretionary bonds are high yield, so doubling the sector adds high-weight positions.
+The charge rises because of the rating mix, not because of the concentration.
+
+\section{Limitations}
+\label{sec:limitations}
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{One bucket.} With only corporates the cross-bucket aggregation of MAR22 is not
+        exercised; the sovereign and local-government buckets are not implemented.
+  \item \textbf{Marks.} CDS marks use a flat hazard rate and a 5\% rate; 105 names carry a
+        sector curve rather than their own quote. Marks enter JTD through $\PnL$ only.
+  \item \textbf{Ratings at one date.} The charge uses the worst-of rating on 2026-10-14; there is
+        no migration within the year.
+  \item \textbf{Hypothetical positions.} Issuers, ratings and prices are real, but sizes are not.
+        Ratios and responses carry more weight than the level.
+\end{itemize}
+
+\paragraph{Source of the figures.} Every number comes from \texttt{results/}, written by
+\texttt{part\_a\_sa/run\_sa.py} and \texttt{part\_c\_t/run\_experiments.py}. The engine is
+\texttt{core/sa.py}; the stress books are rebuilt by \texttt{books/build\_books.py}. The
+charge is deterministic and reproduces exactly on any machine.
+
+\appendix
+
+\section{Additivity of the attribution}
+\label{app:additive}
+
+\begin{proposition}
+\label{prop:additive}
+Let $c_i = \RW_i\,\JTD_i^{\mathrm{net}}$ if $\JTD_i^{\mathrm{net}} > 0$ and
+$c_i = \HBR\cdot\RW_i\,\JTD_i^{\mathrm{net}}$ otherwise. Then $\sum_i c_i$ equals the bracket in
+\eqref{eq:charge}.
+\end{proposition}
+
+\begin{proof}
+Split the sum by sign. Net-long issuers give $\sum_i \RW_i\,\JTD_i^{\mathrm{net},+}$. For net
+shorts, $\JTD_i^{\mathrm{net}} = -|\JTD_i^{\mathrm{net},-}|$, so they give
+$-\HBR\sum_i \RW_i\,|\JTD_i^{\mathrm{net},-}|$. The two parts are the two terms of
+\eqref{eq:charge}. Allocating $c_i$ to positions in proportion to $\JTD_p^{\mathrm{sc}}$ preserves
+the sum, because the positions' scaled JTDs add up to $\JTD_i^{\mathrm{net}}$.
+\end{proof}
+
+\noindent
+When the charge is floored at zero the contributions add up to the negative pre-floor amount;
+this does not happen for any book in this project.
+
+\section{Closed forms for the stress moves}
+\label{app:closed}
+
+\paragraph{Downgrade.} If a set $F$ of net-long issuers moves from weight $w_0$ to $w_1$ and no
+position changes, every JTD and the hedge benefit ratio stay the same, so
+\[
+\Delta\KSA = (w_1 - w_0)\sum_{i\in F} \JTD_i^{\mathrm{net}}
+           = 0.09 \times 87.64 = 7.888 .
+\]
+
+\paragraph{Single name.} Scaling the chosen bond by $a$ and every other bond by $b$ changes each
+bond's JTD in proportion, because prices are fixed. Ignoring the change in $\HBR$, which is below
+0.1\% here, $\KSA$ is linear in the share $w$, with slope given by the difference between the
+chosen bond's charge per dollar and the rest of the bond book's.
+
+\section{The single-factor benchmark}
+\label{app:asrf}
+
+For issuer $i$ with net loss on default $L_i = 0.6\,\sum_{p\in i} N_p + \sum_{p\in i}\PnL_p$,
+kept where positive, and asset correlation $\rho_i$, the asymptotic single-risk-factor capital at
+99.9\% is \cite{gordy,vasicek}
+\[
+K = \sum_i L_i\left[\Phi\!\left(\frac{\Phi^{-1}(\PD_i) + \sqrt{\rho_i}\,\Phi^{-1}(0.999)}
+                                     {\sqrt{1-\rho_i}}\right) - \PD_i\right].
+\]
+Three choices of $\rho_i$ give Figure~\ref{fig:asrf}: the Basel IRB corporate correlation,
+which falls from 24\% to 12\% as PD rises; $a_i^2$, the market factor alone; and $a_i^2 + b_i^2$,
+which also treats the sector factor as common to all issuers. The formula assumes infinite
+granularity and subtracts expected loss, about 3.1, so it is a check on level, not a substitute
+for the simulation.
+
+{\small
+\begin{thebibliography}{9}
+\bibitem{mar22}
+Basel Committee on Banking Supervision (2019).
+\newblock MAR22: Standardised approach --- default risk capital requirement.
+\newblock \emph{The Basel Framework}, Bank for International Settlements.
+
+\bibitem{gordy}
+Gordy, M.~B. (2003).
+\newblock A risk-factor model foundation for ratings-based bank capital rules.
+\newblock \emph{Journal of Financial Intermediation}, 12(3), 199--232.
+
+\bibitem{vasicek}
+Vasicek, O. (2002).
+\newblock Loan portfolio value.
+\newblock \emph{Risk}, December.
+
+\bibitem{proposal}
+MF772 Team 9 (2026).
+\newblock Project proposal, Sections 4.2 and 5.
+\newblock \texttt{docs/proposal.pdf}.
+
+\bibitem{standard}
+MF772 Team 9 (2026).
+\newblock Stress Test and Hedging Standard, version 2.0, 12 November.
+
+\bibitem{partb}
+MF772 Team 9, Pair B (2026).
+\newblock Part B: Default risk capital under a Gaussian copula.
+\newblock \texttt{docs/Part\_B\_Gaussian\_Copula.pdf}.
+
+\bibitem{partc}
+MF772 Team 9, Pair C (2026).
+\newblock Part C: Default risk capital under a Student-$t$ copula.
+\newblock \texttt{docs/Part\_C\_Student\_t\_Copula.pdf}.
+\end{thebibliography}
+}
+
+\end{document}
