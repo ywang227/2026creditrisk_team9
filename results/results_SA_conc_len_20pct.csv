@@ -1,0 +1,2 @@
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,run_utc,positions_source,hbr,net_long_jtd_usd,net_short_jtd_usd,rw_net_long_usd,rw_net_short_usd,charge_pre_floor_usd,n_positions,n_issuers,sa_unchanged_by_construction
+SA,conc_len_20pct,70390456.3932135,,,,,,,,,,,,,,,2026-11-12T23:15:49.225437+00:00,positions=books/conc_len_20pct.csv,0.9837173563646315,745366273.4024436,-12337419.207978275,71405051.91280192,1031389.2634139401,70390456.3932135,115,105,False

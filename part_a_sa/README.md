@@ -104,16 +104,47 @@ What the numbers show:
   matching the plan's expectation that one risk weight covering several PDs is where the methods
   disagree most (`results/comparison_by_rating.csv`).
 
-## Still to do (Pair A, weeks 3–4)
+## Week 3 stress books (SA)
 
-- [ ] Fallen angels: choose the BBB names to downgrade, update `rating_final`, `rw_sa`, `pd_1y`
-      in a scenario universe, run all three engines.
-- [ ] Concentration: one name from 1% to 20% of notional (the plan says 2%; the v1 book is equal
-      weight, 100 bond names at 1% each), one sector doubled, total notional fixed. Pick the name
-      with a two-way CDS quote and a PD near 0.1%.
-- [ ] Hedges (a), (b), (c): top five by Gaussian `incremental_var_usd`; same-sector proxies; CDX IG /
-      HY via `decompose_index`. Equal notional, then equal cost from two-way quotes; CDX HY price to
-      spread.
+The eight books are in `books/` (see `books/README.md`), registered in
+`part_c_t/experiments_manifest.csv` and run with `run_experiments.py`. SA is deterministic, so
+these are the final SA numbers; the copula columns come from the full 1M run on B2's machine.
+
+| ID | K_SA | Change | Change % |
+| --- | ---: | ---: | ---: |
+| `fallen_angel` | 84.428 | +7.888 | +10.3% |
+| `conc_len_05pct` | 75.244 | −1.295 | −1.7% |
+| `conc_len_10pct` | 73.626 | −2.914 | −3.8% |
+| `conc_len_20pct` | 70.390 | −6.149 | −8.0% |
+| `conc_bby_05pct` | 74.979 | −1.561 | −2.0% |
+| `conc_bby_10pct` | 73.029 | −3.511 | −4.6% |
+| `conc_bby_20pct` | 69.130 | −7.410 | −9.7% |
+| `conc_sector_x2` | 84.880 | +8.340 | +10.9% |
+
+(USD mm, against base 76.540.)
+
+- **Fallen angels**: the ten names' net JTD (87.6) times the 9-point jump in risk weight
+  (6% → 15%) is the whole move. The PD behind it rises only from 0.20% to 0.26%: the cliff at the
+  investment-grade line is a rule, not a change in default risk.
+- **Single-name concentration lowers K_SA.** This goes the other way from the standard's QA
+  direction check (section 9, item 6), so it carries this explanation. The standardised approach
+  has no concentration term: capital is a weighted sum of JTD. A dollar of the LEN bond costs
+  6% × 0.73 (its JTD per dollar) = 4.4 cents of capital; the average bond-book dollar costs
+  7.6 cents (76.0 of K_SA on 1,000 of bonds), because 40% of the bonds are BB/B at 15–30%.
+  Moving notional into LEN or BBY therefore lowers the sum, almost linearly in the share moved. A copula, by contrast, sees one large
+  exposure whose default alone can sit in the 99.9% tail. `tests/test_books.py` pins both
+  properties.
+- **Sector doubling raises K_SA** only because Consumer Discretionary is HY-heavy (13 of its 21
+  bonds), not because of the concentration itself.
+
+## Still to do (Pair A, week 4)
+
+- [x] Fallen angels, concentration and sector books (week 3).
+- [ ] Hedges (a), (b), (c) as `add_positions` files: targets RIG, SVC, MGM, ALLY, CZR
+      (ALLY USD 20mm, the rest USD 10mm); proxies VENLNG, HOUS, CVNA, HST, KSS; CDX IG USD
+      40.4mm + HY USD 19.6mm via `decompose_index`. Marks as in standard H5.
+- [ ] `books/hedge_costs.csv`, with the CDX HY price-to-spread conversion; equal-cost sizing
+      depends on D2. `hedge_a_sa` (RIG, NBR, NCLH, CLF, NWL) only if D1 = B.
 - [ ] Overlap of the copula and SA top-five lists.
 
 ## Data discipline

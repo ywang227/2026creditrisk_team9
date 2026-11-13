@@ -1,0 +1,9 @@
+label,kind,model,description,inputs,capital_usd,base_capital_usd,change_usd,change_pct,es_usd,base_es_usd,n_sims,seed,nu,run_utc,rank_in_model
+conc_bby_05pct,stress,SA,Best Buy (BBB+) bond at 5% of bond notional (S2-S3),positions=books/conc_bby_05pct.csv,74979029.78718638,76539823.36211574,-1560793.5749293566,-0.020391915036766198,,,,,,2026-11-12T23:15:49.305318+00:00,
+conc_bby_10pct,stress,SA,Best Buy (BBB+) bond at 10% of bond notional (S2-S3),positions=books/conc_bby_10pct.csv,73028629.12579417,76539823.36211574,-3511194.2363215685,-0.045874083347564584,,,,,,2026-11-12T23:15:49.392360+00:00,
+conc_bby_20pct,stress,SA,Best Buy (BBB+) bond at 20% of bond notional (S2-S3),positions=books/conc_bby_20pct.csv,69129796.15613799,76539823.36211574,-7410027.205977753,-0.09681270325018061,,,,,,2026-11-12T23:15:49.465646+00:00,
+conc_len_05pct,stress,SA,Lennar (BBB) bond at 5% of bond notional (S2-S3),positions=books/conc_len_05pct.csv,75244497.34361136,76539823.36211574,-1295326.0185043812,-0.016923556412928926,,,,,,2026-11-12T23:15:49.064705+00:00,
+conc_len_10pct,stress,SA,Lennar (BBB) bond at 10% of bond notional (S2-S3),positions=books/conc_len_10pct.csv,73625890.07039984,76539823.36211574,-2913933.291715905,-0.038070812862081804,,,,,,2026-11-12T23:15:49.144913+00:00,
+conc_len_20pct,stress,SA,Lennar (BBB) bond at 20% of bond notional (S2-S3),positions=books/conc_len_20pct.csv,70390456.3932135,76539823.36211574,-6149366.968902245,-0.08034205853610507,,,,,,2026-11-12T23:15:49.225437+00:00,
+conc_sector_x2,stress,SA,Consumer Discretionary bonds doubled; total notional fixed (S4),positions=books/conc_sector_x2.csv,84880155.11030896,76539823.36211574,8340331.748193219,0.10896721970123283,,,,,,2026-11-12T23:15:49.537313+00:00,
+fallen_angel,stress,SA,The book's 10 BBB- issuers downgraded to BB+ (S1),universe=books/fallen_angel_universe.csv,84427507.47827987,76539823.36211574,7887684.116164133,0.10305333576283418,,,,,,2026-11-12T23:15:48.956799+00:00,

@@ -1,0 +1,1316 @@
+position_id,block,issuer_id,issuer_name,index,sector,rating_final,rating_class,rw_sa,pd_1y,instrument,side,direction,seniority,lgd_sa,notional_usd,notional_signed_usd,mv_usd,pnl_usd,maturity,isin,coupon_pct,price_clean,accrued,cds_spread_bp,cds_coupon_bp,cds_quote_type,cds_rpv01,basis_package
+P001,IG bond book,NFLX,Netflix Inc,IG,Communications,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7211088.607594937,-130683.54430379748,2030-06-15,"<bound method Series.isin of isin               US64110LAV80
+coupon                    4.875
+maturity             2030-06-15
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean               98.22
+accrued                   1.625
+rating_sp                     A
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: NFLX, dtype: object>",4.875,98.22,1.625,,,,,False
+P002,IG bond book,GOOGL,Alphabet Inc,IG,Communications,AA,IG,0.02,0.0003,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7163073.417721519,-178698.7341772152,2031-08-15,"<bound method Series.isin of isin               US02079KCQ85
+coupon                    4.875
+maturity             2031-08-15
+seniority                SENIOR
+amt_outstanding          3500.0
+price_clean              97.566
+accrued                0.880208
+rating_sp                   AA+
+rating_moody                Aa2
+price_date           2026-10-14
+rating_used                 AA+
+note                        NaN
+Name: GOOGL, dtype: object>",4.875,97.566,0.880208333333333,,,,,False
+P003,IG bond book,VZ,Verizon Communications Inc,IG,Communications,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6465091.139240506,-876681.0126582279,2031-03-21,"<bound method Series.isin of isin               US92343VGJ70
+coupon                     2.55
+maturity             2031-03-21
+seniority                SENIOR
+amt_outstanding        3706.598
+price_clean              88.059
+accrued                    0.17
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: VZ, dtype: object>",2.55,88.059,0.17,,,,,True
+P004,IG bond book,TMUS,T-Mobile USA Inc,IG,Communications,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6228906.329113924,-1112865.82278481,2031-11-15,"<bound method Series.isin of isin                                          US87264ABX28
+coupon                                                2.25
+maturity                                        2031-11-15
+seniority                                           SENIOR
+amt_outstanding                                     1000.0
+price_clean                                         84.842
+accrued                                             0.9375
+rating_sp                                             BBB+
+rating_moody                                          Baa1
+price_date                                      2026-10-14
+rating_used                                           BBB+
+note               rating_used converted from Moody's Baa1
+Name: TMUS, dtype: object>",2.25,84.842,0.9375,,,,,False
+P005,IG bond book,T,AT&T Inc,IG,Communications,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6162977.215189873,-1178794.9367088608,2032-02-01,"<bound method Series.isin of isin               US00206RKH48
+coupon                     2.25
+maturity             2032-02-01
+seniority                SENIOR
+amt_outstanding          2500.0
+price_clean              83.944
+accrued                  0.4625
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: T, dtype: object>",2.25,83.944,0.4625,,,,,False
+P006,IG bond book,AMZN,Amazon.com Inc,IG,Consumer Discretionary,A+,IG,0.03,0.0004,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19436400.0,-563600.0,2031-07-09,"<bound method Series.isin of isin               US023135EC69
+coupon                      4.8
+maturity             2031-07-09
+seniority                SENIOR
+amt_outstanding          4250.0
+price_clean              97.182
+accrued                    1.28
+rating_sp                    AA
+rating_moody                 A1
+price_date           2026-10-14
+rating_used                  AA
+note                        NaN
+Name: AMZN, dtype: object>",4.8,97.182,1.28,,,,,True
+P007,IG bond book,LOW,Lowe's Cos Inc,IG,Consumer Discretionary,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,18224400.0,-1775600.0,2032-04-01,"<bound method Series.isin of isin               US548661EH62
+coupon                     3.75
+maturity             2032-04-01
+seniority                SENIOR
+amt_outstanding          1500.0
+price_clean              91.122
+accrued                0.145833
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: LOW, dtype: object>",3.75,91.122,0.145833333333333,,,,,False
+P008,IG bond book,GM,General Motors Co,IG,Consumer Discretionary,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19335600.0,-664400.0,2031-09-15,"<bound method Series.isin of isin               US37045XFR26
+coupon                      5.1
+maturity             2031-09-15
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              96.678
+accrued                1.756667
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: GM, dtype: object>",5.1,96.678,1.75666666666667,,,,,False
+P009,IG bond book,AZO,AutoZone Inc,IG,Consumer Discretionary,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19406600.0,-593400.0,2031-07-15,"<bound method Series.isin of isin               US053332BN18
+coupon                     4.95
+maturity             2031-07-15
+seniority                SENIOR
+amt_outstanding           850.0
+price_clean              97.033
+accrued                 1.25125
+rating_sp                   BBB
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: AZO, dtype: object>",4.95,97.033,1.25125,,,,,False
+P010,IG bond book,LEN,Lennar Corp,IG,Consumer Discretionary,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19637600.0,-362400.0,2030-07-30,"<bound method Series.isin of isin               US526057CY87
+coupon                      5.2
+maturity             2030-07-30
+seniority                SENIOR
+amt_outstanding           700.0
+price_clean              98.188
+accrued                1.083333
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: LEN, dtype: object>",5.2,98.188,1.08333333333333,,,,,False
+P011,IG bond book,BBY,Best Buy Co Inc,IG,Consumer Discretionary,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,17447200.0,-2552800.0,2030-10-01,"<bound method Series.isin of isin               US08652BAB53
+coupon                     1.95
+maturity             2030-10-01
+seniority                SENIOR
+amt_outstanding           650.0
+price_clean              87.236
+accrued                0.075833
+rating_sp                  BBB+
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: BBY, dtype: object>",1.95,87.236,0.0758333333333333,,,,,False
+P012,IG bond book,MCD,McDonald's Corp,IG,Consumer Discretionary,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19273200.0,-726800.0,2031-02-12,"<bound method Series.isin of isin               US58013MGB46
+coupon                      4.4
+maturity             2031-02-12
+seniority                SENIOR
+amt_outstanding           550.0
+price_clean              96.366
+accrued                    0.77
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: MCD, dtype: object>",4.4,96.366,0.77,,,,,False
+P013,IG bond book,DHI,DR Horton Inc,IG,Consumer Discretionary,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19480600.0,-519400.0,2030-10-15,"<bound method Series.isin of isin               US23331ABT51
+coupon                     4.85
+maturity             2030-10-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              97.403
+accrued                     0.0
+rating_sp                  BBB+
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: DHI, dtype: object>",4.85,97.403,0.0,,,,,False
+P014,IG bond book,TGT,Target Corp,IG,Consumer Staples,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7050670.886075949,-291101.2658227848,2032-09-15,"<bound method Series.isin of isin               US87612EBP07
+coupon                      4.5
+maturity             2032-09-15
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              96.035
+accrued                   0.375
+rating_sp                     A
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: TGT, dtype: object>",4.5,96.035,0.375,,,,,False
+P015,IG bond book,WMT,Walmart Inc,IG,Consumer Staples,AA,IG,0.02,0.0003,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6291311.392405062,-1050460.7594936725,2031-09-22,"<bound method Series.isin of isin               US931142ET65
+coupon                      1.8
+maturity             2031-09-22
+seniority                SENIOR
+amt_outstanding          2000.0
+price_clean              85.692
+accrued                   0.115
+rating_sp                    AA
+rating_moody                Aa2
+price_date           2026-10-14
+rating_used                  AA
+note                        NaN
+Name: WMT, dtype: object>",1.8,85.692,0.115,,,,,True
+P016,IG bond book,GIS,General Mills Inc,IG,Consumer Staples,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6983420.253164557,-358351.89873417723,2033-03-29,"<bound method Series.isin of isin               US370334CT90
+coupon                     4.95
+maturity             2033-03-29
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              95.119
+accrued                    0.22
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: GIS, dtype: object>",4.95,95.119,0.22,,,,,False
+P017,IG bond book,CPB,Campbell's Company/The,IG,Consumer Staples,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6870944.303797469,-470827.84810126584,2031-03-21,"<bound method Series.isin of isin               US134462AA89
+coupon                     4.55
+maturity             2031-03-21
+seniority                SENIOR
+amt_outstanding           550.0
+price_clean              93.587
+accrued                0.303333
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: CPB, dtype: object>",4.55,93.587,0.303333333333333,,,,,False
+P018,IG bond book,TSN,Tyson Foods Inc,IG,Consumer Staples,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7160063.29113924,-181708.8607594937,2031-08-24,"<bound method Series.isin of isin               US902494BP75
+coupon                      5.1
+maturity             2031-08-24
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              97.525
+accrued                  0.7225
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: TSN, dtype: object>",5.1,97.525,0.7225,,,,,False
+P019,IG bond book,KHC,Kraft Heinz Foods Co,IG,Consumer Staples,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7152354.430379747,-189417.72151898735,2032-03-15,"<bound method Series.isin of isin                                          US50077LBM72
+coupon                                                 5.2
+maturity                                        2032-03-15
+seniority                                           SENIOR
+amt_outstanding                                      500.0
+price_clean                                          97.42
+accrued                                           0.433333
+rating_sp                                              BBB
+rating_moody                                          Baa2
+price_date                                      2026-10-14
+rating_used                                            BBB
+note               rating_used converted from Moody's Baa2
+Name: KHC, dtype: object>",5.2,97.42,0.433333333333333,,,,,False
+P020,IG bond book,COP,ConocoPhillips,IG,Energy,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7157713.924050633,-184058.22784810126,2032-01-15,"<bound method Series.isin of isin               US20826FBK12
+coupon                     4.85
+maturity             2032-01-15
+seniority                SENIOR
+amt_outstanding           650.0
+price_clean              97.493
+accrued                  1.2125
+rating_sp                    A-
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: COP, dtype: object>",4.85,97.493,1.2125,,,,,False
+P021,IG bond book,MPC,Marathon Petroleum Corp,IG,Energy,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7276430.379746836,-65341.77215189874,2030-03-01,"<bound method Series.isin of isin               US56585ABK79
+coupon                     5.15
+maturity             2030-03-01
+seniority                SENIOR
+amt_outstanding          1100.0
+price_clean               99.11
+accrued                0.629444
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: MPC, dtype: object>",5.15,99.11,0.629444444444444,,,,,False
+P022,IG bond book,ENBCN,Enbridge Inc,IG,Energy,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7108303.797468355,-233468.35443037975,2031-03-27,"<bound method Series.isin of isin               US29250NCQ60
+coupon                     4.85
+maturity             2031-03-27
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean               96.82
+accrued                  0.2425
+rating_sp                  BBB+
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: ENBCN, dtype: object>",4.85,96.82,0.2425,,,,,False
+P023,IG bond book,DVN,Devon Energy Corp,IG,Energy,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,8070663.29113924,728891.1392405063,2031-09-30,"<bound method Series.isin of isin               US25179SAD27
+coupon                    7.875
+maturity             2031-09-30
+seniority                SENIOR
+amt_outstanding         674.611
+price_clean             109.928
+accrued                0.328125
+rating_sp                  BBB+
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: DVN, dtype: object>",7.875,109.928,0.328125,,,,,False
+P024,IG bond book,CNQCN,Canadian Natural Resources Ltd,IG,Energy,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6734460.759493671,-607311.3924050633,2030-07-15,"<bound method Series.isin of isin                                          US136385BA87
+coupon                                                2.95
+maturity                                        2030-07-15
+seniority                                           SENIOR
+amt_outstanding                                      500.0
+price_clean                                         91.728
+accrued                                             0.7375
+rating_sp                                              NaN
+rating_moody                                          Baa1
+price_date                                      2026-10-14
+rating_used                                           BBB+
+note               rating_used converted from Moody's Baa1
+Name: CNQCN, dtype: object>",2.95,91.728,0.7375,,,,,False
+P025,IG bond book,TRPCN,TransCanada PipeLines Ltd,IG,Energy,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7003903.797468355,-337868.35443037975,2030-04-15,"<bound method Series.isin of isin               US89352HBA68
+coupon                      4.1
+maturity             2030-04-15
+seniority                SENIOR
+amt_outstanding          1250.0
+price_clean              95.398
+accrued                     0.0
+rating_sp                  BBB+
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: TRPCN, dtype: object>",4.1,95.398,0.0,,,,,False
+P026,IG bond book,OVV,Ovintiv Inc,IG,Energy,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7828751.898734177,486979.7468354431,2031-11-01,"<bound method Series.isin of isin               US012873AK13
+coupon                    7.375
+maturity             2031-11-01
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean             106.633
+accrued                3.359722
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: OVV, dtype: object>",7.375,106.633,3.35972222222222,,,,,False
+P027,IG bond book,MET,MetLife Inc,IG,Financials,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7671124.050632913,329351.89873417857,2032-12-15,"<bound method Series.isin of isin               US59156RAE80
+coupon                      6.5
+maturity             2032-12-15
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean             104.486
+accrued                2.166667
+rating_sp                    A-
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: MET, dtype: object>",6.5,104.486,2.16666666666667,,,,,False
+P028,IG bond book,PRU,Prudential Financial Inc,IG,Financials,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6625582.278481013,-716189.8734177216,2030-03-10,"<bound method Series.isin of isin               US74432QCG82
+coupon                      2.1
+maturity             2030-03-10
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              90.245
+accrued                0.204167
+rating_sp                     A
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: PRU, dtype: object>",2.1,90.245,0.204166666666667,,,,,False
+P029,IG bond book,ALLY,Ally Financial Inc,IG,Financials,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6879607.594936709,-462164.55696202535,2028-11-02,"<bound method Series.isin of isin                                                    US02005NBP42
+coupon                                                           2.2
+maturity                                                  2028-11-02
+seniority                                                     SENIOR
+amt_outstanding                                                750.0
+price_clean                                                   93.705
+accrued                                                     0.996111
+rating_sp                                                       BBB-
+rating_moody                                                    Baa3
+price_date                                                2026-10-14
+rating_used                                                     BBB-
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: ALLY, dtype: object>",2.2,93.705,0.996111111111111,,,,,False
+P030,IG bond book,AIG,American International Group I,IG,Financials,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7197359.493670886,-144412.6582278481,2030-05-07,"<bound method Series.isin of isin               US026874DW49
+coupon                     4.85
+maturity             2030-05-07
+seniority                SENIOR
+amt_outstanding           625.0
+price_clean              98.033
+accrued                2.128611
+rating_sp                    A-
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: AIG, dtype: object>",4.85,98.033,2.12861111111111,,,,,False
+P031,IG bond book,RDN,Radian Group Inc,IG,Financials,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7424587.341772152,82815.18987341772,2029-05-15,"<bound method Series.isin of isin                                                    US750236AY71
+coupon                                                           6.2
+maturity                                                  2029-05-15
+seniority                                                     SENIOR
+amt_outstanding                                                625.0
+price_clean                                                  101.128
+accrued                                                     2.583333
+rating_sp                                                       BBB-
+rating_moody                                                    Baa3
+price_date                                                2026-10-14
+rating_used                                                     BBB-
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: RDN, dtype: object>",6.2,101.128,2.58333333333333,,,,,False
+P032,IG bond book,BMY,Bristol-Myers Squibb Co,IG,Health Care,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6478673.417721519,-863098.7341772153,2032-03-15,"<bound method Series.isin of isin               US110122DU92
+coupon                     2.95
+maturity             2032-03-15
+seniority                SENIOR
+amt_outstanding          1750.0
+price_clean              88.244
+accrued                0.245833
+rating_sp                     A
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: BMY, dtype: object>",2.95,88.244,0.245833333333333,,,,,False
+P033,IG bond book,PFE,Pfizer Inc,IG,Health Care,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6217379.746835443,-1124392.405063291,2031-08-18,"<bound method Series.isin of isin               US717081FB45
+coupon                     1.75
+maturity             2031-08-18
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              84.685
+accrued                0.277083
+rating_sp                     A
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: PFE, dtype: object>",1.75,84.685,0.277083333333333,,,,,False
+P034,IG bond book,TMO,Thermo Fisher Scientific Inc,IG,Health Care,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6253721.518987344,-1088050.6329113909,2031-10-15,"<bound method Series.isin of isin               US883556CL42
+coupon                      2.0
+maturity             2031-10-15
+seniority                SENIOR
+amt_outstanding          1200.0
+price_clean               85.18
+accrued                     0.0
+rating_sp                    A-
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: TMO, dtype: object>",2.0,85.18,0.0,,,,,False
+P035,IG bond book,JNJ,Johnson & Johnson,IG,Health Care,AAA,IG,0.005,0.0003,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7274888.607594937,-66883.54430379748,2031-06-01,"<bound method Series.isin of isin               US478160CV47
+coupon                      4.9
+maturity             2031-06-01
+seniority                SENIOR
+amt_outstanding          1150.0
+price_clean              99.089
+accrued                1.823889
+rating_sp                   AAA
+rating_moody                Aaa
+price_date           2026-10-14
+rating_used                 AAA
+note                        NaN
+Name: JNJ, dtype: object>",4.9,99.089,1.82388888888889,,,,,False
+P036,IG bond book,BAX,Baxter International Inc,IG,Health Care,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6149321.518987342,-1192450.6329113925,2032-02-01,"<bound method Series.isin of isin               US071813CS61
+coupon                    2.539
+maturity             2032-02-01
+seniority                SENIOR
+amt_outstanding        1304.637
+price_clean              83.758
+accrued                0.521906
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: BAX, dtype: object>",2.539,83.758,0.521905555555556,,,,,False
+P037,IG bond book,AMGN,Amgen Inc,IG,Health Care,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6159746.8354430385,-1182025.3164556962,2032-01-15,"<bound method Series.isin of isin               US031162CZ14
+coupon                      2.0
+maturity             2032-01-15
+seniority                SENIOR
+amt_outstanding         986.622
+price_clean                83.9
+accrued                     0.5
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: AMGN, dtype: object>",2.0,83.9,0.5,,,,,False
+P038,IG bond book,MCK,McKesson Corp,IG,Health Care,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7122913.924050635,-218858.2278480999,2032-05-30,"<bound method Series.isin of isin               US581557BX22
+coupon                     4.95
+maturity             2032-05-30
+seniority                SENIOR
+amt_outstanding           650.0
+price_clean              97.019
+accrued                 1.85625
+rating_sp                  BBB+
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: MCK, dtype: object>",4.95,97.019,1.85625,,,,,False
+P039,IG bond book,CAH,Cardinal Health Inc,IG,Health Care,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7073283.544303798,-268488.60759493674,2030-09-15,"<bound method Series.isin of isin               US14149YBU10
+coupon                      4.5
+maturity             2030-09-15
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean              96.343
+accrued                   0.375
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: CAH, dtype: object>",4.5,96.343,0.375,,,,,False
+P040,IG bond book,DGX,Quest Diagnostics Inc,IG,Health Care,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6512665.82278481,-829106.3291139241,2031-06-30,"<bound method Series.isin of isin               US74834LBC37
+coupon                      2.8
+maturity             2031-06-30
+seniority                SENIOR
+amt_outstanding           550.0
+price_clean              88.707
+accrued                0.816667
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: DGX, dtype: object>",2.8,88.707,0.816666666666667,,,,,False
+P041,IG bond book,HON,Honeywell International Inc,IG,Industrials,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6195427.848101266,-1146344.3037974683,2031-09-01,"<bound method Series.isin of isin               US438516CF18
+coupon                     1.75
+maturity             2031-09-01
+seniority                SENIOR
+amt_outstanding        1496.188
+price_clean              84.386
+accrued                0.213889
+rating_sp                     A
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: HON, dtype: object>",1.75,84.386,0.213888888888889,,,,,False
+P042,IG bond book,GE,General Electric Co,IG,Industrials,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7782425.316455697,440653.16455696203,2032-03-15,"<bound method Series.isin of isin               US36962GXZ26
+coupon                     6.75
+maturity             2032-03-15
+seniority                SENIOR
+amt_outstanding        1323.866
+price_clean             106.002
+accrued                  0.5625
+rating_sp                    A-
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: GE, dtype: object>",6.75,106.002,0.5625,,,,,False
+P043,IG bond book,UNP,Union Pacific Corp,IG,Industrials,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6437779.746835443,-903992.4050632912,2032-02-14,"<bound method Series.isin of isin               US907818FX12
+coupon                      2.8
+maturity             2032-02-14
+seniority                SENIOR
+amt_outstanding          1250.0
+price_clean              87.687
+accrued                0.474444
+rating_sp                    A-
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: UNP, dtype: object>",2.8,87.687,0.474444444444444,,,,,False
+P044,IG bond book,BA,Boeing Co/The,IG,Industrials,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6774987.341772152,-566784.8101265823,2031-02-01,"<bound method Series.isin of isin               US097023DC69
+coupon                    3.625
+maturity             2031-02-01
+seniority                SENIOR
+amt_outstanding          1400.0
+price_clean               92.28
+accrued                0.745139
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: BA, dtype: object>",3.625,92.28,0.745138888888889,,,,,False
+P045,IG bond book,CSX,CSX Corp,IG,Industrials,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6811108.860759495,-530663.2911392392,2032-11-15,"<bound method Series.isin of isin               US126408HU08
+coupon                      4.1
+maturity             2032-11-15
+seniority                SENIOR
+amt_outstanding           950.0
+price_clean              92.772
+accrued                1.708333
+rating_sp                  BBB+
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: CSX, dtype: object>",4.1,92.772,1.70833333333333,,,,,False
+P046,IG bond book,R,Ryder System Inc,IG,Industrials,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7159402.53164557,-182369.62025316455,2031-09-15,"<bound method Series.isin of isin               US78355HLH02
+coupon                      5.0
+maturity             2031-09-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              97.516
+accrued                0.972222
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: R, dtype: object>",5.0,97.516,0.972222222222222,,,,,False
+P047,IG bond book,EMN,Eastman Chemical Co,IG,Materials,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6971600.0,-370172.1518987342,2031-02-20,"<bound method Series.isin of isin               US277432BB57
+coupon                      4.5
+maturity             2031-02-20
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean              94.958
+accrued                  0.6875
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: EMN, dtype: object>",4.5,94.958,0.6875,,,,,False
+P048,IG bond book,FCX,Freeport-McMoRan Inc,IG,Materials,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7083929.113924051,-257843.03797468357,2030-08-01,"<bound method Series.isin of isin               US35671DCH61
+coupon                    4.625
+maturity             2030-08-01
+seniority                SENIOR
+amt_outstanding         593.307
+price_clean              96.488
+accrued                0.950694
+rating_sp                  BBB-
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: FCX, dtype: object>",4.625,96.488,0.950694444444445,,,,,False
+P049,IG bond book,AMD,Advanced Micro Devices Inc,IG,Technology,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7158081.012658228,-183691.13924050634,2031-08-17,"<bound method Series.isin of isin               US007903BL07
+coupon                      5.0
+maturity             2031-08-17
+seniority                SENIOR
+amt_outstanding          1500.0
+price_clean              97.498
+accrued                0.805556
+rating_sp                     A
+rating_moody                 A1
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: AMD, dtype: object>",5.0,97.498,0.805555555555556,,,,,False
+P050,IG bond book,IBM,International Business Machine,IG,Technology,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6359956.962025316,-981815.1898734177,2032-02-09,"<bound method Series.isin of isin               US459200KN07
+coupon                     2.72
+maturity             2032-02-09
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              86.627
+accrued                0.498667
+rating_sp                    A-
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: IBM, dtype: object>",2.72,86.627,0.498666666666667,,,,,False
+P051,IG bond book,NVDA,NVIDIA Corp,IG,Technology,AA,IG,0.02,0.0003,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7031582.278481014,-310189.87341772014,2031-06-15,"<bound method Series.isin of isin               US67066GAR56
+coupon                      4.5
+maturity             2031-06-15
+seniority                SENIOR
+amt_outstanding          4000.0
+price_clean              95.775
+accrued                  1.4625
+rating_sp                    AA
+rating_moody                Aa1
+price_date           2026-10-14
+rating_used                  AA
+note                        NaN
+Name: NVDA, dtype: object>",4.5,95.775,1.4625,,,,,False
+P052,IG bond book,MSFT,Microsoft Corp,IG,Technology,AAA,IG,0.005,0.0003,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6449967.088607595,-891805.0632911393,2035-02-12,"<bound method Series.isin of isin                                                    US594918BC73
+coupon                                                           3.5
+maturity                                                  2035-02-12
+seniority                                                     SENIOR
+amt_outstanding                                               1500.0
+price_clean                                                   87.853
+accrued                                                       0.6125
+rating_sp                                                        AAA
+rating_moody                                                     Aaa
+price_date                                                2026-10-14
+rating_used                                                      AAA
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: MSFT, dtype: object>",3.5,87.853,0.6125,,,,,False
+P053,IG bond book,MSI,Motorola Solutions Inc,IG,Technology,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6464063.29113924,-877708.8607594937,2031-05-24,"<bound method Series.isin of isin               US620076BU23
+coupon                     2.75
+maturity             2031-05-24
+seniority                SENIOR
+amt_outstanding           850.0
+price_clean              88.045
+accrued                1.077083
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: MSI, dtype: object>",2.75,88.045,1.07708333333333,,,,,False
+P054,IG bond book,ARW,Arrow Electronics Inc,IG,Technology,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6289769.620253164,-1052002.5316455697,2032-02-15,"<bound method Series.isin of isin               US04273WAC55
+coupon                     2.95
+maturity             2032-02-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              85.671
+accrued                0.491667
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: ARW, dtype: object>",2.95,85.671,0.491666666666667,,,,,False
+P055,IG bond book,INTC,Intel Corp,IG,Technology,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6191022.784810126,-1150749.3670886091,2031-08-12,"<bound method Series.isin of isin               US458140BU38
+coupon                      2.0
+maturity             2031-08-12
+seniority                SENIOR
+amt_outstanding          1250.0
+price_clean              84.326
+accrued                    0.35
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: INTC, dtype: object>",2.0,84.326,0.35,,,,,False
+P056,IG bond book,ORCL,Oracle Corp,IG,Technology,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6724916.455696203,-616855.6962025317,2032-02-03,"<bound method Series.isin of isin               US68389XCZ69
+coupon                     5.25
+maturity             2032-02-03
+seniority                SENIOR
+amt_outstanding          1250.0
+price_clean              91.598
+accrued                    1.05
+rating_sp                  BBB-
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: ORCL, dtype: object>",5.25,91.598,1.05,,,,,False
+P057,IG bond book,AEP,American Electric Power Co Inc,IG,Utilities,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6504149.3670886075,-837622.7848101266,2031-04-01,"<bound method Series.isin of isin               US037735CZ84
+coupon                      2.7
+maturity             2031-04-01
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              88.591
+accrued                   0.105
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: AEP, dtype: object>",2.7,88.591,0.105,,,,,False
+P058,IG bond book,AES,AES Corp/The,IG,Utilities,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7244420.253164557,-97351.89873417722,2032-03-15,"<bound method Series.isin of isin               US00130HCM51
+coupon                      5.8
+maturity             2032-03-15
+seniority                SENIOR
+amt_outstanding           800.0
+price_clean              98.674
+accrued                0.483333
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: AES, dtype: object>",5.8,98.674,0.483333333333333,,,,,False
+P059,IG bond book,SRE,Sempra,IG,Utilities,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7155437.974683545,-186334.17721518988,2033-08-01,"<bound method Series.isin of isin               US816851BR98
+coupon                      5.5
+maturity             2033-08-01
+seniority                SENIOR
+amt_outstanding           700.0
+price_clean              97.462
+accrued                1.130556
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: SRE, dtype: object>",5.5,97.462,1.13055555555556,,,,,False
+P060,IG bond book,EXC,Exelon Corp,IG,Utilities,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6367372.151898734,-974400.0,2031-06-15,"<bound method Series.isin of isin               US059165EN63
+coupon                     2.25
+maturity             2031-06-15
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean              86.728
+accrued                    0.75
+rating_sp                    A-
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: EXC, dtype: object>",2.25,86.728,0.75,,,,,False
+P061,HY bond book,GTN,Gray Media Inc,HY,Communications,B-,HY,0.3,0.0502,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,5238281.012658229,-2103491.1392405056,2031-11-15,"<bound method Series.isin of isin               US389286AA34
+coupon                    5.375
+maturity             2031-11-15
+seniority                SENIOR
+amt_outstanding        1198.179
+price_clean              71.349
+accrued                2.239583
+rating_sp                   CCC
+rating_moody               Caa1
+price_date           2026-10-14
+rating_used                  B-
+note                        NaN
+Name: GTN, dtype: object>",5.375,71.349,2.23958333333333,,,,,False
+P062,HY bond book,CHTR,CCO Holdings LLC,HY,Communications,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6145870.886075949,-1195901.2658227847,2032-02-01,"<bound method Series.isin of isin                                        US1248EPCQ45
+coupon                                              4.75
+maturity                                      2032-02-01
+seniority                                         SENIOR
+amt_outstanding                                   1200.0
+price_clean                                       83.711
+accrued                                         0.976389
+rating_sp                                            BB-
+rating_moody                                          B1
+price_date                                    2026-10-14
+rating_used                                           B+
+note               rating_used converted from Moody's B1
+Name: CHTR, dtype: object>",4.75,83.711,0.976388888888889,,,,,False
+P063,HY bond book,SKYD,Paramount Global,HY,Communications,B,HY,0.3,0.0261,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,5046660.759493671,-2295111.392405063,2032-05-19,"<bound method Series.isin of isin               US92556HAD98
+coupon                      4.2
+maturity             2032-05-19
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              68.739
+accrued                1.703333
+rating_sp                    B+
+rating_moody                 B2
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: SKYD, dtype: object>",4.2,68.739,1.70333333333333,,,,,False
+P064,HY bond book,UNITUS,Uniti Group LLC,HY,Communications,B-,HY,0.3,0.0502,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6408926.582278482,-932845.5696202532,2030-01-15,"<bound method Series.isin of isin                                                    US91327AAB89
+coupon                                                           6.0
+maturity                                                  2030-01-15
+seniority                                                     SENIOR
+amt_outstanding                                                700.0
+price_clean                                                   87.294
+accrued                                                          1.5
+rating_sp                                                        CCC
+rating_moody                                                    Caa2
+price_date                                                2026-10-14
+rating_used                                                       B-
+note               rating_used converted from Moody's B3; bond is...
+Name: UNITUS, dtype: object>",6.0,87.294,1.5,,,,,False
+P065,HY bond book,NXST,Nexstar Media Inc,HY,Communications,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7042007.594936709,-299764.55696202535,2034-04-15,"<bound method Series.isin of isin                                                    US65346UAA79
+coupon                                                          7.25
+maturity                                                  2034-04-15
+seniority                                                     SENIOR
+amt_outstanding                                               1725.0
+price_clean                                                   95.917
+accrued                                                          0.0
+rating_sp                                                        BB-
+rating_moody                                                      B2
+price_date                                                2026-10-14
+rating_used                                                      BB+
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: NXST, dtype: object>",7.25,95.917,0.0,,,,,False
+P066,HY bond book,GT,Goodyear Tire & Rubber Co/The,HY,Consumer Discretionary,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,16253200.000000002,-3746799.999999998,2031-04-30,"<bound method Series.isin of isin               US382550BJ95
+coupon                     5.25
+maturity             2031-04-30
+seniority                SENIOR
+amt_outstanding           550.0
+price_clean              81.266
+accrued                 2.40625
+rating_sp                    B+
+rating_moody                 B2
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: GT, dtype: object>",5.25,81.266,2.40625,,,,,False
+P067,HY bond book,NWL,Newell Brands Inc,HY,Consumer Discretionary,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19751800.0,-248200.0,2032-05-15,"<bound method Series.isin of isin               US651229BE57
+coupon                    6.625
+maturity             2032-05-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              98.759
+accrued                2.760417
+rating_sp                    B+
+rating_moody                 B2
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: NWL, dtype: object>",6.625,98.759,2.76041666666667,,,,,False
+P068,HY bond book,CZR,Caesars Entertainment Inc,HY,Consumer Discretionary,B,HY,0.3,0.0261,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,16843200.0,-3156800.0,2032-10-15,"<bound method Series.isin of isin               US12769GAD25
+coupon                      6.0
+maturity             2032-10-15
+seniority                SENIOR
+amt_outstanding          1100.0
+price_clean              84.216
+accrued                     0.0
+rating_sp                    B-
+rating_moody               Caa1
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: CZR, dtype: object>",6.0,84.216,0.0,,,,,False
+P069,HY bond book,MGM,MGM Resorts International,HY,Consumer Discretionary,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19277600.0,-722400.0,2032-04-15,"<bound method Series.isin of isin               US552953CJ87
+coupon                      6.5
+maturity             2032-04-15
+seniority                SENIOR
+amt_outstanding           750.0
+price_clean              96.388
+accrued                     0.0
+rating_sp                   BB-
+rating_moody                 B1
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: MGM, dtype: object>",6.5,96.388,0.0,,,,,False
+P070,HY bond book,NCLH,NCL Corp Ltd,HY,Consumer Discretionary,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,20370400.0,370400.0,2031-10-15,"<bound method Series.isin of isin               US62886HCA77
+coupon                     8.75
+maturity             2031-10-15
+seniority                SENIOR
+amt_outstanding           950.0
+price_clean             101.852
+accrued                     0.0
+rating_sp                    B+
+rating_moody                 B3
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: NCLH, dtype: object>",8.75,101.852,0.0,,,,,False
+P071,HY bond book,AXL,American Axle & Manufacturing,HY,Consumer Discretionary,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19062200.000000004,-937799.9999999962,2029-10-01,"<bound method Series.isin of isin                                                    US02406PBB58
+coupon                                                           5.0
+maturity                                                  2029-10-01
+seniority                                                     SENIOR
+amt_outstanding                                                600.0
+price_clean                                                   95.311
+accrued                                                     0.194444
+rating_sp                                                         B+
+rating_moody                                                      B3
+price_date                                                2026-10-14
+rating_used                                                      BB-
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: AXL, dtype: object>",5.0,95.311,0.194444444444444,,,,,False
+P072,HY bond book,F,Ford Motor Co,IG,Consumer Discretionary,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19644600.0,-355400.0,2031-11-05,"<bound method Series.isin of isin               US345397G313
+coupon                    6.054
+maturity             2031-11-05
+seniority                SENIOR
+amt_outstanding          1250.0
+price_clean              98.223
+accrued                2.690667
+rating_sp                  BBB-
+rating_moody                Ba1
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: F, dtype: object>",6.054,98.223,2.69066666666667,,,,,True
+P073,HY bond book,YUM,Yum! Brands Inc,HY,Consumer Discretionary,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,18472400.0,-1527600.0,2032-01-31,"<bound method Series.isin of isin               US988498AP63
+coupon                    4.625
+maturity             2032-01-31
+seniority                SENIOR
+amt_outstanding          1100.0
+price_clean              92.362
+accrued                0.179861
+rating_sp                    BB
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: YUM, dtype: object>",4.625,92.362,0.179861111111111,,,,,True
+P074,HY bond book,GAP,Gap Inc/The,HY,Consumer Discretionary,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,17786200.0,-2213800.0,2031-10-01,"<bound method Series.isin of isin               US364760AQ18
+coupon                    3.875
+maturity             2031-10-01
+seniority                SENIOR
+amt_outstanding           750.0
+price_clean              88.931
+accrued                0.150694
+rating_sp                   BB+
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: GAP, dtype: object>",3.875,88.931,0.150694444444444,,,,,False
+P075,HY bond book,WHR,Whirlpool Corp,HY,Consumer Discretionary,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,17301200.0,-2698800.0,2030-06-15,"<bound method Series.isin of isin               US963320BD71
+coupon                    6.125
+maturity             2030-06-15
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean              86.506
+accrued                2.041667
+rating_sp                    B+
+rating_moody                 B2
+price_date           2026-10-14
+rating_used                 BB-
+note                        NaN
+Name: WHR, dtype: object>",6.125,86.506,2.04166666666667,,,,,False
+P076,HY bond book,M,Macy's Inc,HY,Consumer Discretionary,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,20325800.000000004,325800.0000000037,2033-08-01,"<bound method Series.isin of isin               US55617LAS16
+coupon                    7.375
+maturity             2033-08-01
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean             101.629
+accrued                1.515972
+rating_sp                   BB+
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: M, dtype: object>",7.375,101.629,1.51597222222222,,,,,False
+P077,HY bond book,BLDR,Builders FirstSource Inc,HY,Consumer Discretionary,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,17508800.0,-2491200.0,2032-02-01,"<bound method Series.isin of isin               US12008RAP29
+coupon                     4.25
+maturity             2032-02-01
+seniority                SENIOR
+amt_outstanding          1300.0
+price_clean              87.544
+accrued                0.873611
+rating_sp                   BB-
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: BLDR, dtype: object>",4.25,87.544,0.873611111111111,,,,,False
+P078,HY bond book,CCL,Carnival Corp Ltd,IG,Consumer Discretionary,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,20000000.0,20000000.0,19565200.0,-434800.0,2031-06-15,"<bound method Series.isin of isin               US143658BZ43
+coupon                    5.875
+maturity             2031-06-15
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              97.826
+accrued                1.958333
+rating_sp                  BBB-
+rating_moody                Ba1
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: CCL, dtype: object>",5.875,97.826,1.95833333333333,,,,,False
+P079,HY bond book,LW,Lamb Weston Holdings Inc,HY,Consumer Staples,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6674258.227848101,-667513.924050633,2032-01-31,"<bound method Series.isin of isin               US513272AE49
+coupon                    4.375
+maturity             2032-01-31
+seniority                SENIOR
+amt_outstanding           700.0
+price_clean              90.908
+accrued                0.911458
+rating_sp                   BB+
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: LW, dtype: object>",4.375,90.908,0.911458333333333,,,,,False
+P080,HY bond book,RIG,Transocean International Ltd,HY,Energy,B-,HY,0.3,0.0502,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7625164.556962025,283392.40506329114,2031-05-15,"<bound method Series.isin of isin               US893830BZ10
+coupon                      8.5
+maturity             2031-05-15
+seniority                SENIOR
+amt_outstanding           900.0
+price_clean              103.86
+accrued                3.541667
+rating_sp                     B
+rating_moody                 B3
+price_date           2026-10-14
+rating_used                  B-
+note                        NaN
+Name: RIG, dtype: object>",8.5,103.86,3.54166666666667,,,,,False
+P081,HY bond book,NBR,Nabors Industries Inc,HY,Energy,B,HY,0.3,0.0261,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7510118.987341774,168346.83544303934,2031-08-15,"<bound method Series.isin of isin               US62957HAQ83
+coupon                    8.875
+maturity             2031-08-15
+seniority                SENIOR
+amt_outstanding           550.0
+price_clean             102.293
+accrued                1.479167
+rating_sp                  CCC+
+rating_moody                 B3
+price_date           2026-10-14
+rating_used                   B
+note                        NaN
+Name: NBR, dtype: object>",8.875,102.293,1.47916666666667,,,,,False
+P082,HY bond book,SM,SM Energy Co,HY,Energy,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7620906.329113926,279134.17721519124,2031-07-01,"<bound method Series.isin of isin               US17888HAB96
+coupon                     8.75
+maturity             2031-07-01
+seniority                SENIOR
+amt_outstanding          1350.0
+price_clean             103.802
+accrued                2.527778
+rating_sp                    BB
+rating_moody                 B1
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: SM, dtype: object>",8.75,103.802,2.52777777777778,,,,,False
+P083,HY bond book,OXY,Occidental Petroleum Corp,IG,Energy,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7846225.316455697,504453.16455696203,2031-05-01,"<bound method Series.isin of isin               US674599DD43
+coupon                      7.5
+maturity             2031-05-01
+seniority                SENIOR
+amt_outstanding          869.55
+price_clean             106.871
+accrued                3.416667
+rating_sp                   BB+
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: OXY, dtype: object>",7.5,106.871,3.41666666666667,,,,,False
+P084,HY bond book,MUR,Murphy Oil Corp,HY,Energy,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7167111.392405064,-174660.7594936709,2032-10-01,"<bound method Series.isin of isin               US626717AP72
+coupon                      6.0
+maturity             2032-10-01
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean              97.621
+accrued                0.233333
+rating_sp                    BB
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: MUR, dtype: object>",6.0,97.621,0.233333333333333,,,,,False
+P085,HY bond book,PFSI,PennyMac Financial Services In,HY,Financials,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6358341.772151899,-983430.3797468354,2031-09-15,"<bound method Series.isin of isin               US70932MAC10
+coupon                     5.75
+maturity             2031-09-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              86.605
+accrued                0.479167
+rating_sp                    B+
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: PFSI, dtype: object>",5.75,86.605,0.479166666666667,,,,,False
+P086,HY bond book,SVC,Service Properties Trust,HY,Financials,B-,HY,0.3,0.0502,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7249265.82278481,-92506.32911392406,2032-06-15,"<bound method Series.isin of isin               US81761LAE20
+coupon                    8.875
+maturity             2032-06-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean               98.74
+accrued                3.303472
+rating_sp                     B
+rating_moody                 B3
+price_date           2026-10-14
+rating_used                  B-
+note                        NaN
+Name: SVC, dtype: object>",8.875,98.74,3.30347222222222,,,,,False
+P087,HY bond book,NAVI,Navient Corp,HY,Financials,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7356308.860759493,14536.708860758126,2031-10-15,"<bound method Series.isin of isin               US63938CAR97
+coupon                    9.375
+maturity             2031-10-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean             100.198
+accrued                     0.0
+rating_sp                   BB-
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: NAVI, dtype: object>",9.375,100.198,0.0,,,,,False
+P088,HY bond book,IRM,Iron Mountain Inc,HY,Financials,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6763607.594936709,-578164.5569620254,2031-02-15,"<bound method Series.isin of isin               US46284VAN10
+coupon                      4.5
+maturity             2031-02-15
+seniority                SENIOR
+amt_outstanding          1100.0
+price_clean              92.125
+accrued                    0.75
+rating_sp                   BB-
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                 BB-
+note                        NaN
+Name: IRM, dtype: object>",4.5,92.125,0.75,,,,,False
+P089,HY bond book,OMF,OneMain Finance Corp,HY,Financials,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7243245.5696202535,-98526.58227848102,2031-11-15,"<bound method Series.isin of isin               US682691AG50
+coupon                    7.125
+maturity             2031-11-15
+seniority                SENIOR
+amt_outstanding           750.0
+price_clean              98.658
+accrued                 2.96875
+rating_sp                    BB
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: OMF, dtype: object>",7.125,98.658,2.96875,,,,,False
+P090,HY bond book,THC,Tenet Healthcare Corp,HY,Health Care,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7079450.6329113925,-262321.5189873418,2033-11-15,"<bound method Series.isin of isin                                                    US88033GDV95
+coupon                                                           6.0
+maturity                                                  2033-11-15
+seniority                                                     SENIOR
+amt_outstanding                                                750.0
+price_clean                                                   96.427
+accrued                                                          2.5
+rating_sp                                                         B+
+rating_moody                                                      B1
+price_date                                                2026-10-14
+rating_used                                                       BB
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: THC, dtype: object>",6.0,96.427,2.5,,,,,False
+P091,HY bond book,MOH,Molina Healthcare Inc,HY,Health Care,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6459144.303797468,-882627.8481012674,2032-05-15,"<bound method Series.isin of isin               US60855RAL42
+coupon                    3.875
+maturity             2032-05-15
+seniority                SENIOR
+amt_outstanding           750.0
+price_clean              87.978
+accrued                1.614583
+rating_sp                   BB-
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                 BB-
+note                        NaN
+Name: MOH, dtype: object>",3.875,87.978,1.61458333333333,,,,,False
+P092,HY bond book,DVA,DaVita Inc,HY,Health Care,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6607081.012658226,-734691.1392405079,2031-02-15,"<bound method Series.isin of isin               US23918KAT51
+coupon                     3.75
+maturity             2031-02-15
+seniority                SENIOR
+amt_outstanding          1500.0
+price_clean              89.993
+accrued                   0.625
+rating_sp                   BB-
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: DVA, dtype: object>",3.75,89.993,0.625,,,,,False
+P093,HY bond book,URI,United Rentals North America I,HY,Industrials,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6560901.265822785,-780870.8860759494,2032-01-15,"<bound method Series.isin of isin               US911365BP80
+coupon                     3.75
+maturity             2032-01-15
+seniority                SENIOR
+amt_outstanding           750.0
+price_clean              89.364
+accrued                  0.9375
+rating_sp                  BBB-
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: URI, dtype: object>",3.75,89.364,0.9375,,,,,False
+P094,HY bond book,CLF,Cleveland-Cliffs Inc,HY,Materials,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7384207.594936711,42435.44303797605,2031-09-15,"<bound method Series.isin of isin               US185899AS01
+coupon                      7.5
+maturity             2031-09-15
+seniority                SENIOR
+amt_outstanding           850.0
+price_clean             100.578
+accrued                   0.625
+rating_sp                   NaN
+rating_moody                 B2
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: CLF, dtype: object>",7.5,100.578,0.625,,,,,False
+P095,HY bond book,OLN,Olin Corp,HY,Materials,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6974243.037974684,-367529.11392405065,2030-02-01,"<bound method Series.isin of isin               US680665AK27
+coupon                      5.0
+maturity             2030-02-01
+seniority                SENIOR
+amt_outstanding         515.321
+price_clean              94.994
+accrued                1.027778
+rating_sp                    BB
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: OLN, dtype: object>",5.0,94.994,1.02777777777778,,,,,False
+P096,HY bond book,BALL,Ball Corp,HY,Materials,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6439982.278481013,-901789.8734177216,2031-09-15,"<bound method Series.isin of isin               US058498AX40
+coupon                    3.125
+maturity             2031-09-15
+seniority                SENIOR
+amt_outstanding           850.0
+price_clean              87.717
+accrued                0.260417
+rating_sp                   BB+
+rating_moody                Ba1
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: BALL, dtype: object>",3.125,87.717,0.260416666666667,,,,,False
+P097,HY bond book,AVNT,Avient Corp,HY,Materials,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7197212.658227849,-144559.4936708861,2031-11-01,"<bound method Series.isin of isin               US05368VAB27
+coupon                     6.25
+maturity             2031-11-01
+seniority                SENIOR
+amt_outstanding           650.0
+price_clean              98.031
+accrued                2.847222
+rating_sp                   BB-
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: AVNT, dtype: object>",6.25,98.031,2.84722222222222,,,,,False
+P098,HY bond book,AMKR,Amkor Technology Inc,HY,Technology,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6962789.87341772,-378982.278481014,2033-10-01,"<bound method Series.isin of isin               US031652BL34
+coupon                    5.875
+maturity             2033-10-01
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              94.838
+accrued                0.228472
+rating_sp                    BB
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: AMKR, dtype: object>",5.875,94.838,0.228472222222222,,,,,False
+P099,HY bond book,NRG,NRG Energy Inc,HY,Utilities,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,6610164.556962025,-731607.5949367089,2031-02-15,"<bound method Series.isin of isin               US629377CR16
+coupon                    3.625
+maturity             2031-02-15
+seniority                SENIOR
+amt_outstanding          1030.0
+price_clean              90.035
+accrued                0.604167
+rating_sp                    BB
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: NRG, dtype: object>",3.625,90.035,0.604166666666667,,,,,False
+P100,HY bond book,VST,Vistra Operations Co LLC,IG,Utilities,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,7341772.151898734,7341772.151898734,7589336.70886076,247564.55696202532,2031-10-15,"<bound method Series.isin of isin                                         US92840VAP76
+coupon                                               7.75
+maturity                                       2031-10-15
+seniority                                          SENIOR
+amt_outstanding                                    1450.0
+price_clean                                       103.372
+accrued                                               0.0
+rating_sp                                            BBB-
+rating_moody                                          Ba1
+price_date                                     2026-10-14
+rating_used                                           BB+
+note               rating_used converted from Moody's Ba1
+Name: VST, dtype: object>",7.75,103.372,0.0,,,,,False
+P101,Financials CDS block,MET,MetLife Inc,IG,Financials,A-,IG,0.03,0.0005,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,95385.66335211309,95385.66335211309,2031-12-20,,,,,78.26877,100.0,TWO_WAY,4.389335686572417,False
+P102,Financials CDS block,PRU,Prudential Financial Inc,IG,Financials,A-,IG,0.03,0.0005,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,57126.05473955249,57126.05473955249,2031-12-20,,,,,86.93677,100.0,TWO_WAY,4.373042099048433,False
+P103,Financials CDS block,ALLY,Ally Financial Inc,IG,Financials,BBB-,IG,0.06,0.002,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,1528800.713486031,1528800.713486031,2031-12-20,,,,,142.0736,500.0,TWO_WAY,4.271271170514472,False
+P104,Financials CDS block,AIG,American International Group I,IG,Financials,BBB+,IG,0.06,0.0008,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,157205.61576443224,157205.61576443224,2031-12-20,,,,,64.39751,100.0,TWO_WAY,4.415579240789962,False
+P105,Financials CDS block,RDN,Radian Group Inc,IG,Financials,BBB-,IG,0.06,0.002,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,1759933.9105597625,1759933.9105597625,2031-12-20,,,,,95.98576,500.0,TWO_WAY,4.356118513445869,False
+P106,Financials CDS block,AXP,American Express Co,IG,Financials,A-,IG,0.03,0.0005,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,107771.85865200363,107771.85865200363,2031-12-20,,,,,75.47631,100.0,SHARED_CURVE,4.394602062414083,False
+P107,Financials CDS block,LNC,Lincoln National Corp,IG,Financials,BBB,IG,0.06,0.0013,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,-208528.8376424123,-208528.8376424123,2031-12-20,,,,,148.9645,100.0,TWO_WAY,4.2587760038887845,False
+P108,Financials CDS block,PNC,PNC Financial Services Group I,IG,Financials,A-,IG,0.03,0.0005,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,107771.85865200363,107771.85865200363,2031-12-20,,,,,75.47631,100.0,SHARED_CURVE,4.394602062414083,False
+P109,Financials CDS block,ALL,Allstate Corp/The,IG,Financials,BBB+,IG,0.06,0.0008,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,284226.62542010937,284226.62542010937,2031-12-20,,,,,36.40302,100.0,TWO_WAY,4.469184313785172,False
+P110,Financials CDS block,COF,Capital One Financial Corp,IG,Financials,BBB+,IG,0.06,0.0008,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,107771.85865200363,107771.85865200363,2031-12-20,,,,,75.47631,100.0,SHARED_CURVE,4.394602062414083,False
+P111,CDS-bond basis,AMZN,Amazon.com Inc,IG,Consumer Discretionary,A+,IG,0.03,0.0004,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,10000000.0,-10000000.0,-110447.20687545296,-110447.20687545296,2031-12-20,,,,,74.87403,100.0,TWO_WAY,4.395739025217851,True
+P112,CDS-bond basis,VZ,Verizon Communications Inc,IG,Communications,BBB+,IG,0.06,0.0008,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,10000000.0,-10000000.0,-79911.21395633773,-79911.21395633773,2031-12-20,,,,,81.76688,100.0,TWO_WAY,4.3827503990725525,True
+P113,CDS-bond basis,WMT,Walmart Inc,IG,Consumer Staples,AA,IG,0.02,0.0003,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,10000000.0,-10000000.0,-345446.4977829021,-345446.4977829021,2031-12-20,,,,,23.14652,100.0,TWO_WAY,4.494871250890683,True
+P114,CDS-bond basis,F,Ford Motor Co,IG,Consumer Discretionary,BB+,HY,0.15,0.0026,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,10000000.0,-10000000.0,-1453897.4454648842,-1453897.4454648842,2031-12-20,,,,,157.388,500.0,TWO_WAY,4.243568367321881,True
+P115,CDS-bond basis,YUM,Yum! Brands Inc,HY,Consumer Discretionary,BB,HY,0.15,0.0043,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,10000000.0,-10000000.0,-41090.58127243354,-41090.58127243354,2031-12-20,,,,,90.58894,100.0,TWO_WAY,4.366201179509377,True
