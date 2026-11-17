@@ -3,7 +3,7 @@
 Examples:
     python part_b_gauss/run_gauss.py
     python part_b_gauss/run_gauss.py --scenario all
-    python part_b_gauss/run_gauss.py --n-sims 20000 --n-bootstrap 30
+    python part_b_gauss/run_gauss.py --n-sims 20000 --n-bootstrap 30 --output-dir results/smoke
     python part_b_gauss/run_gauss.py --universe books/fallen_angel_universe.csv --label fallen_angel
     python part_b_gauss/run_gauss.py --positions books/conc_len_20pct.csv --label conc_len_20pct
 """
