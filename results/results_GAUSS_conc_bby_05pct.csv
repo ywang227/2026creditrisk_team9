@@ -1,0 +1,2 @@
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,run_utc,positions_source
+GAUSS,conc_bby_05pct,69789792.49641834,69789792.49641834,92874536.0283711,0.4,0.999,1000000,772,200,,3024259.355566628,3020377.6389038744,68541939.64646466,70459110.74399054,90864700.59802133,94802238.7100824,2026-11-17T20:48:48.680847+00:00,books/conc_bby_05pct.csv

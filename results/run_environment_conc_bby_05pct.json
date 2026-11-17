@@ -1,0 +1,22 @@
+{
+  "python": "3.13.9",
+  "platform": "Windows AMD64",
+  "numpy": "2.4.1",
+  "pandas": "3.0.0",
+  "scipy": "1.17.0",
+  "matplotlib": "3.10.8",
+  "seed": 772,
+  "n_sims_per_scenario": 1000000,
+  "n_bootstrap": 200,
+  "confidence": 0.999,
+  "scenarios": [
+    "conc_bby_05pct"
+  ],
+  "run_utc": "2026-11-17T20:48:48.680847+00:00",
+  "input_sha256": {
+    "data_v1/universe.csv": "9dd768df99b566fcc1157f161c2ad77413d29fb93a7902780476f07a682aced0",
+    "data_v1/portfolio.csv": "58fcb66496a1e882afd5f211d1c0f4d067fbd34647a59d12e8e753a487eaece2",
+    "data_v1/inputs/equity_weekly.csv": "dd5420043bdfcd5944568dd21a2a3f56156dc04e85828a63fbc05995753cdb60",
+    "books/conc_bby_05pct.csv": "9f8fb9f4f188f0ddf07fb78c1d64cc52e8a4c4e791b9a813a5df054ba9c89c33"
+  }
+}

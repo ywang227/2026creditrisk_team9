@@ -4,11 +4,14 @@ Examples:
     python part_b_gauss/run_gauss.py
     python part_b_gauss/run_gauss.py --scenario all
     python part_b_gauss/run_gauss.py --n-sims 20000 --n-bootstrap 30
+    python part_b_gauss/run_gauss.py --universe books/fallen_angel_universe.csv --label fallen_angel
+    python part_b_gauss/run_gauss.py --positions books/conc_len_20pct.csv --label conc_len_20pct
 """
 import argparse
 import hashlib
 import json
 import platform
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -29,8 +32,8 @@ from core import (CONFIDENCE, DEFAULT_SEED, compare_equity_correlations, load_in
 
 # Each named scenario is (recovery, universe transform). The transform takes the
 # published universe plus the weekly equity table and returns the universe to
-# simulate; None means simulate it unchanged. Pair A's concentration and fallen
-# angel experiments belong here as extra entries, not as new branches in main().
+# simulate; None uses it unchanged. Pair A's published books use --positions
+# or --universe, leaving these shared assumption scenarios available to Part C.
 SCENARIOS = {
     "base": (0.40, None),
     "lgd75": (0.25, None),  # 25% recovery and 75% LGD are the same sensitivity.
@@ -84,6 +87,25 @@ def override_suffix(recovery, loading_mult):
     return "".join(f"_{part}" for part in parts)
 
 
+def source_name(path):
+    """Use a portable path for inputs inside the repository."""
+    path = path.resolve()
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        return str(path)
+
+
+def validate_custom_universe(base, changed):
+    """Keep each shared random draw assigned to the same issuer and sector."""
+    base_sectors = base.set_index("issuer_id").sector.sort_index()
+    changed_sectors = changed.set_index("issuer_id").sector.sort_index()
+    if not base_sectors.index.equals(changed_sectors.index):
+        raise ValueError("--universe must contain the same issuer IDs as the base universe")
+    if not base_sectors.equals(changed_sectors):
+        raise ValueError("--universe must retain each base issuer's sector")
+
+
 def write_run_environment(args, summaries, out_path):
     """Record what produced these numbers, so a reader can tell runs apart.
 
@@ -97,6 +119,9 @@ def write_run_environment(args, summaries, out_path):
         if path.exists():
             hashes[f"{args.data_dir.name}/{name}"] = hashlib.sha256(
                 path.read_bytes()).hexdigest()
+    for path in (args.positions, args.universe):
+        if path is not None:
+            hashes[source_name(path)] = hashlib.sha256(path.read_bytes()).hexdigest()
     record = {
         "python": platform.python_version(),
         "platform": f"{platform.system()} {platform.machine()}",
@@ -123,8 +148,9 @@ def print_capital(summaries):
     print("=" * 72)
     print(f"{'scenario':<26}{'capital (VaR)':>16}{'ES':>16}{'ES / VaR':>10}")
     for info in summaries:
+        ratio = info["es_usd"] / info["var_usd"] if info["var_usd"] else float("nan")
         print(f"{info['scenario']:<26}{info['var_usd'] / 1e6:>14,.3f}mm"
-              f"{info['es_usd'] / 1e6:>14,.3f}mm{info['es_usd'] / info['var_usd']:>10.3f}")
+              f"{info['es_usd'] / 1e6:>14,.3f}mm{ratio:>10.3f}")
     if len(summaries) == 1:
         info = summaries[0]
         print(f"\n  recovery {info['recovery']:.0%}, LGD {1 - info['recovery']:.0%}"
@@ -140,7 +166,10 @@ def print_capital(summaries):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data_v1")
-    parser.add_argument("--positions", type=Path, help="Optional scenario/hedge positions CSV")
+    book = parser.add_mutually_exclusive_group()
+    book.add_argument("--positions", type=Path, help="Complete replacement positions CSV")
+    book.add_argument("--universe", type=Path, help="Complete replacement universe CSV")
+    parser.add_argument("--label", help="Scenario name for a replacement positions or universe CSV")
     parser.add_argument("--output-dir", type=Path, default=ROOT / "results")
     parser.add_argument("--scenario", choices=list(SCENARIOS) + ["all"], default="base")
     parser.add_argument("--n-sims", type=int, default=1_000_000)
@@ -153,22 +182,51 @@ def main():
                         help="Scale a and b by this factor on top of the scenario")
     parser.add_argument("--confidence", type=float, default=CONFIDENCE,
                         help="Tail probability for VaR and ES (default 0.999)")
+    parser.add_argument("--save-losses", action="store_true",
+                        help="Save each loss vector in simulation order for paired intervals")
     args = parser.parse_args()
-    universe, positions = load_inputs(args.data_dir)
+    custom_book = args.positions is not None or args.universe is not None
+    if custom_book and not args.label:
+        parser.error("--positions and --universe require --label")
+    if args.label is not None:
+        if not custom_book:
+            parser.error("--label requires --positions or --universe")
+        if not re.fullmatch(r"[a-z0-9]+(?:_[a-z0-9]+)*", args.label):
+            parser.error("--label must use lowercase letters, digits and single underscores")
+        override = r"(?:rec\d+(?:_mult\d+)?|mult\d+)"
+        reserved = (args.label in set(SCENARIOS) | {"all"}
+                    or args.label.endswith(("_issuers", "_blocks"))
+                    or re.fullmatch(override, args.label)
+                    or any(re.fullmatch(f"{name}_{override}", args.label) for name in SCENARIOS))
+        if reserved:
+            parser.error(f"--label {args.label!r} is reserved")
+    if custom_book and (args.scenario != "base" or args.recovery is not None
+                        or args.loading_mult is not None):
+        parser.error("A replacement book must run against base without assumption overrides")
+
+    base_universe, positions = load_inputs(args.data_dir)
+    universe = base_universe
+    if args.universe is not None:
+        universe = pd.read_csv(args.universe)
     if args.positions is not None:
         positions = pd.read_csv(args.positions)
+    if custom_book:
         validate_inputs(universe, positions)
+    if args.universe is not None:
+        validate_custom_universe(base_universe, universe)
     args.output_dir.mkdir(parents=True, exist_ok=True)
-    loading_summary(universe).to_csv(args.output_dir / "loading_summary.csv", index=False)
 
     suffix = override_suffix(args.recovery, args.loading_mult)
+    tag = f"_{args.label}" if args.label else ""
     scenarios = list(SCENARIOS) if args.scenario == "all" else [args.scenario]
     equity_path = args.data_dir / "inputs" / "equity_weekly.csv"
     equity = None
-    if equity_path.exists():
-        equity = pd.read_csv(equity_path, parse_dates=["date"]).set_index("date")
-        pairs = compare_equity_correlations(universe, equity)
-        pairs.to_csv(args.output_dir / "equity_correlation_pairs.csv", index=False)
+    if not custom_book:
+        loading_summary(universe).to_csv(args.output_dir / "loading_summary.csv", index=False)
+        if equity_path.exists():
+            equity = pd.read_csv(equity_path, parse_dates=["date"]).set_index("date")
+            pairs = compare_equity_correlations(universe, equity)
+            pairs.to_csv(args.output_dir / "equity_correlation_pairs.csv", index=False)
     if equity is None and NEEDS_EQUITY.intersection(scenarios):
         raise ValueError(f"{sorted(NEEDS_EQUITY)} require inputs/equity_weekly.csv")
 
@@ -176,12 +234,12 @@ def main():
     for scenario in scenarios:
         recovery, transform = SCENARIOS[scenario]
         changed = universe if transform is None else transform(universe, equity)
-        # Command line overrides apply on top of the named scenario.
+        # Ad-hoc assumption overrides on the original book keep their own suffix.
         if args.recovery is not None:
             recovery = args.recovery
         if args.loading_mult is not None:
             changed = scale_loadings(changed, args.loading_mult)
-        label = f"{scenario}{suffix}"
+        label = f"{args.label or scenario}{suffix}"
         if scenario == "load_2020":
             changed.to_csv(args.output_dir / f"loadings_2020{suffix}.csv", index=False)
         print(f"Running {label}: {args.n_sims:,} scenarios, seed {args.seed}, "
@@ -190,22 +248,29 @@ def main():
                            n_sims=args.n_sims, seed=args.seed, confidence=args.confidence,
                            n_bootstrap=args.n_bootstrap, batch_size=args.batch_size)
         result["summary"]["run_utc"] = datetime.now(timezone.utc).isoformat()
-        result["summary"]["positions_source"] = str(args.positions or args.data_dir / "portfolio.csv")
+        result["summary"]["positions_source"] = source_name(args.positions or args.data_dir / "portfolio.csv")
+        if args.universe is not None:
+            result["summary"]["universe_source"] = source_name(args.universe)
         save_results(result, args.output_dir)
+        if args.save_losses:
+            loss_dir = args.output_dir / "loss_vectors"
+            loss_dir.mkdir(exist_ok=True)
+            np.save(loss_dir / f"GAUSS_{label}.npy", result["losses"], allow_pickle=False)
         summaries.append(result["summary"])
         print(f"  VaR ${result['summary']['var_usd']:,.0f}; ES ${result['summary']['es_usd']:,.0f}",
               flush=True)
-        if scenario == "base":
+        if scenario == "base" and not custom_book:
             save_plots(result, args.output_dir, label)
         # Do not retain scenario loss arrays in the combined result table.
         del result
-    combined = pd.DataFrame(summaries)
-    baseline_label = f"base{suffix}"
-    if baseline_label in combined.scenario.values:
-        baseline = combined.loc[combined.scenario == baseline_label, "capital_usd"].iloc[0]
-        combined["change_vs_base_usd"] = combined.capital_usd - baseline
-    combined.to_csv(args.output_dir / f"gaussian_summary{suffix}.csv", index=False)
-    write_run_environment(args, summaries, args.output_dir / f"run_environment{suffix}.json")
+    if not custom_book:
+        combined = pd.DataFrame(summaries)
+        baseline_label = f"base{suffix}"
+        if baseline_label in combined.scenario.values:
+            baseline = combined.loc[combined.scenario == baseline_label, "capital_usd"].iloc[0]
+            combined["change_vs_base_usd"] = combined.capital_usd - baseline
+        combined.to_csv(args.output_dir / f"gaussian_summary{suffix}.csv", index=False)
+    write_run_environment(args, summaries, args.output_dir / f"run_environment{tag}{suffix}.json")
     print_capital(summaries)
 
 
