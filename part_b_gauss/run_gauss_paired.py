@@ -1,7 +1,7 @@
 """Add paired VaR and ES intervals to the Gaussian stress results.
 
-First run run_gauss.py with --save-losses. The vectors stay in simulation
-order so the same bootstrap row selects the same random scenario in both books.
+First run run_gauss.py with --save-losses. Each bundle contains its loss vector
+in simulation order and the issuer-sector mapping used for the random draws.
 """
 import argparse
 from pathlib import Path
@@ -22,7 +22,12 @@ from part_c_t.run_t_paired_stress import paired_intervals
 def read_run(results_dir, scenario):
     """Check that the saved losses match the summary and the reference settings."""
     summary = pd.read_csv(results_dir / f"results_GAUSS_{scenario}.csv").iloc[0]
-    losses = np.load(results_dir / "loss_vectors" / f"GAUSS_{scenario}.npy")
+    bundle = results_dir / "loss_vectors" / f"GAUSS_{scenario}.npz"
+    if not bundle.exists():
+        raise FileNotFoundError(f"{bundle.name} is missing; rerun {scenario} with --save-losses")
+    with np.load(bundle, allow_pickle=False) as saved:
+        losses = saved["losses"]
+        issuer_mapping = saved["issuer_mapping"]
     expected = ("GAUSS", scenario, 1_000_000, DEFAULT_SEED, 200, CONFIDENCE)
     actual = tuple(summary[field] for field in (
         "model", "scenario", "n_sims", "seed", "n_bootstrap", "confidence"))
@@ -31,7 +36,7 @@ def read_run(results_dir, scenario):
     if not np.allclose(var_es(losses, CONFIDENCE), [summary.var_usd, summary.es_usd],
                        atol=0.01, rtol=0):
         raise ValueError(f"{scenario}: saved losses do not match the result summary")
-    return summary, losses
+    return summary, losses, issuer_mapping
 
 
 def noise_label(low, high):
@@ -49,11 +54,13 @@ def main():
         *[spec.label for spec in read_manifest(manifest) if spec.kind == "stress"],
         *[name for name in SCENARIOS if name != "base"],
     ]
-    base_summary, base_losses = read_run(results_dir, "base")
+    base_summary, base_losses, base_mapping = read_run(results_dir, "base")
     rows = []
     for name in scenarios:
         print(f"Pairing {name}", flush=True)
-        summary, losses = read_run(results_dir, name)
+        summary, losses, issuer_mapping = read_run(results_dir, name)
+        if not np.array_equal(base_mapping, issuer_mapping):
+            raise ValueError(f"{name}: issuer-sector mapping differs from base; losses cannot be paired")
         bounds = paired_intervals(base_losses, losses, CONFIDENCE, 200, DEFAULT_SEED + 1, var_es)
         var_low, es_low = bounds[0]
         var_high, es_high = bounds[1]

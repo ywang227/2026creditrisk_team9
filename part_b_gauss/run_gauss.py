@@ -183,7 +183,7 @@ def main():
     parser.add_argument("--confidence", type=float, default=CONFIDENCE,
                         help="Tail probability for VaR and ES (default 0.999)")
     parser.add_argument("--save-losses", action="store_true",
-                        help="Save each loss vector in simulation order for paired intervals")
+                        help="Save ordered losses and issuer-sector mapping for paired intervals")
     args = parser.parse_args()
     custom_book = args.positions is not None or args.universe is not None
     if custom_book and not args.label:
@@ -255,7 +255,10 @@ def main():
         if args.save_losses:
             loss_dir = args.output_dir / "loss_vectors"
             loss_dir.mkdir(exist_ok=True)
-            np.save(loss_dir / f"GAUSS_{label}.npy", result["losses"], allow_pickle=False)
+            # Use the engine's issuer order, which also determines its factor draws.
+            issuer_mapping = result["issuers"][["issuer_id", "sector"]].to_numpy(dtype=str)
+            np.savez(loss_dir / f"GAUSS_{label}.npz", losses=result["losses"],
+                     issuer_mapping=issuer_mapping)
         summaries.append(result["summary"])
         print(f"  VaR ${result['summary']['var_usd']:,.0f}; ES ${result['summary']['es_usd']:,.0f}",
               flush=True)
