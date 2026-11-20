@@ -74,7 +74,7 @@
 \title{\textbf{Part A: The Standardised\\[0.15em] Default Risk Charge}\\[0.4em]
 \large Method, Results and Validation}
 \author{MF772 Team 9 --- Pair A}
-\date{Valuation date 2026-10-14 \quad$\cdot$\quad Updated \today\ with the week 3 stress books}
+\date{Valuation date 2026-10-14 \quad$\cdot$\quad Updated \today\ with the week 3 stress books and week 4 hedges}
 
 \begin{document}
 \maketitle
@@ -89,7 +89,8 @@ charge itself uses, the ratios become 1.19 and 1.93.
 The standardised charge is a rule, not a model: it uses each issuer's rating but not its default
 probability, and no correlation. This document states the rule as implemented, validates it
 against a hand-worked example, reports where the charge comes from and how it compares with the
-two copulas \cite{partb,partc}, and records how it responds to the week~3 stress books.
+two copulas \cite{partb,partc}, and records how it responds to the week~3 stress books and the
+week~4 hedges.
 \end{abstract}
 
 \setcounter{tocdepth}{1}
@@ -110,6 +111,11 @@ two copulas \cite{partb,partc}, and records how it responds to the week~3 stress
   \item \textbf{Single-name concentration lowers the charge.} Putting 20\% of bond notional in
         one BBB or BBB+ name reduces $\KSA$ by 8.0\% to 9.7\%, almost linearly in the share
         moved. The charge is a weighted sum and cannot see concentration.
+  \item \textbf{A proxy hedge is almost as good as a matching one.} Buying USD~60 million of
+        protection on the five largest risks cuts $\KSA$ by 14.9\%; buying it on five same-sector
+        proxies cuts it by 13.2\%, and the CDX index hedge by 7.2\%. With $\HBR = 0.99$ a short
+        on any name is credited almost in full; the charge never asks whether it is correlated
+        with what the book holds.
 \end{itemize}
 
 \noindent
@@ -291,7 +297,8 @@ The engine returns the same number to $10^{-10}$.
 
 \subsection{Unit tests}
 
-\texttt{tests/test\_sa.py} and \texttt{tests/test\_books.py} add 16 tests to the repository's
+\texttt{tests/test\_sa.py}, \texttt{tests/test\_books.py} and \texttt{tests/test\_hedges.py}
+add 23 tests to the repository's
 suite, all passing (Table~\ref{tab:tests}).
 
 \begin{table}[h]
@@ -311,6 +318,8 @@ Index look-through & 125 IG and 100 HY rows, weights sum to 100\%, two subordina
 Base book & $\KSA = 76.540$, $\HBR = 0.992$ \\
 Stress books & Every book matches the standard; the fallen-angel and concentration moves follow
 their closed forms (Appendix~\ref{app:closed}) \\
+Hedge books & Contents, sizes, marks and costs match the standard's check values; the full book is
+the base book plus the hedge rows; $\KSA$ on each hedged book \\
 \bottomrule
 \end{tabular}
 \caption{Tests of the standardised charge.}
@@ -579,6 +588,93 @@ can reach the 99.9\% tail.
 Consumer Discretionary bonds are high yield, so doubling the sector adds high-weight positions.
 The charge rises because of the rating mix, not because of the concentration.
 
+\section{Hedges}
+\label{sec:hedges}
+
+\subsection{The hedge books}
+
+Part~3 of the standard \cite{standard} fixes four hedges of the base book, each bought 5-year
+protection maturing 2031-12-20, and two equal-cost variants (Table~\ref{tab:hedgebooks}).
+\texttt{books/build\_hedges.py} builds them from \texttt{data\_v1/}. Each package is written
+twice: \texttt{<ID>.csv} is the hedged book (the 115 base rows unchanged, then the hedge rows),
+and \texttt{<ID>\_rows.csv} holds the hedge rows alone, which is what
+\texttt{run\_experiments.py} adds to the base book.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}L{0.17\linewidth}L{0.50\linewidth}rr@{}}
+\toprule
+ID & Protection bought & Notional & Cost a year \\
+\midrule
+\texttt{hedge\_a} & RIG, SVC, MGM, ALLY (20), CZR: the Gaussian top five by incremental VaR & 60.0 & 0.807 \\
+\texttt{hedge\_a\_sa} & RIG, NBR, NCLH, CLF, NWL: the top five by SA contribution & 50.0 & 1.076 \\
+\texttt{hedge\_b} & VENLNG, HOUS, CVNA, HST (20), KSS: one same-sector proxy per (a) name & 60.0 & 1.046 \\
+\texttt{hedge\_c} & CDX.NA.IG 40.4 and CDX.NA.HY 19.6, split into 225 constituent rows & 60.0 & 0.917 \\
+\texttt{hedge\_b\_eqcost} & (b) scaled by 0.771 to the cost of (a) & 46.3 & 0.807 \\
+\texttt{hedge\_c\_eqcost} & (c) scaled by 0.880 to the cost of (a) & 52.8 & 0.807 \\
+\bottomrule
+\end{tabular}
+\caption{The week 4 hedge books, USD millions. Single names are USD~10 million unless marked.
+Details in \texttt{books/README.md}.}
+\label{tab:hedgebooks}
+\end{table}
+
+\noindent
+Each hedge row carries the base book's CDS mark,
+$\PnL = (s-c)/10^4 \times \mathrm{RPV01}(s) \times N$ on the quoted spread $s$ and the standard
+coupon $c$; the script checks that the same function reproduces every CDS mark in the base book.
+The index trades are marked at $-0.708$ (IG) and $(100 - 106.149)/100 \times 19.6 = -1.205$ (HY),
+and split by \texttt{decompose\_index()} (Section~\ref{sec:implementation}). The annual cost is
+spread times notional; the CDX HY price converts to a 343.4\,bp spread. Costs and the three
+models' top-five lists are in \texttt{books/hedge\_costs.csv} and
+\texttt{books/top\_five\_overlap.csv}. RIG ranks first under all three methods; the rest of the
+lists differ.
+
+\subsection{The standardised charge on the hedged books}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ID & $\KSA$ & Saved & Saved, \% & Per USD 1mm & Per USD of cost \\
+\midrule
+\texttt{base}             & 76.540 &        &        &       &      \\
+\texttt{hedge\_a}         & 65.112 & 11.428 & 14.9 & 0.190 & 14.2 \\
+\texttt{hedge\_a\_sa}     & 65.006 & 11.534 & 15.1 & 0.231 & 10.7 \\
+\texttt{hedge\_b}         & 66.467 & 10.073 & 13.2 & 0.168 &  9.6 \\
+\texttt{hedge\_c}         & 71.053 &  5.487 &  7.2 & 0.091 &  6.0 \\
+\texttt{hedge\_b\_eqcost} & 68.659 &  7.881 & 10.3 & 0.170 &  9.8 \\
+\texttt{hedge\_c\_eqcost} & 71.699 &  4.841 &  6.3 & 0.092 &  6.0 \\
+\bottomrule
+\end{tabular}
+\caption{The standardised charge on the hedged books, USD millions. Source:
+\texttt{results/experiments.csv}. The copula columns follow from the full $10^6$-scenario run on
+the reference machine. Cost-based columns use indicative quotes.}
+\label{tab:hedges}
+\end{table}
+
+\paragraph{How the charge credits a hedge.} Bought protection has a negative JTD, about
+$-0.75\,N$ plus its mark. On a name the book holds, it nets against the long before any weight
+is applied (MAR22.18--22.20), which is how (a) works. On a name the book does not hold, it stays
+a net short and reduces the charge by $\HBR \cdot \RW_i \cdot |\JTD_i^{\mathrm{net}}|$
+(Equation~\eqref{eq:charge}).
+
+\paragraph{Proxies get almost full credit.} Because the book is almost all long,
+$\HBR \approx 0.99$, so a short on an unrelated name is credited at 99\% of its own weighted JTD.
+The five proxies are rated like their targets, so (b) saves 10.1 against 11.4 for (a). The charge
+has no correlation in it and cannot tell a proxy from the real exposure. A copula credits a proxy
+only through its correlation with the target, so this is where the methods should disagree most.
+
+\paragraph{The index hedge saves least.} The look-through puts 40.4 of the 60 on 125 investment
+grade names at weights of 0.5\% to 6\%, and most constituents are not in the book. Per USD 1
+million of protection it saves under half of what (a) saves.
+
+\paragraph{SA prefers its own list.} Package (a-SA) saves the most per dollar of protection
+(0.231 against 0.190), because all of it sits on B-rated names at a 30\% weight, while (a) spends
+USD~20 million on ALLY at 6\%. Per dollar of premium the order reverses: protection on B names
+is expensive, and (a) saves 14.2 dollars of charge per dollar of annual cost against 10.7.
+
 \section{Limitations}
 \label{sec:limitations}
 
@@ -595,7 +691,8 @@ The charge rises because of the rating mix, not because of the concentration.
 
 \paragraph{Source of the figures.} Every number comes from \texttt{results/}, written by
 \texttt{part\_a\_sa/run\_sa.py} and \texttt{part\_c\_t/run\_experiments.py}. The engine is
-\texttt{core/sa.py}; the stress books are rebuilt by \texttt{books/build\_books.py}. The
+\texttt{core/sa.py}; the stress books are rebuilt by \texttt{books/build\_books.py} and the hedge books by
+\texttt{books/build\_hedges.py}. The
 charge is deterministic and reproduces exactly on any machine.
 
 \appendix
