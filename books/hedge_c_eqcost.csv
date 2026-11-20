@@ -1,0 +1,1541 @@
+position_id,block,issuer_id,issuer_name,index,sector,rating_final,rating_class,rw_sa,pd_1y,instrument,side,direction,seniority,lgd_sa,notional_usd,notional_signed_usd,mv_usd,pnl_usd,maturity,isin,coupon_pct,price_clean,accrued,cds_spread_bp,cds_coupon_bp,cds_quote_type,cds_rpv01,basis_package
+P001,IG bond book,NFLX,Netflix Inc,IG,Communications,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9822000.0,-178000.0,2030-06-15,"<bound method Series.isin of isin               US64110LAV80
+coupon                    4.875
+maturity             2030-06-15
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean               98.22
+accrued                   1.625
+rating_sp                     A
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: NFLX, dtype: object>",4.875,98.22,1.625,,,,,False
+P002,IG bond book,GOOGL,Alphabet Inc,IG,Communications,AA,IG,0.02,0.0003,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9756600.0,-243400.0,2031-08-15,"<bound method Series.isin of isin               US02079KCQ85
+coupon                    4.875
+maturity             2031-08-15
+seniority                SENIOR
+amt_outstanding          3500.0
+price_clean              97.566
+accrued                0.880208
+rating_sp                   AA+
+rating_moody                Aa2
+price_date           2026-10-14
+rating_used                 AA+
+note                        NaN
+Name: GOOGL, dtype: object>",4.875,97.566,0.880208333333333,,,,,False
+P003,IG bond book,VZ,Verizon Communications Inc,IG,Communications,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8805900.0,-1194100.0,2031-03-21,"<bound method Series.isin of isin               US92343VGJ70
+coupon                     2.55
+maturity             2031-03-21
+seniority                SENIOR
+amt_outstanding        3706.598
+price_clean              88.059
+accrued                    0.17
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: VZ, dtype: object>",2.55,88.059,0.17,,,,,True
+P004,IG bond book,TMUS,T-Mobile USA Inc,IG,Communications,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8484200.0,-1515800.0,2031-11-15,"<bound method Series.isin of isin                                          US87264ABX28
+coupon                                                2.25
+maturity                                        2031-11-15
+seniority                                           SENIOR
+amt_outstanding                                     1000.0
+price_clean                                         84.842
+accrued                                             0.9375
+rating_sp                                             BBB+
+rating_moody                                          Baa1
+price_date                                      2026-10-14
+rating_used                                           BBB+
+note               rating_used converted from Moody's Baa1
+Name: TMUS, dtype: object>",2.25,84.842,0.9375,,,,,False
+P005,IG bond book,T,AT&T Inc,IG,Communications,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8394400.0,-1605600.0,2032-02-01,"<bound method Series.isin of isin               US00206RKH48
+coupon                     2.25
+maturity             2032-02-01
+seniority                SENIOR
+amt_outstanding          2500.0
+price_clean              83.944
+accrued                  0.4625
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: T, dtype: object>",2.25,83.944,0.4625,,,,,False
+P006,IG bond book,AMZN,Amazon.com Inc,IG,Consumer Discretionary,A+,IG,0.03,0.0004,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9718200.0,-281800.0,2031-07-09,"<bound method Series.isin of isin               US023135EC69
+coupon                      4.8
+maturity             2031-07-09
+seniority                SENIOR
+amt_outstanding          4250.0
+price_clean              97.182
+accrued                    1.28
+rating_sp                    AA
+rating_moody                 A1
+price_date           2026-10-14
+rating_used                  AA
+note                        NaN
+Name: AMZN, dtype: object>",4.8,97.182,1.28,,,,,True
+P007,IG bond book,LOW,Lowe's Cos Inc,IG,Consumer Discretionary,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9112200.0,-887800.0,2032-04-01,"<bound method Series.isin of isin               US548661EH62
+coupon                     3.75
+maturity             2032-04-01
+seniority                SENIOR
+amt_outstanding          1500.0
+price_clean              91.122
+accrued                0.145833
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: LOW, dtype: object>",3.75,91.122,0.145833333333333,,,,,False
+P008,IG bond book,GM,General Motors Co,IG,Consumer Discretionary,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9667800.0,-332200.0,2031-09-15,"<bound method Series.isin of isin               US37045XFR26
+coupon                      5.1
+maturity             2031-09-15
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              96.678
+accrued                1.756667
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: GM, dtype: object>",5.1,96.678,1.75666666666667,,,,,False
+P009,IG bond book,AZO,AutoZone Inc,IG,Consumer Discretionary,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9703300.0,-296700.0,2031-07-15,"<bound method Series.isin of isin               US053332BN18
+coupon                     4.95
+maturity             2031-07-15
+seniority                SENIOR
+amt_outstanding           850.0
+price_clean              97.033
+accrued                 1.25125
+rating_sp                   BBB
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: AZO, dtype: object>",4.95,97.033,1.25125,,,,,False
+P010,IG bond book,LEN,Lennar Corp,IG,Consumer Discretionary,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9818800.0,-181200.0,2030-07-30,"<bound method Series.isin of isin               US526057CY87
+coupon                      5.2
+maturity             2030-07-30
+seniority                SENIOR
+amt_outstanding           700.0
+price_clean              98.188
+accrued                1.083333
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: LEN, dtype: object>",5.2,98.188,1.08333333333333,,,,,False
+P011,IG bond book,BBY,Best Buy Co Inc,IG,Consumer Discretionary,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8723600.0,-1276400.0,2030-10-01,"<bound method Series.isin of isin               US08652BAB53
+coupon                     1.95
+maturity             2030-10-01
+seniority                SENIOR
+amt_outstanding           650.0
+price_clean              87.236
+accrued                0.075833
+rating_sp                  BBB+
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: BBY, dtype: object>",1.95,87.236,0.0758333333333333,,,,,False
+P012,IG bond book,MCD,McDonald's Corp,IG,Consumer Discretionary,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9636600.0,-363400.0,2031-02-12,"<bound method Series.isin of isin               US58013MGB46
+coupon                      4.4
+maturity             2031-02-12
+seniority                SENIOR
+amt_outstanding           550.0
+price_clean              96.366
+accrued                    0.77
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: MCD, dtype: object>",4.4,96.366,0.77,,,,,False
+P013,IG bond book,DHI,DR Horton Inc,IG,Consumer Discretionary,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9740300.0,-259700.0,2030-10-15,"<bound method Series.isin of isin               US23331ABT51
+coupon                     4.85
+maturity             2030-10-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              97.403
+accrued                     0.0
+rating_sp                  BBB+
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: DHI, dtype: object>",4.85,97.403,0.0,,,,,False
+P014,IG bond book,TGT,Target Corp,IG,Consumer Staples,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9603500.0,-396500.0,2032-09-15,"<bound method Series.isin of isin               US87612EBP07
+coupon                      4.5
+maturity             2032-09-15
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              96.035
+accrued                   0.375
+rating_sp                     A
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: TGT, dtype: object>",4.5,96.035,0.375,,,,,False
+P015,IG bond book,WMT,Walmart Inc,IG,Consumer Staples,AA,IG,0.02,0.0003,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8569199.999999998,-1430800.000000002,2031-09-22,"<bound method Series.isin of isin               US931142ET65
+coupon                      1.8
+maturity             2031-09-22
+seniority                SENIOR
+amt_outstanding          2000.0
+price_clean              85.692
+accrued                   0.115
+rating_sp                    AA
+rating_moody                Aa2
+price_date           2026-10-14
+rating_used                  AA
+note                        NaN
+Name: WMT, dtype: object>",1.8,85.692,0.115,,,,,True
+P016,IG bond book,GIS,General Mills Inc,IG,Consumer Staples,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9511900.0,-488100.0,2033-03-29,"<bound method Series.isin of isin               US370334CT90
+coupon                     4.95
+maturity             2033-03-29
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              95.119
+accrued                    0.22
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: GIS, dtype: object>",4.95,95.119,0.22,,,,,False
+P017,IG bond book,CPB,Campbell's Company/The,IG,Consumer Staples,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9358700.0,-641300.0,2031-03-21,"<bound method Series.isin of isin               US134462AA89
+coupon                     4.55
+maturity             2031-03-21
+seniority                SENIOR
+amt_outstanding           550.0
+price_clean              93.587
+accrued                0.303333
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: CPB, dtype: object>",4.55,93.587,0.303333333333333,,,,,False
+P018,IG bond book,TSN,Tyson Foods Inc,IG,Consumer Staples,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9752500.0,-247500.0,2031-08-24,"<bound method Series.isin of isin               US902494BP75
+coupon                      5.1
+maturity             2031-08-24
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              97.525
+accrued                  0.7225
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: TSN, dtype: object>",5.1,97.525,0.7225,,,,,False
+P019,IG bond book,KHC,Kraft Heinz Foods Co,IG,Consumer Staples,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9742000.0,-258000.0,2032-03-15,"<bound method Series.isin of isin                                          US50077LBM72
+coupon                                                 5.2
+maturity                                        2032-03-15
+seniority                                           SENIOR
+amt_outstanding                                      500.0
+price_clean                                          97.42
+accrued                                           0.433333
+rating_sp                                              BBB
+rating_moody                                          Baa2
+price_date                                      2026-10-14
+rating_used                                            BBB
+note               rating_used converted from Moody's Baa2
+Name: KHC, dtype: object>",5.2,97.42,0.433333333333333,,,,,False
+P020,IG bond book,COP,ConocoPhillips,IG,Energy,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9749300.0,-250700.0,2032-01-15,"<bound method Series.isin of isin               US20826FBK12
+coupon                     4.85
+maturity             2032-01-15
+seniority                SENIOR
+amt_outstanding           650.0
+price_clean              97.493
+accrued                  1.2125
+rating_sp                    A-
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: COP, dtype: object>",4.85,97.493,1.2125,,,,,False
+P021,IG bond book,MPC,Marathon Petroleum Corp,IG,Energy,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9911000.0,-89000.0,2030-03-01,"<bound method Series.isin of isin               US56585ABK79
+coupon                     5.15
+maturity             2030-03-01
+seniority                SENIOR
+amt_outstanding          1100.0
+price_clean               99.11
+accrued                0.629444
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: MPC, dtype: object>",5.15,99.11,0.629444444444444,,,,,False
+P022,IG bond book,ENBCN,Enbridge Inc,IG,Energy,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9682000.0,-318000.0,2031-03-27,"<bound method Series.isin of isin               US29250NCQ60
+coupon                     4.85
+maturity             2031-03-27
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean               96.82
+accrued                  0.2425
+rating_sp                  BBB+
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: ENBCN, dtype: object>",4.85,96.82,0.2425,,,,,False
+P023,IG bond book,DVN,Devon Energy Corp,IG,Energy,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10992800.0,992800.0,2031-09-30,"<bound method Series.isin of isin               US25179SAD27
+coupon                    7.875
+maturity             2031-09-30
+seniority                SENIOR
+amt_outstanding         674.611
+price_clean             109.928
+accrued                0.328125
+rating_sp                  BBB+
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: DVN, dtype: object>",7.875,109.928,0.328125,,,,,False
+P024,IG bond book,CNQCN,Canadian Natural Resources Ltd,IG,Energy,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9172800.0,-827200.0,2030-07-15,"<bound method Series.isin of isin                                          US136385BA87
+coupon                                                2.95
+maturity                                        2030-07-15
+seniority                                           SENIOR
+amt_outstanding                                      500.0
+price_clean                                         91.728
+accrued                                             0.7375
+rating_sp                                              NaN
+rating_moody                                          Baa1
+price_date                                      2026-10-14
+rating_used                                           BBB+
+note               rating_used converted from Moody's Baa1
+Name: CNQCN, dtype: object>",2.95,91.728,0.7375,,,,,False
+P025,IG bond book,TRPCN,TransCanada PipeLines Ltd,IG,Energy,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9539800.0,-460200.0,2030-04-15,"<bound method Series.isin of isin               US89352HBA68
+coupon                      4.1
+maturity             2030-04-15
+seniority                SENIOR
+amt_outstanding          1250.0
+price_clean              95.398
+accrued                     0.0
+rating_sp                  BBB+
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: TRPCN, dtype: object>",4.1,95.398,0.0,,,,,False
+P026,IG bond book,OVV,Ovintiv Inc,IG,Energy,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10663300.0,663300.0,2031-11-01,"<bound method Series.isin of isin               US012873AK13
+coupon                    7.375
+maturity             2031-11-01
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean             106.633
+accrued                3.359722
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: OVV, dtype: object>",7.375,106.633,3.35972222222222,,,,,False
+P027,IG bond book,MET,MetLife Inc,IG,Financials,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10448600.000000002,448600.00000000186,2032-12-15,"<bound method Series.isin of isin               US59156RAE80
+coupon                      6.5
+maturity             2032-12-15
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean             104.486
+accrued                2.166667
+rating_sp                    A-
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: MET, dtype: object>",6.5,104.486,2.16666666666667,,,,,False
+P028,IG bond book,PRU,Prudential Financial Inc,IG,Financials,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9024500.0,-975500.0,2030-03-10,"<bound method Series.isin of isin               US74432QCG82
+coupon                      2.1
+maturity             2030-03-10
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              90.245
+accrued                0.204167
+rating_sp                     A
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: PRU, dtype: object>",2.1,90.245,0.204166666666667,,,,,False
+P029,IG bond book,ALLY,Ally Financial Inc,IG,Financials,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9370500.0,-629500.0,2028-11-02,"<bound method Series.isin of isin                                                    US02005NBP42
+coupon                                                           2.2
+maturity                                                  2028-11-02
+seniority                                                     SENIOR
+amt_outstanding                                                750.0
+price_clean                                                   93.705
+accrued                                                     0.996111
+rating_sp                                                       BBB-
+rating_moody                                                    Baa3
+price_date                                                2026-10-14
+rating_used                                                     BBB-
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: ALLY, dtype: object>",2.2,93.705,0.996111111111111,,,,,False
+P030,IG bond book,AIG,American International Group I,IG,Financials,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9803300.0,-196700.0,2030-05-07,"<bound method Series.isin of isin               US026874DW49
+coupon                     4.85
+maturity             2030-05-07
+seniority                SENIOR
+amt_outstanding           625.0
+price_clean              98.033
+accrued                2.128611
+rating_sp                    A-
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: AIG, dtype: object>",4.85,98.033,2.12861111111111,,,,,False
+P031,IG bond book,RDN,Radian Group Inc,IG,Financials,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10112800.0,112800.0,2029-05-15,"<bound method Series.isin of isin                                                    US750236AY71
+coupon                                                           6.2
+maturity                                                  2029-05-15
+seniority                                                     SENIOR
+amt_outstanding                                                625.0
+price_clean                                                  101.128
+accrued                                                     2.583333
+rating_sp                                                       BBB-
+rating_moody                                                    Baa3
+price_date                                                2026-10-14
+rating_used                                                     BBB-
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: RDN, dtype: object>",6.2,101.128,2.58333333333333,,,,,False
+P032,IG bond book,BMY,Bristol-Myers Squibb Co,IG,Health Care,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8824400.0,-1175600.0,2032-03-15,"<bound method Series.isin of isin               US110122DU92
+coupon                     2.95
+maturity             2032-03-15
+seniority                SENIOR
+amt_outstanding          1750.0
+price_clean              88.244
+accrued                0.245833
+rating_sp                     A
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: BMY, dtype: object>",2.95,88.244,0.245833333333333,,,,,False
+P033,IG bond book,PFE,Pfizer Inc,IG,Health Care,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8468500.0,-1531500.0,2031-08-18,"<bound method Series.isin of isin               US717081FB45
+coupon                     1.75
+maturity             2031-08-18
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              84.685
+accrued                0.277083
+rating_sp                     A
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: PFE, dtype: object>",1.75,84.685,0.277083333333333,,,,,False
+P034,IG bond book,TMO,Thermo Fisher Scientific Inc,IG,Health Care,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8518000.000000002,-1481999.999999998,2031-10-15,"<bound method Series.isin of isin               US883556CL42
+coupon                      2.0
+maturity             2031-10-15
+seniority                SENIOR
+amt_outstanding          1200.0
+price_clean               85.18
+accrued                     0.0
+rating_sp                    A-
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: TMO, dtype: object>",2.0,85.18,0.0,,,,,False
+P035,IG bond book,JNJ,Johnson & Johnson,IG,Health Care,AAA,IG,0.005,0.0003,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9908900.0,-91100.0,2031-06-01,"<bound method Series.isin of isin               US478160CV47
+coupon                      4.9
+maturity             2031-06-01
+seniority                SENIOR
+amt_outstanding          1150.0
+price_clean              99.089
+accrued                1.823889
+rating_sp                   AAA
+rating_moody                Aaa
+price_date           2026-10-14
+rating_used                 AAA
+note                        NaN
+Name: JNJ, dtype: object>",4.9,99.089,1.82388888888889,,,,,False
+P036,IG bond book,BAX,Baxter International Inc,IG,Health Care,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8375800.0,-1624200.0,2032-02-01,"<bound method Series.isin of isin               US071813CS61
+coupon                    2.539
+maturity             2032-02-01
+seniority                SENIOR
+amt_outstanding        1304.637
+price_clean              83.758
+accrued                0.521906
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: BAX, dtype: object>",2.539,83.758,0.521905555555556,,,,,False
+P037,IG bond book,AMGN,Amgen Inc,IG,Health Care,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8390000.0,-1610000.0,2032-01-15,"<bound method Series.isin of isin               US031162CZ14
+coupon                      2.0
+maturity             2032-01-15
+seniority                SENIOR
+amt_outstanding         986.622
+price_clean                83.9
+accrued                     0.5
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: AMGN, dtype: object>",2.0,83.9,0.5,,,,,False
+P038,IG bond book,MCK,McKesson Corp,IG,Health Care,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9701900.000000002,-298099.99999999814,2032-05-30,"<bound method Series.isin of isin               US581557BX22
+coupon                     4.95
+maturity             2032-05-30
+seniority                SENIOR
+amt_outstanding           650.0
+price_clean              97.019
+accrued                 1.85625
+rating_sp                  BBB+
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: MCK, dtype: object>",4.95,97.019,1.85625,,,,,False
+P039,IG bond book,CAH,Cardinal Health Inc,IG,Health Care,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9634300.0,-365700.0,2030-09-15,"<bound method Series.isin of isin               US14149YBU10
+coupon                      4.5
+maturity             2030-09-15
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean              96.343
+accrued                   0.375
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: CAH, dtype: object>",4.5,96.343,0.375,,,,,False
+P040,IG bond book,DGX,Quest Diagnostics Inc,IG,Health Care,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8870700.0,-1129300.0,2031-06-30,"<bound method Series.isin of isin               US74834LBC37
+coupon                      2.8
+maturity             2031-06-30
+seniority                SENIOR
+amt_outstanding           550.0
+price_clean              88.707
+accrued                0.816667
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: DGX, dtype: object>",2.8,88.707,0.816666666666667,,,,,False
+P041,IG bond book,HON,Honeywell International Inc,IG,Industrials,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8438600.0,-1561400.0,2031-09-01,"<bound method Series.isin of isin               US438516CF18
+coupon                     1.75
+maturity             2031-09-01
+seniority                SENIOR
+amt_outstanding        1496.188
+price_clean              84.386
+accrued                0.213889
+rating_sp                     A
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: HON, dtype: object>",1.75,84.386,0.213888888888889,,,,,False
+P042,IG bond book,GE,General Electric Co,IG,Industrials,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10600200.0,600200.0,2032-03-15,"<bound method Series.isin of isin               US36962GXZ26
+coupon                     6.75
+maturity             2032-03-15
+seniority                SENIOR
+amt_outstanding        1323.866
+price_clean             106.002
+accrued                  0.5625
+rating_sp                    A-
+rating_moody                 A2
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: GE, dtype: object>",6.75,106.002,0.5625,,,,,False
+P043,IG bond book,UNP,Union Pacific Corp,IG,Industrials,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8768700.0,-1231300.0,2032-02-14,"<bound method Series.isin of isin               US907818FX12
+coupon                      2.8
+maturity             2032-02-14
+seniority                SENIOR
+amt_outstanding          1250.0
+price_clean              87.687
+accrued                0.474444
+rating_sp                    A-
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: UNP, dtype: object>",2.8,87.687,0.474444444444444,,,,,False
+P044,IG bond book,BA,Boeing Co/The,IG,Industrials,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9228000.0,-772000.0,2031-02-01,"<bound method Series.isin of isin               US097023DC69
+coupon                    3.625
+maturity             2031-02-01
+seniority                SENIOR
+amt_outstanding          1400.0
+price_clean               92.28
+accrued                0.745139
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: BA, dtype: object>",3.625,92.28,0.745138888888889,,,,,False
+P045,IG bond book,CSX,CSX Corp,IG,Industrials,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9277200.000000002,-722799.9999999981,2032-11-15,"<bound method Series.isin of isin               US126408HU08
+coupon                      4.1
+maturity             2032-11-15
+seniority                SENIOR
+amt_outstanding           950.0
+price_clean              92.772
+accrued                1.708333
+rating_sp                  BBB+
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: CSX, dtype: object>",4.1,92.772,1.70833333333333,,,,,False
+P046,IG bond book,R,Ryder System Inc,IG,Industrials,BBB+,IG,0.06,0.0008,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9751600.0,-248400.0,2031-09-15,"<bound method Series.isin of isin               US78355HLH02
+coupon                      5.0
+maturity             2031-09-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              97.516
+accrued                0.972222
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: R, dtype: object>",5.0,97.516,0.972222222222222,,,,,False
+P047,IG bond book,EMN,Eastman Chemical Co,IG,Materials,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9495800.0,-504200.0,2031-02-20,"<bound method Series.isin of isin               US277432BB57
+coupon                      4.5
+maturity             2031-02-20
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean              94.958
+accrued                  0.6875
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: EMN, dtype: object>",4.5,94.958,0.6875,,,,,False
+P048,IG bond book,FCX,Freeport-McMoRan Inc,IG,Materials,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9648800.0,-351200.0,2030-08-01,"<bound method Series.isin of isin               US35671DCH61
+coupon                    4.625
+maturity             2030-08-01
+seniority                SENIOR
+amt_outstanding         593.307
+price_clean              96.488
+accrued                0.950694
+rating_sp                  BBB-
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: FCX, dtype: object>",4.625,96.488,0.950694444444445,,,,,False
+P049,IG bond book,AMD,Advanced Micro Devices Inc,IG,Technology,A,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9749800.0,-250200.0,2031-08-17,"<bound method Series.isin of isin               US007903BL07
+coupon                      5.0
+maturity             2031-08-17
+seniority                SENIOR
+amt_outstanding          1500.0
+price_clean              97.498
+accrued                0.805556
+rating_sp                     A
+rating_moody                 A1
+price_date           2026-10-14
+rating_used                   A
+note                        NaN
+Name: AMD, dtype: object>",5.0,97.498,0.805555555555556,,,,,False
+P050,IG bond book,IBM,International Business Machine,IG,Technology,A-,IG,0.03,0.0005,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8662700.0,-1337300.0,2032-02-09,"<bound method Series.isin of isin               US459200KN07
+coupon                     2.72
+maturity             2032-02-09
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              86.627
+accrued                0.498667
+rating_sp                    A-
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: IBM, dtype: object>",2.72,86.627,0.498666666666667,,,,,False
+P051,IG bond book,NVDA,NVIDIA Corp,IG,Technology,AA,IG,0.02,0.0003,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9577500.000000002,-422499.9999999981,2031-06-15,"<bound method Series.isin of isin               US67066GAR56
+coupon                      4.5
+maturity             2031-06-15
+seniority                SENIOR
+amt_outstanding          4000.0
+price_clean              95.775
+accrued                  1.4625
+rating_sp                    AA
+rating_moody                Aa1
+price_date           2026-10-14
+rating_used                  AA
+note                        NaN
+Name: NVDA, dtype: object>",4.5,95.775,1.4625,,,,,False
+P052,IG bond book,MSFT,Microsoft Corp,IG,Technology,AAA,IG,0.005,0.0003,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8785300.0,-1214700.0,2035-02-12,"<bound method Series.isin of isin                                                    US594918BC73
+coupon                                                           3.5
+maturity                                                  2035-02-12
+seniority                                                     SENIOR
+amt_outstanding                                               1500.0
+price_clean                                                   87.853
+accrued                                                       0.6125
+rating_sp                                                        AAA
+rating_moody                                                     Aaa
+price_date                                                2026-10-14
+rating_used                                                      AAA
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: MSFT, dtype: object>",3.5,87.853,0.6125,,,,,False
+P053,IG bond book,MSI,Motorola Solutions Inc,IG,Technology,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8804500.0,-1195500.0,2031-05-24,"<bound method Series.isin of isin               US620076BU23
+coupon                     2.75
+maturity             2031-05-24
+seniority                SENIOR
+amt_outstanding           850.0
+price_clean              88.045
+accrued                1.077083
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: MSI, dtype: object>",2.75,88.045,1.07708333333333,,,,,False
+P054,IG bond book,ARW,Arrow Electronics Inc,IG,Technology,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8567100.0,-1432900.0,2032-02-15,"<bound method Series.isin of isin               US04273WAC55
+coupon                     2.95
+maturity             2032-02-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              85.671
+accrued                0.491667
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: ARW, dtype: object>",2.95,85.671,0.491666666666667,,,,,False
+P055,IG bond book,INTC,Intel Corp,IG,Technology,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8432599.999999998,-1567400.000000002,2031-08-12,"<bound method Series.isin of isin               US458140BU38
+coupon                      2.0
+maturity             2031-08-12
+seniority                SENIOR
+amt_outstanding          1250.0
+price_clean              84.326
+accrued                    0.35
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                 BBB
+note                        NaN
+Name: INTC, dtype: object>",2.0,84.326,0.35,,,,,False
+P056,IG bond book,ORCL,Oracle Corp,IG,Technology,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9159800.0,-840200.0,2032-02-03,"<bound method Series.isin of isin               US68389XCZ69
+coupon                     5.25
+maturity             2032-02-03
+seniority                SENIOR
+amt_outstanding          1250.0
+price_clean              91.598
+accrued                    1.05
+rating_sp                  BBB-
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: ORCL, dtype: object>",5.25,91.598,1.05,,,,,False
+P057,IG bond book,AEP,American Electric Power Co Inc,IG,Utilities,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8859100.0,-1140900.0,2031-04-01,"<bound method Series.isin of isin               US037735CZ84
+coupon                      2.7
+maturity             2031-04-01
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              88.591
+accrued                   0.105
+rating_sp                  BBB+
+rating_moody               Baa1
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: AEP, dtype: object>",2.7,88.591,0.105,,,,,False
+P058,IG bond book,AES,AES Corp/The,IG,Utilities,BBB-,IG,0.06,0.002,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9867400.0,-132600.0,2032-03-15,"<bound method Series.isin of isin               US00130HCM51
+coupon                      5.8
+maturity             2032-03-15
+seniority                SENIOR
+amt_outstanding           800.0
+price_clean              98.674
+accrued                0.483333
+rating_sp                  BBB-
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: AES, dtype: object>",5.8,98.674,0.483333333333333,,,,,False
+P059,IG bond book,SRE,Sempra,IG,Utilities,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9746200.0,-253800.0,2033-08-01,"<bound method Series.isin of isin               US816851BR98
+coupon                      5.5
+maturity             2033-08-01
+seniority                SENIOR
+amt_outstanding           700.0
+price_clean              97.462
+accrued                1.130556
+rating_sp                   BBB
+rating_moody               Baa2
+price_date           2026-10-14
+rating_used                BBB+
+note                        NaN
+Name: SRE, dtype: object>",5.5,97.462,1.13055555555556,,,,,False
+P060,IG bond book,EXC,Exelon Corp,IG,Utilities,BBB,IG,0.06,0.0013,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8672800.0,-1327200.0,2031-06-15,"<bound method Series.isin of isin               US059165EN63
+coupon                     2.25
+maturity             2031-06-15
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean              86.728
+accrued                    0.75
+rating_sp                    A-
+rating_moody                 A3
+price_date           2026-10-14
+rating_used                  A-
+note                        NaN
+Name: EXC, dtype: object>",2.25,86.728,0.75,,,,,False
+P061,HY bond book,GTN,Gray Media Inc,HY,Communications,B-,HY,0.3,0.0502,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,7134900.000000001,-2865099.999999999,2031-11-15,"<bound method Series.isin of isin               US389286AA34
+coupon                    5.375
+maturity             2031-11-15
+seniority                SENIOR
+amt_outstanding        1198.179
+price_clean              71.349
+accrued                2.239583
+rating_sp                   CCC
+rating_moody               Caa1
+price_date           2026-10-14
+rating_used                  B-
+note                        NaN
+Name: GTN, dtype: object>",5.375,71.349,2.23958333333333,,,,,False
+P062,HY bond book,CHTR,CCO Holdings LLC,HY,Communications,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8371100.0,-1628900.0,2032-02-01,"<bound method Series.isin of isin                                        US1248EPCQ45
+coupon                                              4.75
+maturity                                      2032-02-01
+seniority                                         SENIOR
+amt_outstanding                                   1200.0
+price_clean                                       83.711
+accrued                                         0.976389
+rating_sp                                            BB-
+rating_moody                                          B1
+price_date                                    2026-10-14
+rating_used                                           B+
+note               rating_used converted from Moody's B1
+Name: CHTR, dtype: object>",4.75,83.711,0.976388888888889,,,,,False
+P063,HY bond book,SKYD,Paramount Global,HY,Communications,B,HY,0.3,0.0261,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,6873900.000000001,-3126099.999999999,2032-05-19,"<bound method Series.isin of isin               US92556HAD98
+coupon                      4.2
+maturity             2032-05-19
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              68.739
+accrued                1.703333
+rating_sp                    B+
+rating_moody                 B2
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: SKYD, dtype: object>",4.2,68.739,1.70333333333333,,,,,False
+P064,HY bond book,UNITUS,Uniti Group LLC,HY,Communications,B-,HY,0.3,0.0502,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8729400.0,-1270600.0,2030-01-15,"<bound method Series.isin of isin                                                    US91327AAB89
+coupon                                                           6.0
+maturity                                                  2030-01-15
+seniority                                                     SENIOR
+amt_outstanding                                                700.0
+price_clean                                                   87.294
+accrued                                                          1.5
+rating_sp                                                        CCC
+rating_moody                                                    Caa2
+price_date                                                2026-10-14
+rating_used                                                       B-
+note               rating_used converted from Moody's B3; bond is...
+Name: UNITUS, dtype: object>",6.0,87.294,1.5,,,,,False
+P065,HY bond book,NXST,Nexstar Media Inc,HY,Communications,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9591700.0,-408300.0,2034-04-15,"<bound method Series.isin of isin                                                    US65346UAA79
+coupon                                                          7.25
+maturity                                                  2034-04-15
+seniority                                                     SENIOR
+amt_outstanding                                               1725.0
+price_clean                                                   95.917
+accrued                                                          0.0
+rating_sp                                                        BB-
+rating_moody                                                      B2
+price_date                                                2026-10-14
+rating_used                                                      BB+
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: NXST, dtype: object>",7.25,95.917,0.0,,,,,False
+P066,HY bond book,GT,Goodyear Tire & Rubber Co/The,HY,Consumer Discretionary,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8126600.000000001,-1873399.999999999,2031-04-30,"<bound method Series.isin of isin               US382550BJ95
+coupon                     5.25
+maturity             2031-04-30
+seniority                SENIOR
+amt_outstanding           550.0
+price_clean              81.266
+accrued                 2.40625
+rating_sp                    B+
+rating_moody                 B2
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: GT, dtype: object>",5.25,81.266,2.40625,,,,,False
+P067,HY bond book,NWL,Newell Brands Inc,HY,Consumer Discretionary,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9875900.0,-124100.0,2032-05-15,"<bound method Series.isin of isin               US651229BE57
+coupon                    6.625
+maturity             2032-05-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              98.759
+accrued                2.760417
+rating_sp                    B+
+rating_moody                 B2
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: NWL, dtype: object>",6.625,98.759,2.76041666666667,,,,,False
+P068,HY bond book,CZR,Caesars Entertainment Inc,HY,Consumer Discretionary,B,HY,0.3,0.0261,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8421600.0,-1578400.0,2032-10-15,"<bound method Series.isin of isin               US12769GAD25
+coupon                      6.0
+maturity             2032-10-15
+seniority                SENIOR
+amt_outstanding          1100.0
+price_clean              84.216
+accrued                     0.0
+rating_sp                    B-
+rating_moody               Caa1
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: CZR, dtype: object>",6.0,84.216,0.0,,,,,False
+P069,HY bond book,MGM,MGM Resorts International,HY,Consumer Discretionary,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9638800.0,-361200.0,2032-04-15,"<bound method Series.isin of isin               US552953CJ87
+coupon                      6.5
+maturity             2032-04-15
+seniority                SENIOR
+amt_outstanding           750.0
+price_clean              96.388
+accrued                     0.0
+rating_sp                   BB-
+rating_moody                 B1
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: MGM, dtype: object>",6.5,96.388,0.0,,,,,False
+P070,HY bond book,NCLH,NCL Corp Ltd,HY,Consumer Discretionary,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10185200.0,185200.0,2031-10-15,"<bound method Series.isin of isin               US62886HCA77
+coupon                     8.75
+maturity             2031-10-15
+seniority                SENIOR
+amt_outstanding           950.0
+price_clean             101.852
+accrued                     0.0
+rating_sp                    B+
+rating_moody                 B3
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: NCLH, dtype: object>",8.75,101.852,0.0,,,,,False
+P071,HY bond book,AXL,American Axle & Manufacturing,HY,Consumer Discretionary,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9531100.000000002,-468899.9999999981,2029-10-01,"<bound method Series.isin of isin                                                    US02406PBB58
+coupon                                                           5.0
+maturity                                                  2029-10-01
+seniority                                                     SENIOR
+amt_outstanding                                                600.0
+price_clean                                                   95.311
+accrued                                                     0.194444
+rating_sp                                                         B+
+rating_moody                                                      B3
+price_date                                                2026-10-14
+rating_used                                                      BB-
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: AXL, dtype: object>",5.0,95.311,0.194444444444444,,,,,False
+P072,HY bond book,F,Ford Motor Co,IG,Consumer Discretionary,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9822300.0,-177700.0,2031-11-05,"<bound method Series.isin of isin               US345397G313
+coupon                    6.054
+maturity             2031-11-05
+seniority                SENIOR
+amt_outstanding          1250.0
+price_clean              98.223
+accrued                2.690667
+rating_sp                  BBB-
+rating_moody                Ba1
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: F, dtype: object>",6.054,98.223,2.69066666666667,,,,,True
+P073,HY bond book,YUM,Yum! Brands Inc,HY,Consumer Discretionary,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9236200.0,-763800.0,2032-01-31,"<bound method Series.isin of isin               US988498AP63
+coupon                    4.625
+maturity             2032-01-31
+seniority                SENIOR
+amt_outstanding          1100.0
+price_clean              92.362
+accrued                0.179861
+rating_sp                    BB
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: YUM, dtype: object>",4.625,92.362,0.179861111111111,,,,,True
+P074,HY bond book,GAP,Gap Inc/The,HY,Consumer Discretionary,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8893100.0,-1106900.0,2031-10-01,"<bound method Series.isin of isin               US364760AQ18
+coupon                    3.875
+maturity             2031-10-01
+seniority                SENIOR
+amt_outstanding           750.0
+price_clean              88.931
+accrued                0.150694
+rating_sp                   BB+
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: GAP, dtype: object>",3.875,88.931,0.150694444444444,,,,,False
+P075,HY bond book,WHR,Whirlpool Corp,HY,Consumer Discretionary,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8650600.0,-1349400.0,2030-06-15,"<bound method Series.isin of isin               US963320BD71
+coupon                    6.125
+maturity             2030-06-15
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean              86.506
+accrued                2.041667
+rating_sp                    B+
+rating_moody                 B2
+price_date           2026-10-14
+rating_used                 BB-
+note                        NaN
+Name: WHR, dtype: object>",6.125,86.506,2.04166666666667,,,,,False
+P076,HY bond book,M,Macy's Inc,HY,Consumer Discretionary,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10162900.000000002,162900.00000000186,2033-08-01,"<bound method Series.isin of isin               US55617LAS16
+coupon                    7.375
+maturity             2033-08-01
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean             101.629
+accrued                1.515972
+rating_sp                   BB+
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: M, dtype: object>",7.375,101.629,1.51597222222222,,,,,False
+P077,HY bond book,BLDR,Builders FirstSource Inc,HY,Consumer Discretionary,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8754400.0,-1245600.0,2032-02-01,"<bound method Series.isin of isin               US12008RAP29
+coupon                     4.25
+maturity             2032-02-01
+seniority                SENIOR
+amt_outstanding          1300.0
+price_clean              87.544
+accrued                0.873611
+rating_sp                   BB-
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: BLDR, dtype: object>",4.25,87.544,0.873611111111111,,,,,False
+P078,HY bond book,CCL,Carnival Corp Ltd,IG,Consumer Discretionary,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9782600.0,-217400.0,2031-06-15,"<bound method Series.isin of isin               US143658BZ43
+coupon                    5.875
+maturity             2031-06-15
+seniority                SENIOR
+amt_outstanding          1000.0
+price_clean              97.826
+accrued                1.958333
+rating_sp                  BBB-
+rating_moody                Ba1
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: CCL, dtype: object>",5.875,97.826,1.95833333333333,,,,,False
+P079,HY bond book,LW,Lamb Weston Holdings Inc,HY,Consumer Staples,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9090800.0,-909200.0,2032-01-31,"<bound method Series.isin of isin               US513272AE49
+coupon                    4.375
+maturity             2032-01-31
+seniority                SENIOR
+amt_outstanding           700.0
+price_clean              90.908
+accrued                0.911458
+rating_sp                   BB+
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: LW, dtype: object>",4.375,90.908,0.911458333333333,,,,,False
+P080,HY bond book,RIG,Transocean International Ltd,HY,Energy,B-,HY,0.3,0.0502,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10386000.0,386000.0,2031-05-15,"<bound method Series.isin of isin               US893830BZ10
+coupon                      8.5
+maturity             2031-05-15
+seniority                SENIOR
+amt_outstanding           900.0
+price_clean              103.86
+accrued                3.541667
+rating_sp                     B
+rating_moody                 B3
+price_date           2026-10-14
+rating_used                  B-
+note                        NaN
+Name: RIG, dtype: object>",8.5,103.86,3.54166666666667,,,,,False
+P081,HY bond book,NBR,Nabors Industries Inc,HY,Energy,B,HY,0.3,0.0261,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10229300.000000002,229300.00000000183,2031-08-15,"<bound method Series.isin of isin               US62957HAQ83
+coupon                    8.875
+maturity             2031-08-15
+seniority                SENIOR
+amt_outstanding           550.0
+price_clean             102.293
+accrued                1.479167
+rating_sp                  CCC+
+rating_moody                 B3
+price_date           2026-10-14
+rating_used                   B
+note                        NaN
+Name: NBR, dtype: object>",8.875,102.293,1.47916666666667,,,,,False
+P082,HY bond book,SM,SM Energy Co,HY,Energy,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10380200.000000002,380200.00000000186,2031-07-01,"<bound method Series.isin of isin               US17888HAB96
+coupon                     8.75
+maturity             2031-07-01
+seniority                SENIOR
+amt_outstanding          1350.0
+price_clean             103.802
+accrued                2.527778
+rating_sp                    BB
+rating_moody                 B1
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: SM, dtype: object>",8.75,103.802,2.52777777777778,,,,,False
+P083,HY bond book,OXY,Occidental Petroleum Corp,IG,Energy,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10687100.0,687100.0,2031-05-01,"<bound method Series.isin of isin               US674599DD43
+coupon                      7.5
+maturity             2031-05-01
+seniority                SENIOR
+amt_outstanding          869.55
+price_clean             106.871
+accrued                3.416667
+rating_sp                   BB+
+rating_moody               Baa3
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: OXY, dtype: object>",7.5,106.871,3.41666666666667,,,,,False
+P084,HY bond book,MUR,Murphy Oil Corp,HY,Energy,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9762100.0,-237900.0,2032-10-01,"<bound method Series.isin of isin               US626717AP72
+coupon                      6.0
+maturity             2032-10-01
+seniority                SENIOR
+amt_outstanding           600.0
+price_clean              97.621
+accrued                0.233333
+rating_sp                    BB
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: MUR, dtype: object>",6.0,97.621,0.233333333333333,,,,,False
+P085,HY bond book,PFSI,PennyMac Financial Services In,HY,Financials,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8660500.0,-1339500.0,2031-09-15,"<bound method Series.isin of isin               US70932MAC10
+coupon                     5.75
+maturity             2031-09-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              86.605
+accrued                0.479167
+rating_sp                    B+
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: PFSI, dtype: object>",5.75,86.605,0.479166666666667,,,,,False
+P086,HY bond book,SVC,Service Properties Trust,HY,Financials,B-,HY,0.3,0.0502,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9874000.0,-126000.0,2032-06-15,"<bound method Series.isin of isin               US81761LAE20
+coupon                    8.875
+maturity             2032-06-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean               98.74
+accrued                3.303472
+rating_sp                     B
+rating_moody                 B3
+price_date           2026-10-14
+rating_used                  B-
+note                        NaN
+Name: SVC, dtype: object>",8.875,98.74,3.30347222222222,,,,,False
+P087,HY bond book,NAVI,Navient Corp,HY,Financials,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10019799.999999998,19799.999999998137,2031-10-15,"<bound method Series.isin of isin               US63938CAR97
+coupon                    9.375
+maturity             2031-10-15
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean             100.198
+accrued                     0.0
+rating_sp                   BB-
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: NAVI, dtype: object>",9.375,100.198,0.0,,,,,False
+P088,HY bond book,IRM,Iron Mountain Inc,HY,Financials,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9212500.0,-787500.0,2031-02-15,"<bound method Series.isin of isin               US46284VAN10
+coupon                      4.5
+maturity             2031-02-15
+seniority                SENIOR
+amt_outstanding          1100.0
+price_clean              92.125
+accrued                    0.75
+rating_sp                   BB-
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                 BB-
+note                        NaN
+Name: IRM, dtype: object>",4.5,92.125,0.75,,,,,False
+P089,HY bond book,OMF,OneMain Finance Corp,HY,Financials,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9865800.0,-134200.0,2031-11-15,"<bound method Series.isin of isin               US682691AG50
+coupon                    7.125
+maturity             2031-11-15
+seniority                SENIOR
+amt_outstanding           750.0
+price_clean              98.658
+accrued                 2.96875
+rating_sp                    BB
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: OMF, dtype: object>",7.125,98.658,2.96875,,,,,False
+P090,HY bond book,THC,Tenet Healthcare Corp,HY,Health Care,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9642700.0,-357300.0,2033-11-15,"<bound method Series.isin of isin                                                    US88033GDV95
+coupon                                                           6.0
+maturity                                                  2033-11-15
+seniority                                                     SENIOR
+amt_outstanding                                                750.0
+price_clean                                                   96.427
+accrued                                                          2.5
+rating_sp                                                         B+
+rating_moody                                                      B1
+price_date                                                2026-10-14
+rating_used                                                       BB
+note               widened to 2-10y: no USD fixed senior unsecure...
+Name: THC, dtype: object>",6.0,96.427,2.5,,,,,False
+P091,HY bond book,MOH,Molina Healthcare Inc,HY,Health Care,BB-,HY,0.15,0.0085,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8797799.999999998,-1202200.000000002,2032-05-15,"<bound method Series.isin of isin               US60855RAL42
+coupon                    3.875
+maturity             2032-05-15
+seniority                SENIOR
+amt_outstanding           750.0
+price_clean              87.978
+accrued                1.614583
+rating_sp                   BB-
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                 BB-
+note                        NaN
+Name: MOH, dtype: object>",3.875,87.978,1.61458333333333,,,,,False
+P092,HY bond book,DVA,DaVita Inc,HY,Health Care,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8999299.999999998,-1000700.000000002,2031-02-15,"<bound method Series.isin of isin               US23918KAT51
+coupon                     3.75
+maturity             2031-02-15
+seniority                SENIOR
+amt_outstanding          1500.0
+price_clean              89.993
+accrued                   0.625
+rating_sp                   BB-
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: DVA, dtype: object>",3.75,89.993,0.625,,,,,False
+P093,HY bond book,URI,United Rentals North America I,HY,Industrials,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8936400.0,-1063600.0,2032-01-15,"<bound method Series.isin of isin               US911365BP80
+coupon                     3.75
+maturity             2032-01-15
+seniority                SENIOR
+amt_outstanding           750.0
+price_clean              89.364
+accrued                  0.9375
+rating_sp                  BBB-
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                BBB-
+note                        NaN
+Name: URI, dtype: object>",3.75,89.364,0.9375,,,,,False
+P094,HY bond book,CLF,Cleveland-Cliffs Inc,HY,Materials,B+,HY,0.3,0.018,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10057800.000000002,57800.00000000186,2031-09-15,"<bound method Series.isin of isin               US185899AS01
+coupon                      7.5
+maturity             2031-09-15
+seniority                SENIOR
+amt_outstanding           850.0
+price_clean             100.578
+accrued                   0.625
+rating_sp                   NaN
+rating_moody                 B2
+price_date           2026-10-14
+rating_used                  B+
+note                        NaN
+Name: CLF, dtype: object>",7.5,100.578,0.625,,,,,False
+P095,HY bond book,OLN,Olin Corp,HY,Materials,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9499400.0,-500600.0,2030-02-01,"<bound method Series.isin of isin               US680665AK27
+coupon                      5.0
+maturity             2030-02-01
+seniority                SENIOR
+amt_outstanding         515.321
+price_clean              94.994
+accrued                1.027778
+rating_sp                    BB
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: OLN, dtype: object>",5.0,94.994,1.02777777777778,,,,,False
+P096,HY bond book,BALL,Ball Corp,HY,Materials,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,8771700.0,-1228300.0,2031-09-15,"<bound method Series.isin of isin               US058498AX40
+coupon                    3.125
+maturity             2031-09-15
+seniority                SENIOR
+amt_outstanding           850.0
+price_clean              87.717
+accrued                0.260417
+rating_sp                   BB+
+rating_moody                Ba1
+price_date           2026-10-14
+rating_used                 BB+
+note                        NaN
+Name: BALL, dtype: object>",3.125,87.717,0.260416666666667,,,,,False
+P097,HY bond book,AVNT,Avient Corp,HY,Materials,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9803100.0,-196900.0,2031-11-01,"<bound method Series.isin of isin               US05368VAB27
+coupon                     6.25
+maturity             2031-11-01
+seniority                SENIOR
+amt_outstanding           650.0
+price_clean              98.031
+accrued                2.847222
+rating_sp                   BB-
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: AVNT, dtype: object>",6.25,98.031,2.84722222222222,,,,,False
+P098,HY bond book,AMKR,Amkor Technology Inc,HY,Technology,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9483799.999999998,-516200.00000000186,2033-10-01,"<bound method Series.isin of isin               US031652BL34
+coupon                    5.875
+maturity             2033-10-01
+seniority                SENIOR
+amt_outstanding           500.0
+price_clean              94.838
+accrued                0.228472
+rating_sp                    BB
+rating_moody                Ba3
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: AMKR, dtype: object>",5.875,94.838,0.228472222222222,,,,,False
+P099,HY bond book,NRG,NRG Energy Inc,HY,Utilities,BB,HY,0.15,0.0043,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,9003500.0,-996500.0,2031-02-15,"<bound method Series.isin of isin               US629377CR16
+coupon                    3.625
+maturity             2031-02-15
+seniority                SENIOR
+amt_outstanding          1030.0
+price_clean              90.035
+accrued                0.604167
+rating_sp                    BB
+rating_moody                Ba2
+price_date           2026-10-14
+rating_used                  BB
+note                        NaN
+Name: NRG, dtype: object>",3.625,90.035,0.604166666666667,,,,,False
+P100,HY bond book,VST,Vistra Operations Co LLC,IG,Utilities,BB+,HY,0.15,0.0026,BOND,LONG_BOND,LONG,SENIOR,0.75,10000000.0,10000000.0,10337200.0,337200.0,2031-10-15,"<bound method Series.isin of isin                                         US92840VAP76
+coupon                                               7.75
+maturity                                       2031-10-15
+seniority                                          SENIOR
+amt_outstanding                                    1450.0
+price_clean                                       103.372
+accrued                                               0.0
+rating_sp                                            BBB-
+rating_moody                                          Ba1
+price_date                                     2026-10-14
+rating_used                                           BB+
+note               rating_used converted from Moody's Ba1
+Name: VST, dtype: object>",7.75,103.372,0.0,,,,,False
+P101,Financials CDS block,MET,MetLife Inc,IG,Financials,A-,IG,0.03,0.0005,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,95385.66335211309,95385.66335211309,2031-12-20,,,,,78.26877,100.0,TWO_WAY,4.389335686572417,False
+P102,Financials CDS block,PRU,Prudential Financial Inc,IG,Financials,A-,IG,0.03,0.0005,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,57126.05473955249,57126.05473955249,2031-12-20,,,,,86.93677,100.0,TWO_WAY,4.373042099048433,False
+P103,Financials CDS block,ALLY,Ally Financial Inc,IG,Financials,BBB-,IG,0.06,0.002,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,1528800.713486031,1528800.713486031,2031-12-20,,,,,142.0736,500.0,TWO_WAY,4.271271170514472,False
+P104,Financials CDS block,AIG,American International Group I,IG,Financials,BBB+,IG,0.06,0.0008,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,157205.61576443224,157205.61576443224,2031-12-20,,,,,64.39751,100.0,TWO_WAY,4.415579240789962,False
+P105,Financials CDS block,RDN,Radian Group Inc,IG,Financials,BBB-,IG,0.06,0.002,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,1759933.9105597625,1759933.9105597625,2031-12-20,,,,,95.98576,500.0,TWO_WAY,4.356118513445869,False
+P106,Financials CDS block,AXP,American Express Co,IG,Financials,A-,IG,0.03,0.0005,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,107771.85865200363,107771.85865200363,2031-12-20,,,,,75.47631,100.0,SHARED_CURVE,4.394602062414083,False
+P107,Financials CDS block,LNC,Lincoln National Corp,IG,Financials,BBB,IG,0.06,0.0013,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,-208528.8376424123,-208528.8376424123,2031-12-20,,,,,148.9645,100.0,TWO_WAY,4.2587760038887845,False
+P108,Financials CDS block,PNC,PNC Financial Services Group I,IG,Financials,A-,IG,0.03,0.0005,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,107771.85865200363,107771.85865200363,2031-12-20,,,,,75.47631,100.0,SHARED_CURVE,4.394602062414083,False
+P109,Financials CDS block,ALL,Allstate Corp/The,IG,Financials,BBB+,IG,0.06,0.0008,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,284226.62542010937,284226.62542010937,2031-12-20,,,,,36.40302,100.0,TWO_WAY,4.469184313785172,False
+P110,Financials CDS block,COF,Capital One Financial Corp,IG,Financials,BBB+,IG,0.06,0.0008,CDS,SELL_PROTECTION,LONG,SENIOR,0.75,10000000.0,10000000.0,107771.85865200363,107771.85865200363,2031-12-20,,,,,75.47631,100.0,SHARED_CURVE,4.394602062414083,False
+P111,CDS-bond basis,AMZN,Amazon.com Inc,IG,Consumer Discretionary,A+,IG,0.03,0.0004,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,10000000.0,-10000000.0,-110447.20687545296,-110447.20687545296,2031-12-20,,,,,74.87403,100.0,TWO_WAY,4.395739025217851,True
+P112,CDS-bond basis,VZ,Verizon Communications Inc,IG,Communications,BBB+,IG,0.06,0.0008,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,10000000.0,-10000000.0,-79911.21395633773,-79911.21395633773,2031-12-20,,,,,81.76688,100.0,TWO_WAY,4.3827503990725525,True
+P113,CDS-bond basis,WMT,Walmart Inc,IG,Consumer Staples,AA,IG,0.02,0.0003,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,10000000.0,-10000000.0,-345446.4977829021,-345446.4977829021,2031-12-20,,,,,23.14652,100.0,TWO_WAY,4.494871250890683,True
+P114,CDS-bond basis,F,Ford Motor Co,IG,Consumer Discretionary,BB+,HY,0.15,0.0026,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,10000000.0,-10000000.0,-1453897.4454648842,-1453897.4454648842,2031-12-20,,,,,157.388,500.0,TWO_WAY,4.243568367321881,True
+P115,CDS-bond basis,YUM,Yum! Brands Inc,HY,Consumer Discretionary,BB,HY,0.15,0.0043,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,10000000.0,-10000000.0,-41090.58127243354,-41090.58127243354,2031-12-20,,,,,90.58894,100.0,TWO_WAY,4.366201179509377,True
+IDXIG001,Index hedge,AMD,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG002,Index hedge,HON,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG003,Index hedge,AEP,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG004,Index hedge,AXP,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG005,Index hedge,AIG,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG006,Index hedge,ARW,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG007,Index hedge,AZO,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG008,Index hedge,AVT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG009,Index hedge,BAX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG010,Index hedge,VZ,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG011,Index hedge,BBY,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG012,Index hedge,BA,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG013,Index hedge,BSX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG014,Index hedge,BMY,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG015,Index hedge,CPB,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG016,Index hedge,CCL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG017,Index hedge,CAT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG018,Index hedge,CAG,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG019,Index hedge,CSX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG020,Index hedge,TGT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG021,Index hedge,DE,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG022,Index hedge,D,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG023,Index hedge,DOW,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG024,Index hedge,FDX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG025,Index hedge,F,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG026,Index hedge,FCX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG027,Index hedge,GE,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG028,Index hedge,GIS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG029,Index hedge,HAL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG030,Index hedge,KHC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG031,Index hedge,HPQ,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG032,Index hedge,HD,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG033,Index hedge,IBM,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG034,Index hedge,IP,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG035,Index hedge,JNJ,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG036,Index hedge,KR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG037,Index hedge,LEN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG038,Index hedge,LNC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG039,Index hedge,LOW,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG040,Index hedge,MCD,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG041,Index hedge,CVS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG042,Index hedge,MSI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG043,Index hedge,NOC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG044,Index hedge,OXY,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG045,Index hedge,OMC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG046,Index hedge,PFE,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG047,Index hedge,EXC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG048,Index hedge,MO,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG049,Index hedge,COP,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG050,Index hedge,PHM,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG051,Index hedge,PNC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG052,Index hedge,PG,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG053,Index hedge,R,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG054,Index hedge,SHW,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG055,Index hedge,SO,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG056,Index hedge,LUV,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG057,Index hedge,T,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG058,Index hedge,TMO,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG059,Index hedge,TOL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG060,Index hedge,UNP,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG061,Index hedge,UNH,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG062,Index hedge,RTX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG063,Index hedge,WMT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG064,Index hedge,WMB,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG065,Index hedge,AES,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG066,Index hedge,AMGN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG067,Index hedge,CSCO,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG068,Index hedge,CMCSA,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG069,Index hedge,DELL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG070,Index hedge,INTC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG071,Index hedge,MSFT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG072,Index hedge,ORCL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG073,Index hedge,TSN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG074,Index hedge,CAH,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG075,Index hedge,DHI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG076,Index hedge,TEVA,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG077,Index hedge,CNQCN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG078,Index hedge,ENBCN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG079,Index hedge,RDN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG080,Index hedge,RCL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG081,Index hedge,ALL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG082,Index hedge,BWA,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG083,Index hedge,EMN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG084,Index hedge,PRU,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG085,Index hedge,UPS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG086,Index hedge,MCK,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG087,Index hedge,LMT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG088,Index hedge,COF,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG089,Index hedge,ALLY,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG090,Index hedge,DRI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG091,Index hedge,DGX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG092,Index hedge,NEE,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG093,Index hedge,AMZN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG094,Index hedge,HRB,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG095,Index hedge,VLO,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG096,Index hedge,TMUS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG097,Index hedge,FE,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG098,Index hedge,NVDA,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG099,Index hedge,HST,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG100,Index hedge,SRE,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG101,Index hedge,SPG,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG102,Index hedge,DVN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG103,Index hedge,NFLX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG104,Index hedge,ELV,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG105,Index hedge,MET,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG106,Index hedge,MDLZ,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG107,Index hedge,TRPCN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG108,Index hedge,EXPE,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG109,Index hedge,SPCX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG110,Index hedge,META,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG111,Index hedge,DAL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG112,Index hedge,GM,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG113,Index hedge,KMI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG114,Index hedge,HCA,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG115,Index hedge,MPC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG116,Index hedge,ABBV,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG117,Index hedge,OVV,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG118,Index hedge,GOOGL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG119,Index hedge,VST,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG120,Index hedge,DXC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG121,Index hedge,AVGO,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG122,Index hedge,CI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG123,Index hedge,DIS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG124,Index hedge,APA,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXIG125,Index hedge,ET,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,284376.71836619306,-284376.71836619306,-4980.29949783698,-4980.29949783698,2031-12-20,,,,,,,,,False
+IDXHY001,Index hedge,ACI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY002,Index hedge,ALIAUS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY003,Index hedge,AAL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY004,Index hedge,AXL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY005,Index hedge,AMKR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY006,Index hedge,HOUS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY007,Index hedge,ARMK,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY008,Index hedge,ASH,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY009,Index hedge,ASURUS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY010,Index hedge,AVNT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY011,Index hedge,CAR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY012,Index hedge,BALL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY013,Index hedge,BBWI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY014,Index hedge,BHCCN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY015,Index hedge,BZH,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY016,Index hedge,BBDBCN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY017,Index hedge,BYD,,,,,,,,CDS,BUY_PROTECTION,SHORT,SUBORDINATED,1.0,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY018,Index hedge,BLDR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY019,Index hedge,CZR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY020,Index hedge,CVNA,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY021,Index hedge,CHTR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY022,Index hedge,CE,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY023,Index hedge,CCO,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY024,Index hedge,CLF,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY025,Index hedge,CYH,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY026,Index hedge,CRWV,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY027,Index hedge,CRGYFN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY028,Index hedge,CSCHLD,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY029,Index hedge,DVA,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY030,Index hedge,WBDISC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY031,Index hedge,UFS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY032,Index hedge,FREMOR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY033,Index hedge,GNW,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY034,Index hedge,GFLCN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY035,Index hedge,GTN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY036,Index hedge,HILCRP,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY037,Index hedge,HLT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY038,Index hedge,HBGCN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY039,Index hedge,IHRT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY040,Index hedge,IRM,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY041,Index hedge,HOV,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY042,Index hedge,KBH,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY043,Index hedge,KSS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY044,Index hedge,LW,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY045,Index hedge,RGCARE,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY046,Index hedge,LUMN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY047,Index hedge,M,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY048,Index hedge,MBI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY049,Index hedge,MEDLUS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY050,Index hedge,MGM,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY051,Index hedge,MOH,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY052,Index hedge,MPW,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY053,Index hedge,MUR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY054,Index hedge,NBR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY055,Index hedge,NAVI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY056,Index hedge,NCLH,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY057,Index hedge,NWL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY058,Index hedge,JWN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY059,Index hedge,NRG,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY060,Index hedge,EA,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY061,Index hedge,OLN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY062,Index hedge,SOLEIN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY063,Index hedge,OMF,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY064,Index hedge,OGN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY065,Index hedge,SKYD,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY066,Index hedge,PFSI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY067,Index hedge,PCG,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY068,Index hedge,PBI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY069,Index hedge,POST,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY070,Index hedge,RRD,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY071,Index hedge,SABHLD,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY072,Index hedge,SEE,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY073,Index hedge,SVC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY074,Index hedge,SIRI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY075,Index hedge,SM,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY076,Index hedge,BMCAUS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY077,Index hedge,SPLS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY078,Index hedge,TLN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY079,Index hedge,THC,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY080,Index hedge,ADT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY081,Index hedge,GAP,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY082,Index hedge,GT,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY083,Index hedge,HTZ,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY084,Index hedge,TDG,,,,,,,,CDS,BUY_PROTECTION,SHORT,SUBORDINATED,1.0,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY085,Index hedge,RIG,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY086,Index hedge,UIS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY087,Index hedge,UAL,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY088,Index hedge,URI,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY089,Index hedge,UNITUS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY090,Index hedge,UHS,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY091,Index hedge,UVN,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY092,Index hedge,VENLNG,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY093,Index hedge,WFRD,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY094,Index hedge,WHR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY095,Index hedge,XRX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY096,Index hedge,XIFR,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY097,Index hedge,YUM,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY098,Index hedge,TIBX,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY099,Index hedge,DTV,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False
+IDXHY100,Index hedge,NXST,,,,,,,,CDS,BUY_PROTECTION,SHORT,SENIOR,0.75,172456.17821712204,-172456.17821712204,-10603.81303003619,-10603.81303003619,2031-12-20,,,,,,,,,False

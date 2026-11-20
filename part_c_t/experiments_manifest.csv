@@ -12,6 +12,9 @@ conc_bby_05pct,stress,books/conc_bby_05pct.csv,,,,Best Buy (BBB+) bond at 5% of 
 conc_bby_10pct,stress,books/conc_bby_10pct.csv,,,,Best Buy (BBB+) bond at 10% of bond notional (S2-S3)
 conc_bby_20pct,stress,books/conc_bby_20pct.csv,,,,Best Buy (BBB+) bond at 20% of bond notional (S2-S3)
 conc_sector_x2,stress,books/conc_sector_x2.csv,,,,Consumer Discretionary bonds doubled; total notional fixed (S4)
-# hedge_a,hedge,,,books/hedge_a.csv,,(a) matching protection on the top five names
-# hedge_b,hedge,,,books/hedge_b.csv,,(b) same-sector proxies
-# hedge_c,hedge,,,books/hedge_c.csv,,(c) CDX IG and HY split into constituents
+hedge_a,hedge,,,books/hedge_a_rows.csv,806892.27,(a) matching protection on the Gaussian top five: RIG SVC MGM ALLY(20mm) CZR
+hedge_a_sa,hedge,,,books/hedge_a_sa_rows.csv,1075708.20,(a-SA) matching protection on the SA top five: RIG NBR NCLH CLF NWL
+hedge_b,hedge,,,books/hedge_b_rows.csv,1046105.92,(b) same-sector proxies: VENLNG HOUS CVNA HST(20mm) KSS
+hedge_c,hedge,,,books/hedge_c_rows.csv,917049.69,(c) CDX IG 40.4mm + CDX HY 19.6mm split into constituents
+hedge_b_eqcost,hedge,,,books/hedge_b_eqcost_rows.csv,806892.27,(b) resized to the annual cost of (a); indicative
+hedge_c_eqcost,hedge,,,books/hedge_c_eqcost_rows.csv,806892.27,(c) resized to the annual cost of (a); indicative

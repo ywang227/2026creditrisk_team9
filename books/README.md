@@ -36,5 +36,30 @@ Rules applied to every positions book (`build_books.py` asserts each one):
 
 ## Week 4 hedges
 
-To build: `hedge_a.csv`, `hedge_b.csv`, `hedge_c.csv` (rows added to the base book, run with
-`add_positions`), `hedge_costs.csv`, and `hedge_a_sa.csv` if D1 = B.
+Built by `books/build_hedges.py` (standard v2.0, part 3). Each package comes in two files:
+`<ID>.csv` is the hedged book the standard asks for (the 115 base rows P001–P115 unchanged, then
+the hedge rows), and `<ID>_rows.csv` holds the hedge rows alone, which is what
+`run_experiments.py --add-positions` reads. The manifest points at the `_rows` files.
+
+| ID | Protection bought | Notional | Annual cost | Quotes |
+| --- | --- | ---: | ---: | --- |
+| `hedge_a` | RIG, SVC, MGM, ALLY (USD 20mm), CZR: the Gaussian top five by incremental VaR (H1, H4) | 60.0 | 0.807 | 1 of 5 two-way |
+| `hedge_a_sa` | RIG, NBR, NCLH, CLF, NWL: the SA top five by contribution (H2) | 50.0 | 1.076 | 1 of 5 two-way |
+| `hedge_b` | VENLNG, HOUS, CVNA, HST (USD 20mm), KSS: one same-sector proxy per (a) target | 60.0 | 1.046 | 2 of 5 two-way |
+| `hedge_c` | CDX IG 40.4 + CDX HY 19.6, split into 225 constituent rows (H3) | 60.0 | 0.917 | both indices two-way |
+| `hedge_b_eqcost` | (b) × 0.771, to the annual cost of (a) | 46.3 | 0.807 | indicative |
+| `hedge_c_eqcost` | (c) × 0.880, to the annual cost of (a) | 52.8 | 0.807 | indicative |
+
+(USD mm; costs are USD mm a year.)
+
+- Single-name rows: `position_id` H001–H005, block `Hedge`, 5Y bought protection maturing
+  2031-12-20, senior, `lgd_sa` 0.75; issuer fields from `universe.csv`; spread, coupon and quote
+  type from `data_v1/inputs/cds.csv`; bond columns blank; `basis_package` False.
+- Index rows: `decompose_index()` with IDs IDXIG001–IDXIG125 and IDXHY001–IDXHY100, block
+  `Index hedge`; Boyd Gaming and TransDigm are subordinated (LGD 100% under SA).
+- Marks (H5): `(s − c)/10,000 × RPV01(s) × N`, with `rpv01()` copied from
+  `data_v1/scripts/build_portfolio.py`; the script asserts it reproduces every base-book CDS mark.
+  CDX IG −0.708, CDX HY (100 − 106.149)/100 × 19.6 = −1.205.
+- `hedge_costs.csv`: one row per package and name; CDX HY's price converts to a 343.4 bp spread.
+- `top_five_overlap.csv`: Gaussian, SA and Student-t top five side by side, with the proxy of
+  each Gaussian target.

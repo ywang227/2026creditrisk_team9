@@ -34,7 +34,7 @@ books/         Pair A's stress and hedge books (build_books.py rebuilds them fro
 results/       all three models' outputs: results_<model>_<scenario>.csv
 tests/         test_copula.py (engine rules), test_regression.py (published numbers), test_sa.py,
                test_experiments.py (the three-engine runner),
-               test_books.py (Pair A's stress books)
+               test_books.py, test_hedges.py (Pair A's stress and hedge books)
 ```
 
 **Always import from `core`, never from `core.copula` or `core.correlation_checks`.**
@@ -84,7 +84,8 @@ $PY part_c_t/compare_models.py                      # comparison tables + figure
 $PY part_a_sa/run_sa.py --scenario all              # SA: base + 4 assumption-only rows (unchanged)
 $PY part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv  # books x 3 engines
 $PY books/build_books.py                            # rebuild Pair A's week-3 stress books
-$PY -m unittest discover -s tests                   # 54 tests, ~8s
+$PY books/build_hedges.py                           # rebuild Pair A's week-4 hedge books
+$PY -m unittest discover -s tests                   # 61 tests, ~9s
 MF772_SLOW=1 $PY -m unittest tests.test_regression  # reproduce the 1M numbers, GAUSS and T, ~90s
 $PY -m unittest tests.test_copula.TailTests.test_discrete_var_and_fractional_tail_mass  # one test
 ```

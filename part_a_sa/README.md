@@ -137,15 +137,36 @@ these are the final SA numbers; the copula columns come from the full 1M run on 
 - **Sector doubling raises K_SA** only because Consumer Discretionary is HY-heavy (13 of its 21
   bonds), not because of the concentration itself.
 
+## Week 4 hedges (SA)
+
+Built by `books/build_hedges.py` (see `books/README.md`), run with `run_experiments.py`.
+
+| ID | K_SA | Saved | Effectiveness | Saved per USD 1mm | Saved per USD of cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `hedge_a` | 65.112 | 11.428 | 14.9% | 0.190 | 14.2 |
+| `hedge_a_sa` | 65.006 | 11.534 | 15.1% | 0.231 | 10.7 |
+| `hedge_b` | 66.467 | 10.073 | 13.2% | 0.168 | 9.6 |
+| `hedge_c` | 71.053 | 5.487 | 7.2% | 0.091 | 6.0 |
+| `hedge_b_eqcost` | 68.659 | 7.881 | 10.3% | 0.170 | 9.8 |
+| `hedge_c_eqcost` | 71.699 | 4.841 | 6.3% | 0.092 | 6.0 |
+
+(USD mm; cost-based columns are indicative.)
+
+- **Under SA a proxy hedge is almost as good as a matching one.** With HBR at 0.99, a short on a
+  name the book does not hold is recognised almost in full, at that name's own risk weight. The
+  five proxies are rated like their targets, so (b) saves 10.1 against 11.4 for (a). A copula
+  credits a proxy only through its correlation with the target.
+- **The index hedge saves least per dollar** under SA: most of its notional sits on IG
+  constituents at 0.5–6% weights.
+- **SA prefers its own list per dollar of protection** (0.231 against 0.190), because it puts all
+  USD 50mm on 30%-weight B names; (a) spends USD 20mm on ALLY at 6%.
+
 ## Still to do (Pair A, week 4)
 
 - [x] Fallen angels, concentration and sector books (week 3).
-- [ ] Hedges (a), (b), (c) as `add_positions` files: targets RIG, SVC, MGM, ALLY, CZR
-      (ALLY USD 20mm, the rest USD 10mm); proxies VENLNG, HOUS, CVNA, HST, KSS; CDX IG USD
-      40.4mm + HY USD 19.6mm via `decompose_index`. Marks as in standard H5.
-- [ ] `books/hedge_costs.csv`, with the CDX HY price-to-spread conversion; equal-cost sizing
-      depends on D2. `hedge_a_sa` (RIG, NBR, NCLH, CLF, NWL) only if D1 = B.
-- [ ] Overlap of the copula and SA top-five lists.
+- [x] Hedge books (a), (a-SA), (b), (c), equal-cost (b) and (c), `hedge_costs.csv`,
+      `top_five_overlap.csv`, SA charge on each hedge.
+- [ ] Copula columns of the hedge table: full 1M run on the reference machine (Pair C).
 
 ## Data discipline
 

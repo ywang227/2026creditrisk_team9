@@ -1,0 +1,2 @@
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,run_utc,positions_source,hbr,net_long_jtd_usd,net_short_jtd_usd,rw_net_long_usd,rw_net_short_usd,charge_pre_floor_usd,n_positions,n_issuers,sa_unchanged_by_construction
+SA,hedge_c,71052543.73683423,,,,,,,,,,,,,,,2026-11-20T21:53:20.724612+00:00,add_positions=books/hedge_c_rows.csv,0.957800227571159,708116650.6567483,-31198950.10524805,74956581.81435238,4076046.303954441,71052543.73683423,340,225,False
