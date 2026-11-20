@@ -170,7 +170,9 @@ def main():
     book.add_argument("--positions", type=Path, help="Complete replacement positions CSV")
     book.add_argument("--universe", type=Path, help="Complete replacement universe CSV")
     parser.add_argument("--label", help="Scenario name for a replacement positions or universe CSV")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "results")
+    parser.add_argument("--output-dir", type=Path,
+                        help="Output directory (default: results/gaussian_stress for replacement "
+                             "books, results otherwise)")
     parser.add_argument("--scenario", choices=list(SCENARIOS) + ["all"], default="base")
     parser.add_argument("--n-sims", type=int, default=1_000_000)
     parser.add_argument("--n-bootstrap", type=int, default=200)
@@ -214,6 +216,11 @@ def main():
         validate_inputs(universe, positions)
     if args.universe is not None:
         validate_custom_universe(base_universe, universe)
+    loss_dir = (args.output_dir or ROOT / "results") / "loss_vectors"
+    if args.output_dir is None:
+        args.output_dir = ROOT / "results"
+        if custom_book:
+            args.output_dir /= "gaussian_stress"
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     suffix = override_suffix(args.recovery, args.loading_mult)
@@ -253,7 +260,6 @@ def main():
             result["summary"]["universe_source"] = source_name(args.universe)
         save_results(result, args.output_dir)
         if args.save_losses:
-            loss_dir = args.output_dir / "loss_vectors"
             loss_dir.mkdir(exist_ok=True)
             # Use the engine's issuer order, which also determines its factor draws.
             issuer_mapping = result["issuers"][["issuer_id", "sector"]].to_numpy(dtype=str)

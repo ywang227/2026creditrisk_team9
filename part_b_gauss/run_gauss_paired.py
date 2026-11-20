@@ -15,13 +15,14 @@ sys.path.insert(0, str(ROOT))
 
 from core import CONFIDENCE, DEFAULT_SEED, var_es
 from part_b_gauss.run_gauss import SCENARIOS
+from part_c_t.compare_models import result_table_path
 from part_c_t.run_experiments import read_manifest
 from part_c_t.run_t_paired_stress import paired_intervals
 
 
 def read_run(results_dir, scenario):
     """Check that the saved losses match the summary and the reference settings."""
-    summary = pd.read_csv(results_dir / f"results_GAUSS_{scenario}.csv").iloc[0]
+    summary = pd.read_csv(result_table_path(results_dir, "GAUSS", scenario)).iloc[0]
     bundle = results_dir / "loss_vectors" / f"GAUSS_{scenario}.npz"
     if not bundle.exists():
         raise FileNotFoundError(f"{bundle.name} is missing; rerun {scenario} with --save-losses")
@@ -76,7 +77,11 @@ def main():
             "es_diff_ci_lo_usd": es_low, "es_diff_ci_hi_usd": es_high,
             "noise": noise_label(var_low, var_high), "es_noise": noise_label(es_low, es_high),
         })
-    path = results_dir / "gaussian_paired_changes.csv"
+    output_dir = results_dir / "gaussian_stress"
+    if results_dir.resolve() != ROOT / "results" and not output_dir.is_dir():
+        output_dir = results_dir
+    output_dir.mkdir(exist_ok=True)
+    path = output_dir / "gaussian_paired_changes.csv"
     updated = pd.DataFrame(rows)
     if args.scenario and path.exists():
         prior = pd.read_csv(path)

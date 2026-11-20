@@ -70,7 +70,10 @@ STRESS_LABELS = {
 def collect_summaries(results_dir):
     """Every one-row summary in results/, whichever model wrote it."""
     frames = []
-    for path in sorted(results_dir.glob("results_*.csv")):
+    summaries = {path.name: path for path in results_dir.glob("results_*.csv")}
+    for path in (results_dir / "gaussian_stress").glob("results_GAUSS_*.csv"):
+        summaries[path.name] = path
+    for path in sorted(summaries.values()):
         if path.stem.endswith(("_issuers", "_blocks")):
             continue
         frame = pd.read_csv(path)
@@ -162,14 +165,22 @@ def nu_sweep(table):
     return sweep
 
 
+def result_table_path(results_dir, model, scenario, suffix=""):
+    filename = f"results_{model}_{scenario}{suffix}.csv"
+    stress_path = results_dir / "gaussian_stress" / filename
+    if model == "GAUSS" and stress_path.is_file():
+        return stress_path
+    return results_dir / filename
+
+
 def issuer_table(results_dir, model, scenario="base"):
-    path = results_dir / f"results_{model}_{scenario}_issuers.csv"
+    path = result_table_path(results_dir, model, scenario, "_issuers")
     return pd.read_csv(path) if path.exists() else None
 
 
 def capital_scale(results_dir, model, scenario="base"):
     """VaR / ES of a copula run, which turns ES contributions into capital ones."""
-    path = results_dir / f"results_{model}_{scenario}.csv"
+    path = result_table_path(results_dir, model, scenario)
     if model == "SA" or not path.exists():
         return 1.0
     summary = pd.read_csv(path).iloc[0]

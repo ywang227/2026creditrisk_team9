@@ -277,12 +277,15 @@ def main():
     parser.add_argument("--description", default="")
     parser.add_argument("--models", nargs="+", choices=MODELS, default=MODELS)
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data_v1")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "results")
+    parser.add_argument("--output-dir", type=Path,
+                        help="Override the published results directories for all models")
     parser.add_argument("--n-sims", type=int, default=1_000_000)
     parser.add_argument("--n-bootstrap", type=int, default=200)
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     parser.add_argument("--batch-size", type=int, default=10_000)
     args = parser.parse_args()
+    gaussian_stress_dir = args.output_dir or ROOT / "results" / "gaussian_stress"
+    args.output_dir = args.output_dir or ROOT / "results"
 
     if args.manifest and args.label:
         parser.error("use either --manifest or --label, not both")
@@ -315,7 +318,10 @@ def main():
         for model in args.models:
             print(f"Running {spec.kind} {spec.label} through {model}", flush=True)
             result = run_engine(model, spec.label, book_universe, book_positions, settings)
-            save_engine(model, result, args.output_dir, source)
+            destination = args.output_dir
+            if model == "GAUSS" and spec.kind == "stress":
+                destination = gaussian_stress_dir
+            save_engine(model, result, destination, source)
             rows.append(experiment_rows(spec, model, result["summary"], bases[model],
                                         hedge_notional))
     table = write_table(rows, args.output_dir)
