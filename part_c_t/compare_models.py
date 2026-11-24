@@ -9,10 +9,16 @@ and figure the moment Pair A writes results_SA_<scenario>.csv.
 
 Tables: results.csv (long), comparison_models.csv, change_in_capital.csv,
 nu_sweep.csv, comparison_by_rating.csv, comparison_by_block.csv,
-top_issuers_GAUSS_vs_T.csv, and hedges.csv once run_experiments.py has run a hedge.
+top_issuers_GAUSS_vs_T.csv, and, once run_experiments.py has run a hedge,
+hedge_comparison.csv and hedge_ranking.csv.
 Figures: baseline_by_block.png, ratio_by_rating.png, nu_sweep_T.png,
 tail_dependence_T_base.png, tornado_draft.png, top_issuers_T_base.png,
 convergence_T_base.png, and hedge_effectiveness.png once a hedge has been run.
+
+Every input is read from one folder, results/ by default. The noise rule's
+paired intervals come from paired_intervals.csv in that folder (written by
+part_c_t/paired_intervals.py); a row is used only if its VaR and ES match the
+results file, so an interval can never describe an older run.
 
 Comparing the copulas with the standardised charge by block or by rating needs
 one measure on both sides. The copula engines allocate ES, so their
@@ -31,6 +37,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import to_rgba
 from matplotlib.patches import Patch, PathPatch
 from matplotlib.path import Path as MplPath
 from matplotlib.ticker import FuncFormatter
@@ -62,7 +69,48 @@ STRESS_LABELS = {
     "nu_15": "ν = 15",
     "nu_30": "ν = 30",
     "gaussian_limit": "ν → ∞ (Gaussian)",
+    # Week 3 stress books (standard v2.0, part 2)
+    "fallen_angel": "Fallen angels: 10 BBB− to BB+",
+    "conc_len_05pct": "Lennar (BBB) 5% of bonds",
+    "conc_len_10pct": "Lennar (BBB) 10% of bonds",
+    "conc_len_20pct": "Lennar (BBB) 20% of bonds",
+    "conc_bby_05pct": "Best Buy (BBB+) 5% of bonds",
+    "conc_bby_10pct": "Best Buy (BBB+) 10% of bonds",
+    "conc_bby_20pct": "Best Buy (BBB+) 20% of bonds",
+    "conc_sector_x2": "Consumer Discretionary bonds ×2",
+    # Week 4 hedge packages (standard v2.0, part 3)
+    "hedge_a": "(a) Matching, copula top five",
+    "hedge_a_sa": "(a-SA) Matching, SA top five",
+    "hedge_b": "(b) Sector proxies",
+    "hedge_c": "(c) CDX IG + HY index",
+    "hedge_b_eqcost": "(b) Proxies at the cost of (a)",
+    "hedge_c_eqcost": "(c) Index at the cost of (a)",
 }
+# How each hedge package is compared (standard 3.3 and 3.6): (a), (b) and (c)
+# are ranked at equal notional, and (a) with the resized (b) and (c) at equal
+# cost; (a-SA) is USD 50mm, not 60mm, so it sits beside (a), unranked.
+HEDGE_VIEWS = {
+    "hedge_a": ("equal_notional", "equal_cost"),
+    "hedge_b": ("equal_notional",),
+    "hedge_c": ("equal_notional",),
+    "hedge_a_sa": (),
+    "hedge_b_eqcost": ("equal_cost",),
+    "hedge_c_eqcost": ("equal_cost",),
+}
+PACKAGE_LETTER = {"hedge_a": "a", "hedge_a_sa": "a-SA", "hedge_b": "b", "hedge_c": "c",
+                  "hedge_b_eqcost": "b", "hedge_c_eqcost": "c"}
+NOISE = "within simulation noise"
+
+# Methods compared on the week 3 stress books and week 4 hedges. The Gaussian
+# book runs are Pair B's and have not arrived yet, so the book comparison is SA
+# against Student-t for now. Once Pair B's results_GAUSS_<book>.csv for every
+# book in the manifest are in results/, swap the two lines below to compare
+# SA, Gaussian and Student-t. The base book and the assumption scenarios always
+# compare every method that has results.
+BOOK_MODELS = ["SA", "T"]
+# BOOK_MODELS = ["SA", "GAUSS", "T"]
+PAIRED_COLUMNS = ["diff_ci_lo_usd", "diff_ci_hi_usd", "noise",
+                  "es_diff_ci_lo_usd", "es_diff_ci_hi_usd", "es_noise"]
 
 
 # ----------------------------------------------------------------- tables
@@ -122,27 +170,73 @@ def model_comparison(table):
     return rows.loc[first + [name for name in rows.index if name not in first]].reset_index()
 
 
-def capital_changes(table):
-    """Change of each model's capital against that model's own base scenario."""
+def capital_changes(table, paired=None):
+    """Change of each model's capital (and copula ES) against that model's own base.
+
+    With paired intervals, each copula row also carries the 95% interval of the
+    paired difference and the noise rule's label, for VaR and for ES.
+    """
     rows = []
     for model, group in table.groupby("model", observed=True):
-        capital = group.set_index("scenario").capital_usd
-        if "base" not in capital:
+        runs = group.set_index("scenario")
+        if "base" not in runs.index:
             continue
-        for scenario, value in capital.items():
+        base = runs.loc["base"]
+        for scenario, run in runs.iterrows():
             if scenario != "base":
                 rows.append({"model": model, "scenario": scenario,
-                             "base_capital_usd": capital["base"], "capital_usd": value})
+                             "base_capital_usd": base.capital_usd, "capital_usd": run.capital_usd,
+                             "base_es_usd": base.es_usd, "es_usd": run.es_usd})
         # The nu sweep ends at the Gaussian model itself.
         if model == "T" and "base" in table[table.model == "GAUSS"].scenario.values:
-            gauss = table[(table.model == "GAUSS") & (table.scenario == "base")].capital_usd.iloc[0]
+            gauss = table[(table.model == "GAUSS") & (table.scenario == "base")].iloc[0]
             rows.append({"model": model, "scenario": "gaussian_limit",
-                         "base_capital_usd": capital["base"], "capital_usd": gauss})
+                         "base_capital_usd": base.capital_usd, "capital_usd": gauss.capital_usd,
+                         "base_es_usd": base.es_usd, "es_usd": gauss.es_usd})
     changes = pd.DataFrame(rows)
+    changes["model"] = changes.model.astype(str)
     changes["change_usd"] = changes.capital_usd - changes.base_capital_usd
     changes["change_pct"] = changes.change_usd / changes.base_capital_usd
+    changes["es_change_usd"] = changes.es_usd - changes.base_es_usd
+    changes["es_change_pct"] = changes.es_change_usd / changes.base_es_usd
     changes["label"] = changes.scenario.map(STRESS_LABELS).fillna(changes.scenario)
-    return changes
+    return attach_paired(changes, paired)
+
+
+def read_paired(results_dir, table):
+    """paired_intervals.csv rows that describe the runs now in results/.
+
+    A row whose VaR or ES differs from the results file belongs to an older run
+    and is dropped, with a warning, rather than labelling a newer number.
+    """
+    path = results_dir / "paired_intervals.csv"
+    if not path.exists():
+        print("No paired_intervals.csv; run part_c_t/paired_intervals.py for the noise rule")
+        return None
+    paired = pd.read_csv(path)
+    runs = table[table.model != "SA"].assign(model=lambda t: t.model.astype(str))
+    runs = runs.set_index(["model", "scenario"])[["var_usd", "es_usd"]]
+    # gaussian_limit is the Gaussian base itself.
+    if ("GAUSS", "base") in runs.index:
+        runs.loc[("T", "gaussian_limit"), :] = runs.loc[("GAUSS", "base")].to_numpy()
+    current = runs.reindex(pd.MultiIndex.from_frame(paired[["model", "scenario"]]))
+    fresh = (paired.matches_results.astype(bool).to_numpy()
+             & np.isclose(paired.var_usd, current.var_usd, rtol=1e-12, atol=1e-3)
+             & np.isclose(paired.es_usd, current.es_usd, rtol=1e-12, atol=1e-3))
+    if (~fresh).any():
+        stale = paired.loc[~fresh, ["model", "scenario"]].astype(str).agg(" ".join, axis=1)
+        print("Paired intervals left out, results changed since they were computed "
+              f"(rerun part_c_t/paired_intervals.py): {', '.join(stale)}")
+    return paired[fresh]
+
+
+def attach_paired(changes, paired):
+    if paired is None or paired.empty:
+        for column in PAIRED_COLUMNS:
+            changes[column] = np.nan
+        return changes
+    return changes.merge(paired[["model", "scenario"] + PAIRED_COLUMNS],
+                         on=["model", "scenario"], how="left")
 
 
 def nu_sweep(table):
@@ -241,10 +335,136 @@ def block_comparison(results_dir):
     return add_ratios(pd.concat([blocks, total]).rename_axis("block").reset_index())
 
 
+def book_methods(table, experiments, book_models=None):
+    """Keep only BOOK_MODELS on the stress books and hedges; say what was left out or missing."""
+    book_models = BOOK_MODELS if book_models is None else book_models
+    if experiments is None:
+        return table
+    books = set(experiments.label)
+    model = table.model.astype(str)
+    left_out = table[table.scenario.isin(books) & ~model.isin(book_models)]
+    if len(left_out):
+        names = sorted(set(left_out.model.astype(str)))
+        print(f"Book results for {', '.join(MODEL_NAMES[m] for m in names)} are in the results "
+              "folder but not compared; add them to BOOK_MODELS in compare_models.py")
+    for m in book_models:
+        have = set(table.scenario[model == m])
+        missing = sorted(books - have)
+        if missing:
+            print(f"{MODEL_NAMES[m]}: no results yet for {len(missing)} of {len(books)} books "
+                  f"({', '.join(missing[:4])}{', ...' if len(missing) > 4 else ''})")
+    return table.drop(left_out.index)
+
+
 def read_experiments(results_dir):
     """The kind (stress or hedge) of each scenario run_experiments.py has run."""
     path = results_dir / "experiments.csv"
     return pd.read_csv(path) if path.exists() else None
+
+
+def quote_mix(costs):
+    """Per package: how many of its names are quoted two-way, e.g. "1 of 5 two-way"."""
+    two_way = costs.quote_type.eq("TWO_WAY").groupby(costs.package).sum()
+    names = costs.groupby("package").issuer_id.size()
+    return {package: f"{two_way[package]} of {names[package]} two-way" for package in names.index}
+
+
+def hedge_comparison(changes, costs=None, experiments=None):
+    """The hedge table of the standard (section 3.6), one row per hedge and method.
+
+    Capital saved is base capital minus hedged capital under that method; its
+    interval is the paired interval of the change, sign reversed. Ranks are
+    within each method and view, 1 = most capital saved; (a-SA) is unranked.
+    Efficiency uses annual cost at the 5Y mid and is indicative (H6), as is
+    every equal-cost row.
+    """
+    hedges = changes[changes.kind == "hedge"].copy()
+    if hedges.empty:
+        return None
+    # A hedge outside the standard's packages is listed, unranked, under its own name.
+    views = lambda label: HEDGE_VIEWS.get(label, ())
+    hedges["package"] = hedges.scenario.map(STRESS_LABELS).fillna(hedges.scenario)
+    hedges["hedge_notional_usd"] = np.nan
+    if costs is not None:
+        cost = costs.groupby("package").annual_cost_usd.sum()
+        size = costs.groupby("package").notional_usd.sum()
+        hedges["annual_cost_usd"] = hedges.scenario.map(cost)
+        hedges["hedge_notional_usd"] = hedges.scenario.map(size)
+        hedges["quote_mix"] = hedges.scenario.map(quote_mix(costs)).fillna("")
+    else:
+        hedges["annual_cost_usd"] = np.nan
+        hedges["quote_mix"] = ""
+    if experiments is not None:
+        # Fall back on the runner's figures for a hedge the cost file does not list.
+        listed = experiments[experiments.kind == "hedge"].drop_duplicates("label")
+        listed = listed.set_index("label")
+        hedges["hedge_notional_usd"] = hedges.hedge_notional_usd.fillna(
+            hedges.scenario.map(listed.hedge_notional_usd))
+        hedges["annual_cost_usd"] = hedges.annual_cost_usd.fillna(
+            hedges.scenario.map(listed.hedge_cost_usd))
+    rows = hedges.rename(columns={"capital_usd": "hedged_capital_usd", "es_usd": "hedged_es_usd"})
+    rows["capital_saved_usd"] = rows.base_capital_usd - rows.hedged_capital_usd
+    rows["saved_ci_lo_usd"] = -rows.diff_ci_hi_usd
+    rows["saved_ci_hi_usd"] = -rows.diff_ci_lo_usd
+    rows["es_saved_usd"] = rows.base_es_usd - rows.hedged_es_usd
+    rows["es_saved_ci_lo_usd"] = -rows.es_diff_ci_hi_usd
+    rows["es_saved_ci_hi_usd"] = -rows.es_diff_ci_lo_usd
+    for prefix, saved, base in [("", "capital_saved_usd", "base_capital_usd"),
+                                ("es_", "es_saved_usd", "base_es_usd")]:
+        rows[f"{prefix}effectiveness_pct"] = 100 * rows[saved] / rows[base]
+        rows[f"{prefix}efficiency"] = rows[saved] / rows.annual_cost_usd
+        rows[f"{prefix}saved_per_mm_usd"] = rows[saved] / (rows.hedge_notional_usd / 1e6)
+        for view in ["equal_notional", "equal_cost"]:
+            member = rows.scenario.map(lambda label: view in views(label))
+            column = f"{prefix}rank_{view}"
+            rows[column] = np.nan
+            ranked = rows[member & rows[saved].notna()]
+            rows.loc[ranked.index, column] = (ranked.groupby("model")[saved]
+                                              .rank(ascending=False, method="min"))
+    rows["view"] = rows.scenario.map(lambda label: " and ".join(
+        v.replace("_", " ") for v in views(label))
+        or ("beside (a), unranked" if label == "hedge_a_sa" else "unranked"))
+    rows["note"] = np.where(rows.scenario.str.endswith("_eqcost"), "indicative (equal cost)",
+                            "efficiency indicative")
+    rows.loc[rows.model == "SA", PAIRED_COLUMNS] = np.nan
+    order = {label: i for i, label in enumerate(HEDGE_VIEWS)}
+    rows = rows.assign(_h=rows.scenario.map(order).fillna(len(order)), _m=rows.model.map(
+        {m: i for i, m in enumerate(MODELS)})).sort_values(["_h", "_m"])
+    columns = ["scenario", "package", "model", "view", "hedge_notional_usd", "annual_cost_usd",
+               "quote_mix", "base_capital_usd", "hedged_capital_usd", "capital_saved_usd",
+               "saved_ci_lo_usd", "saved_ci_hi_usd", "noise", "effectiveness_pct", "efficiency",
+               "saved_per_mm_usd", "rank_equal_notional", "rank_equal_cost",
+               "base_es_usd", "hedged_es_usd", "es_saved_usd", "es_saved_ci_lo_usd",
+               "es_saved_ci_hi_usd", "es_noise", "es_effectiveness_pct", "es_efficiency",
+               "es_saved_per_mm_usd", "es_rank_equal_notional", "es_rank_equal_cost", "note"]
+    return rows[columns].rename(columns={"scenario": "label"}).reset_index(drop=True)
+
+
+def hedge_ranking(hedges):
+    """Does each method rank the packages in the same order? One row per view and measure."""
+    rows = []
+    for view in ["equal_notional", "equal_cost"]:
+        for measure, prefix in [("capital (VaR for copulas)", ""), ("ES", "es_")]:
+            column = f"{prefix}rank_{view}"
+            orders = {}
+            for model in MODELS:
+                ranked = hedges[(hedges.model == model) & hedges[column].notna()]
+                if len(ranked):
+                    ranked = ranked.sort_values(column)
+                    orders[model] = " > ".join(ranked.label.map(PACKAGE_LETTER)
+                                               .fillna(ranked.label))
+            if not orders:
+                continue
+            row = {"view": view.replace("_", " "), "measure": measure,
+                   "methods": ", ".join(orders)}
+            row.update({f"{m.lower()}_order": orders[m] for m in orders})
+            # Agreement needs at least two methods to compare.
+            row["same_order"] = len(set(orders.values())) == 1 if len(orders) > 1 else np.nan
+            rows.append(row)
+    table = pd.DataFrame(rows)
+    columns = ["view", "measure", "methods"] + [f"{m.lower()}_order" for m in MODELS
+                                                if f"{m.lower()}_order" in table] + ["same_order"]
+    return table[columns] if len(table) else table
 
 
 # ---------------------------------------------------------------- figures
@@ -268,8 +488,9 @@ def new_figure(width, height, columns=1):
 
 
 def titled(ax, title, subtitle=None, note=None):
-    """Bold title, then a subtitle line and an optional second line under it."""
-    lines = [s for s in (subtitle, note) if s]
+    """Bold title, then a subtitle line and optional note lines under it (a string or a list)."""
+    notes = note if isinstance(note, (list, tuple)) else [note]
+    lines = [s for s in [subtitle, *notes] if s]
     ax.set_title(title, loc="left", color=INK, fontsize=10.5, fontweight="bold",
                  pad=10 + 15 * len(lines))
     for index, words in enumerate(reversed(lines)):
@@ -397,20 +618,24 @@ def plot_tail_dependence(counts, profile, path):
     save(fig, path)
 
 
-def grouped_rows(table, value, label_order, models):
+def grouped_rows(table, value, label_order, models, gaps=None):
     """y positions for a bar chart whose rows hold one to three model bars.
 
     Each row gets only as many slots as it has values, so a row that one model
-    alone was run on (the nu sweep, say) carries no empty slots.
+    alone was run on (the nu sweep, say) carries no empty slots. `gaps` widens
+    the space before chosen rows, to separate groups of rows. Each placed bar is
+    (model, y, value, faded): faded marks a copula change within simulation noise.
     """
     slot, gap = 0.3, 0.42
     placed, ticks, y = [], [], 0.0
     for label in label_order:
+        y += (gaps or {}).get(label, 0.0)
         present = [m for m in models
                    if ((table.label == label) & (table.model == m)).any()]
         for index, model in enumerate(present):
             row = table[(table.label == label) & (table.model == model)].iloc[0]
-            placed.append((model, y + (index + 0.5) * slot, row[value]))
+            faded = row.get("noise", "") == NOISE
+            placed.append((model, y + (index + 0.5) * slot, row[value], faded))
         ticks.append(y + slot * len(present) / 2)
         y += slot * len(present) + gap
     return placed, ticks, y - gap
@@ -419,10 +644,11 @@ def grouped_rows(table, value, label_order, models):
 def bar_rows(ax, placed, models, text_of):
     """Draw grouped_rows() output: rounded bars plus a value label at each end."""
     for model in models:
-        mine = [(y, v) for m, y, v in placed if m == model]
-        rounded_barh(ax, [y for y, _ in mine], [v for _, v in mine], 0.26,
-                     MODEL_COLOURS[model])
-        for position, value in mine:
+        for faded in [False, True]:
+            mine = [(y, v) for m, y, v, f in placed if m == model and f == faded]
+            colour = to_rgba(MODEL_COLOURS[model], 0.32 if faded else 1.0)
+            rounded_barh(ax, [y for y, _ in mine], [v for _, v in mine], 0.26, colour)
+        for _, position, value, _ in [b for b in placed if b[0] == model]:
             ax.annotate(text_of(value), (value, position),
                         xytext=(4 if value >= 0 else -4, 0), textcoords="offset points",
                         ha="left" if value >= 0 else "right", va="center",
@@ -453,32 +679,36 @@ def bar_finish(ax, ticks, labels, models, formatter):
 
 
 def plot_tornado(changes, path, experiments=None):
-    """Change in each model's capital, one input changed at a time.
+    """Change in each model's capital, one input changed at a time, in % of its own base.
 
-    Hedges are not stress tests and are left out. A standardised charge that
-    an assumption cannot move is drawn as no bar and said once under the title.
+    Base capital differs by method (76.5, 71.4 and 115.8), so the bars are
+    relative (standard S5); USD millions stay in change_in_capital.csv. Hedges
+    are not stress tests and are left out. A standardised charge that an
+    assumption cannot move is drawn as no bar and said once under the title;
+    a copula change within simulation noise is drawn faded.
     """
-    shown = changes.copy()
+    shown = changes[changes.kind != "hedge"].copy()
     if experiments is not None:
         hedges = set(experiments.loc[experiments.kind == "hedge", "label"])
         shown = shown[~shown.scenario.isin(hedges)]
     sa_flat = shown[(shown.model == "SA") & (shown.change_usd.abs() < 1)]
     shown = shown.drop(sa_flat.index)
-    order = (shown.assign(size=shown.change_usd.abs()).groupby("label")["size"].max()
+    order = (shown.assign(size=shown.change_pct.abs()).groupby("label")["size"].max()
              .sort_values(ascending=False).index.tolist())
     models = [m for m in MODELS if m in set(shown.model)]
-    placed, ticks, height = grouped_rows(shown, "change_usd", order, models)
-    fig, ax = bar_frame(height, extra_top=0.22 if len(sa_flat) else 0.0)
-    lo, hi = min(shown.change_usd.min(), 0), max(shown.change_usd.max(), 0)
+    placed, ticks, height = grouped_rows(shown, "change_pct", order, models)
+    notes = []
+    if len(sa_flat):
+        notes.append("No SA bar: the standardised charge does not move under assumption changes.")
+    if any(faded for *_, faded in placed):
+        notes.append("Faded bars: within simulation noise (paired 95% interval includes zero).")
+    fig, ax = bar_frame(height, extra_top=0.22 * len(notes))
+    lo, hi = min(shown.change_pct.min(), 0), max(shown.change_pct.max(), 0)
     ax.set_xlim(lo - 0.13 * (hi - lo), hi + 0.13 * (hi - lo))
-    bar_rows(ax, placed, models,
-             lambda v: f"{v / 1e6:+,.0f}" if abs(v) >= 9.95e6 else f"{v / 1e6:+,.1f}")
+    bar_rows(ax, placed, models, lambda v: f"{v:+.1%}")
     titled(ax, "What moves capital" if "SA" in set(changes.model) else "What moves copula capital",
-           "Change in capital against each model's own base book, USD millions",
-           "The standardised charge does not move under these assumption changes."
-           if len(sa_flat) else None)
-    bar_finish(ax, ticks, order, models,
-               lambda v, _: f"{v / 1e6:+,.0f}" if abs(v) > 1e-9 else "0")
+           "Change in capital against each model's own base book, % of that base", notes)
+    bar_finish(ax, ticks, order, models, lambda v, _: f"{v:+.0%}" if abs(v) > 1e-12 else "0")
     save(fig, path)
 
 
@@ -546,17 +776,51 @@ def plot_ratio_by_rating(by_rating, path):
 
 
 def plot_hedges(hedges, path):
-    """Share of each model's capital that each hedge removes."""
-    order = (hedges.groupby("label").effectiveness.max().sort_values(ascending=False)
-             .index.tolist())
-    models = [m for m in MODELS if m in set(hedges.model)]
-    placed, ticks, height = grouped_rows(hedges, "effectiveness", order, models)
-    fig, ax = bar_frame(height)
-    lo, hi = min(hedges.effectiveness.min(), 0), max(hedges.effectiveness.max(), 0)
-    ax.set_xlim(lo - 0.1 * (hi - lo) - 1e-9, hi + 0.16 * (hi - lo) + 1e-9)
+    """Share of each model's capital that each hedge package removes.
+
+    Rows follow the standard's two views: (a), (b) and (c) at equal notional,
+    with (a-SA) beside (a); then (b) and (c) resized to the cost of (a). The
+    value label carries the package's rank within that method and view.
+    """
+    shown = hedges.assign(label=hedges.package, value=hedges.effectiveness_pct / 100)
+    order = [STRESS_LABELS[k] for k in HEDGE_VIEWS if STRESS_LABELS[k] in set(shown.label)]
+    order += sorted(set(shown.label) - set(order))
+    models = [m for m in MODELS if m in set(shown.model)]
+    eqcost = [STRESS_LABELS[k] for k in ["hedge_b_eqcost", "hedge_c_eqcost"]]
+    first_eqcost = next((label for label in order if label in eqcost), None)
+    placed, ticks, height = grouped_rows(shown, "value", order, models,
+                                         gaps={first_eqcost: 0.5} if first_eqcost else None)
+    # grouped_rows places bars label by label, model by model: the same order here.
+    keys = [(label, model) for label in order for model in models
+            if ((shown.label == label) & (shown.model == model)).any()]
+    fig, ax = bar_frame(height, extra_top=0.22 * (1 + any(f for *_, f in placed)))
+    hi = max(shown.value.max(), 0)
+    ax.set_xlim(-0.004, hi * 1.3)
     bar_rows(ax, placed, models, lambda v: f"{v:.1%}")
-    titled(ax, "Capital each hedge removes",
-           "Reduction in each model's capital against its own unhedged base book")
+    for (label, model), (_, y, value, _) in zip(keys, placed):
+        row = shown[(shown.label == label) & (shown.model == model)].iloc[0]
+        position = row.rank_equal_cost if label in eqcost else row.rank_equal_notional
+        if pd.notna(position):
+            ax.annotate(f"#{position:.0f}", (value, y), xytext=(34, 0),
+                        textcoords="offset points", va="center", color=INK, fontsize=8,
+                        fontweight="bold")
+    if first_eqcost:
+        divider = ticks[order.index(first_eqcost)] - 0.15 * len(models) - 0.46
+        ax.axhline(divider, color=AXIS, linewidth=0.8)
+        ax.annotate("At the annual cost of (a), indicative", (0, divider), xytext=(2, -11),
+                    textcoords="offset points", color=INK_SECONDARY, fontsize=8)
+    orders = {m: " > ".join(f"({PACKAGE_LETTER[k]})" for k in sorted(
+        [k for k in ["hedge_a", "hedge_b", "hedge_c"] if k in set(hedges.label)],
+        key=lambda k: hedges[(hedges.label == k) & (hedges.model == m)].rank_equal_notional
+        .min())) for m in models}
+    same = len(set(orders.values())) == 1 and len(models) > 1
+    notes = ["#n: rank within the method; (a-SA) is USD 50mm and unranked."]
+    if any(faded for *_, faded in placed):
+        notes.append("Faded: within simulation noise (paired 95% interval includes zero).")
+    methods = "All three methods" if len(models) == 3 else "Both methods"
+    titled(ax, f"{methods} rank the packages {next(iter(orders.values()))}" if same
+           else "The methods rank the hedge packages differently",
+           "Capital each package removes, % of each model's own unhedged base", notes)
     bar_finish(ax, ticks, order, models, lambda v, _: f"{v:.0%}")
     save(fig, path)
 
@@ -609,6 +873,8 @@ def main():
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--data-dir", type=Path, default=ROOT / "data_v1")
     parser.add_argument("--results-dir", type=Path, default=ROOT / "results")
+    parser.add_argument("--costs", type=Path, default=Path("books/hedge_costs.csv"),
+                        help="Pair A's hedge cost file (standard 3.4)")
     parser.add_argument("--no-figures", action="store_true", help="Write the tables only")
     args = parser.parse_args()
     out = args.results_dir
@@ -625,14 +891,28 @@ def main():
     if missing:
         print(f"No results yet for: {', '.join(missing)}")
 
+    experiments = read_experiments(out)
+    table = book_methods(table, experiments)
+    print("Stress books and hedges compared for: "
+          + ", ".join(MODEL_NAMES[m] for m in BOOK_MODELS))
     comparison = model_comparison(table)
     comparison.to_csv(out / "comparison_models.csv", index=False)
-    experiments = read_experiments(out)
-    changes = capital_changes(table)
+    paired = read_paired(out, table)
+    changes = capital_changes(table, paired)
     changes["kind"] = "assumption"
     if experiments is not None:
         kinds = experiments.drop_duplicates("label").set_index("label").kind
         changes["kind"] = changes.scenario.map(kinds).fillna("assumption")
+    kind_order = {"assumption": 0, "stress": 1, "hedge": 2}
+    changes = (changes.assign(_k=changes.kind.map(kind_order),
+                              _m=changes.model.map({m: i for i, m in enumerate(MODELS)}))
+               .sort_values(["_k", "scenario", "_m"]).drop(columns=["_k", "_m"])
+               .reset_index(drop=True))
+    first = ["model", "scenario", "label", "kind", "base_capital_usd", "capital_usd",
+             "change_usd", "change_pct", "diff_ci_lo_usd", "diff_ci_hi_usd", "noise",
+             "base_es_usd", "es_usd", "es_change_usd", "es_change_pct",
+             "es_diff_ci_lo_usd", "es_diff_ci_hi_usd", "es_noise"]
+    changes = changes[first + [c for c in changes.columns if c not in first]]
     changes.to_csv(out / "change_in_capital.csv", index=False)
     sweep = nu_sweep(table)
     sweep.to_csv(out / "nu_sweep.csv", index=False)
@@ -645,10 +925,16 @@ def main():
     if both:
         issuers.nlargest(10, "t_contribution_usd").to_csv(
             out / "top_issuers_GAUSS_vs_T.csv", index=False)
-    hedges = None
-    if experiments is not None and (experiments.kind == "hedge").any():
-        hedges = experiments[experiments.kind == "hedge"]
-        hedges.to_csv(out / "hedges.csv", index=False)
+    hedges = ranking = None
+    if (changes.kind == "hedge").any():
+        costs_path = args.costs if args.costs.is_absolute() else ROOT / args.costs
+        costs = pd.read_csv(costs_path) if costs_path.exists() else None
+        if costs is None:
+            print(f"No {costs_path}; the hedge table has no cost columns")
+        hedges = hedge_comparison(changes, costs, experiments)
+        hedges.to_csv(out / "hedge_comparison.csv", index=False)
+        ranking = hedge_ranking(hedges)
+        ranking.to_csv(out / "hedge_ranking.csv", index=False)
 
     with pd.option_context("display.width", 200, "display.float_format", "{:,.3f}".format):
         print("\nCapital by scenario (USD millions)")
@@ -679,8 +965,17 @@ def main():
                 shown[column] = shown[column] / 1e6
         print(shown.to_string(index=False))
         if hedges is not None:
-            print("\nHedges")
-            print(hedges.to_string(index=False))
+            print("\nHedges (USD millions; effectiveness in % of each method's own base)")
+            shown = hedges[["label", "model", "hedged_capital_usd", "capital_saved_usd",
+                            "saved_ci_lo_usd", "saved_ci_hi_usd", "effectiveness_pct",
+                            "efficiency", "rank_equal_notional", "rank_equal_cost",
+                            "noise"]].copy()
+            for column in shown.columns:
+                if column.endswith("_usd"):
+                    shown[column] = shown[column] / 1e6
+            print(shown.to_string(index=False))
+            print("\nHedge ranking by method")
+            print(ranking.to_string(index=False))
 
     if args.no_figures:
         return

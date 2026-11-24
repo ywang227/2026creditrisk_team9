@@ -1,2 +1,0 @@
-model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,positions_source
-T,conc_bby_20pct,117154020.20202021,117154020.20202021,167492824.2189394,0.4,0.999,1000000,772,200,9.552035969057062,2594047.111530619,2604809.9919341775,114998050.50505051,120057978.79607429,163077584.45122528,172033890.21836704,positions=books\conc_bby_20pct.csv

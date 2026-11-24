@@ -1,12 +1,12 @@
 """Send every stress book and every hedge through all three engines.
 
 Examples:
-    python part_c_t/run_experiments.py --manifest part_c_t/experiments.csv
+    python part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv
     python part_c_t/run_experiments.py --label fallen_angel --kind stress \\
         --universe books/fallen_angel_universe.csv
     python part_c_t/run_experiments.py --label hedge_a --kind hedge \\
-        --add-positions books/hedge_a.csv --hedge-cost 1250000
-    python part_c_t/run_experiments.py --manifest part_c_t/experiments.csv \\
+        --add-positions books/hedge_a_rows.csv --hedge-cost 806892.27
+    python part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv \\
         --n-sims 20000 --n-bootstrap 30 --output-dir results/smoke
 
 A stress book replaces the base positions (--positions) and/or the base
@@ -21,8 +21,10 @@ Writes results_<MODEL>_<label>*.csv for each engine, as the single-model
 runners do, and one row per experiment and model in experiments.csv: capital,
 the change against that model's base book and, for hedges, the capital saved,
 the share of capital it removes (effectiveness) and the capital saved per USD
-of hedge cost (efficiency). Then run part_c_t/compare_models.py for the tables
-and figures.
+of hedge cost (efficiency). Then run part_c_t/paired_intervals.py for the
+noise rule and part_c_t/compare_models.py for the tables and figures; the
+hedge ranks of the standard (equal notional, equal cost, a-SA unranked) are set
+there, in hedge_comparison.csv.
 
 The assumption scenarios (lgd75, the loading scenarios, the nu sweep) stay with
 run_gauss.py, run_t.py and run_sa.py; their names are reserved here.
@@ -194,7 +196,8 @@ def ensure_base(models, output_dir, settings, universe, positions):
 
 
 def describe(spec):
-    parts = [f"{name}={path.relative_to(ROOT) if path.is_relative_to(ROOT) else path}"
+    """Inputs relative to the repository, with / on every platform, so files read the same."""
+    parts = [f"{name}={path.relative_to(ROOT).as_posix() if path.is_relative_to(ROOT) else path}"
              for name, path in [("positions", spec.positions), ("universe", spec.universe),
                                 ("add_positions", spec.add_positions)] if path is not None]
     return "; ".join(parts)
@@ -223,16 +226,6 @@ def experiment_rows(spec, model, summary, base, hedge_notional):
     return row
 
 
-def add_ranks(table):
-    """Rank hedges by capital saved within each model: do the methods agree?"""
-    hedges = table.kind == "hedge"
-    table["rank_in_model"] = np.nan
-    if hedges.any():
-        table.loc[hedges, "rank_in_model"] = (table[hedges].groupby("model").capital_saved_usd
-                                              .rank(ascending=False, method="min"))
-    return table
-
-
 def write_table(rows, output_dir):
     path = output_dir / "experiments.csv"
     new = pd.DataFrame(rows)
@@ -240,11 +233,13 @@ def write_table(rows, output_dir):
         old = pd.read_csv(path)
         rerun = new.set_index(["label", "model"]).index
         keep = ~old.set_index(["label", "model"]).index.isin(rerun)
-        new = pd.concat([old[keep], new], ignore_index=True)
+        # rank_in_model came from an older version; hedge_comparison.csv now ranks.
+        new = pd.concat([old[keep].drop(columns="rank_in_model", errors="ignore"), new],
+                        ignore_index=True)
     order = {m: i for i, m in enumerate(MODELS)}
     new = (new.assign(_m=new.model.map(order)).sort_values(["kind", "label", "_m"])
            .drop(columns="_m").reset_index(drop=True))
-    add_ranks(new).to_csv(path, index=False)
+    new.to_csv(path, index=False)
     return new
 
 
@@ -254,8 +249,8 @@ def print_table(table):
         if column in shown:
             shown[column] = shown[column] / 1e6
     columns = [c for c in ["kind", "label", "model", "base_capital_usd", "capital_usd",
-                           "change_usd", "change_pct", "effectiveness", "efficiency",
-                           "rank_in_model"] if c in shown]
+                           "change_usd", "change_pct", "effectiveness", "efficiency"]
+               if c in shown]
     with pd.option_context("display.width", 200, "display.float_format", "{:,.3f}".format):
         print("\nExperiments (USD millions)")
         print(shown[columns].to_string(index=False))
@@ -320,8 +315,8 @@ def main():
                                         hedge_notional))
     table = write_table(rows, args.output_dir)
     print_table(table[table.label.isin([spec.label for spec in experiments])])
-    print(f"\nWrote {args.output_dir / 'experiments.csv'}; "
-          "now run part_c_t/compare_models.py for the tables and figures.")
+    print(f"\nWrote {args.output_dir / 'experiments.csv'}; now run "
+          "part_c_t/paired_intervals.py, then part_c_t/compare_models.py.")
 
 
 if __name__ == "__main__":
