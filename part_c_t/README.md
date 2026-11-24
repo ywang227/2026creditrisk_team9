@@ -2,8 +2,11 @@
 
 Part C is implemented: the Student-t model runs through the shared engine, the base book and the
 ν sweep have 1,000,000-scenario results in `results/`, and the validation checks pass. With Part A
-in, the baseline compares all three methods, and `run_experiments.py` sends each week 3 stress book
-and each week 4 hedge through all three engines as soon as Pair A has built them.
+in, the baseline compares all three methods. All 14 week 3–4 books (eight stress books, six hedge
+packages) have Student-t results from `run_experiments.py --models T`, next to Pair A's SA runs;
+every result, the noise rule's paired intervals and the hedge table sit in `results/` itself.
+Gaussian book runs belong to Pair B and are not in `results/`; `run_log.md` records the Gaussian
+numbers produced once on 24 Nov, for Pair B to check.
 
 ## The one thing to read first: the engine is not in this directory
 
@@ -39,8 +42,9 @@ is reused unchanged.
 | `run_t.py` | Runs the Student-t scenarios and writes `results_T_<scenario>.csv` |
 | `validate_t.py` | Numerical checks of the T branch; exits 1 if any fail |
 | `run_experiments.py` | Sends each stress book and hedge through SA, Gaussian and Student-t; writes `experiments.csv` |
-| `experiments_manifest.csv` | Template listing the books for `run_experiments.py`; Pair A fills it in |
-| `compare_models.py` | Merges every model's results into comparison tables and the shared figures |
+| `experiments_manifest.csv` | The 14 week 3–4 books `run_experiments.py` runs, with each hedge's annual cost |
+| `paired_intervals.py` | The noise rule: paired-difference intervals for every copula change; writes `paired_intervals.csv` |
+| `compare_models.py` | Merges every model's results into comparison tables, the hedge table and the shared figures |
 | `Student_t_Copula_Exploration.ipynb` | Step-by-step notebook with derivations and stored output |
 
 ## Running it
@@ -52,9 +56,15 @@ python part_c_t/run_t.py                     # base book at the estimated nu
 python part_c_t/run_t.py --scenario all      # Part B's five scenarios at nu_hat, then the nu sweep
 python part_c_t/run_t.py --scenario sweep    # base, nu_4, nu_8, nu_15, nu_30
 python part_c_t/validate_t.py                # the checks below, about 30 seconds
-python part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv
+python part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv --models T
+python part_c_t/paired_intervals.py          # noise rule for every Student-t change, ~5 minutes
 python part_c_t/compare_models.py            # tables and figures from whatever is in results/
 ```
+
+**One results folder.** Every runner, `paired_intervals.py` and `compare_models.py` read and write
+`results/` itself (or the same `--output-dir` / `--results-dir` throughout). Never park a run in a
+subfolder: `compare_models.py` reads one folder only, so results kept elsewhere silently drop out of
+every table and figure.
 
 The defaults match Part B: 1,000,000 scenarios, seed 772, 99.9% confidence, 200 bootstrap
 replications, 40% recovery. `--scenario all` takes about 75 seconds. To check that the code runs:
@@ -80,16 +90,18 @@ table runs under Student-t with no change in this directory.
 The Gaussian limit of the sweep is `results_GAUSS_base.csv`; `validate_t.py` checks that a very
 large ν reproduces it.
 
-### Stress books and hedges: `run_experiments.py`
+### Stress books and hedges: `run_experiments.py`, then `paired_intervals.py`
 
-The week 3 stress books and the week 4 hedges go through **all three engines in one command**.
-Each experiment is a row of a manifest:
+The runner can send the week 3 stress books and the week 4 hedges through all three engines in one
+command. **Pair C runs it with `--models T`:** the SA book runs are Pair A's and the Gaussian ones
+Pair B's, and the runner keeps rows it was not asked to run. Each experiment is a row of
+`experiments_manifest.csv`, for example:
 
 ```csv
 label,kind,positions,universe,add_positions,hedge_cost_usd,description
-fallen_angels,stress,,books/fallen_angel_universe.csv,,,five BBB- names to BB+
-conc_single_20pct,stress,books/conc_single_20pct.csv,,,,one name from 1% to 20% of notional
-hedge_a,hedge,,,books/hedge_a.csv,1250000,matching protection on the top five names
+fallen_angel,stress,,books/fallen_angel_universe.csv,,,The book's 10 BBB- issuers downgraded to BB+ (S1)
+conc_len_20pct,stress,books/conc_len_20pct.csv,,,,Lennar (BBB) bond at 20% of bond notional (S2-S3)
+hedge_a,hedge,,,books/hedge_a_rows.csv,806892.27,(a) matching protection on the Gaussian top five
 ```
 
 | Column | Meaning |
@@ -97,33 +109,61 @@ hedge_a,hedge,,,books/hedge_a.csv,1250000,matching protection on the top five na
 | `kind` | `stress` replaces the base book; `hedge` adds rows to it |
 | `positions` | Stress: the whole position file of the scenario book |
 | `universe` | Stress: a changed universe, e.g. downgraded names. `rw_sa` and `pd_1y` must move with `rating_final`; the runner refuses a stale risk weight |
-| `add_positions` | Hedge: only the hedge rows. Index hedges already split by `core.decompose_index`; every row needs a `maturity` |
-| `hedge_cost_usd` | Hedge cost in USD, the denominator of efficiency (optional) |
+| `add_positions` | Hedge: only the hedge rows (`books/<ID>_rows.csv`). Index hedges already split by `core.decompose_index`; every row needs a `maturity` |
+| `hedge_cost_usd` | Annual cost in USD at the 5Y mid, from `books/hedge_costs.csv` (optional) |
 
 Paths are relative to the repository root; lines starting with `#` are ignored.
 
 ```bash
-python part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv
-python part_c_t/run_experiments.py --label hedge_a --kind hedge --add-positions books/hedge_a.csv
+python part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv --models T   # ~3 min
+python part_c_t/run_experiments.py --label hedge_a --kind hedge --models T \
+    --add-positions books/hedge_a_rows.csv
+python part_c_t/paired_intervals.py                      # or --labels hedge_a, merged into the table
 python part_c_t/compare_models.py
 ```
 
 Each experiment writes `results_<MODEL>_<label>*.csv` for SA, Gaussian and Student-t (at ν̂), with
 the same seed and scenario count as the base runs, so a change in capital is the change in the book
 and not simulation noise. The runner refuses to compare against a base run made with other
-settings. `experiments.csv` then holds one row per experiment and model:
+settings. `experiments.csv` holds one row per experiment and model:
 
 | Column | Stress books and hedges | Hedges only |
 | --- | --- | --- |
 | `capital_usd`, `base_capital_usd`, `change_usd`, `change_pct` | Capital and its change against that model's base book | |
+| `es_usd`, `base_es_usd` | Copula ES of the book and of the base | |
 | `capital_saved_usd`, `effectiveness` | | Capital removed, and as a share of base capital |
-| `efficiency` | | Capital saved per USD of hedge cost |
+| `efficiency` | | Capital saved per USD of annual hedge cost |
 | `saved_per_mm_notional_usd` | | Capital saved per USD 1 mm of hedge notional |
-| `rank_in_model` | | Rank by capital saved within each method: do the methods agree? |
 
-`compare_models.py` adds the stress books to the tornado chart and draws
-`hedge_effectiveness.png` from the hedges. A full manifest run takes about 20 seconds per book.
-The labels of the assumption scenarios (`base`, `lgd75`, `load_*`, `nu_*`) are reserved.
+**Noise rule (standard 1.3).** `paired_intervals.py` simulates every Student-t run again — the
+assumption scenarios, `gaussian_limit` and every manifest book — and pairs it with its base on the
+same 1,000,000 scenarios: 200 bootstrap samples of scenario indices (seed 773), the same indices for
+both runs, the 2.5% and 97.5% quantiles of scenario minus base. It reads the Gaussian base for
+`gaussian_limit` and writes nothing of Pair B's; `--models GAUSS` would do the same for the
+Gaussian runs, if Pair B asks for it. The code is in that script, not in `core/`. It checks each re-simulated VaR and
+ES against the results file first, and `compare_models.py` uses an interval only when they match.
+`paired_intervals.csv` has `diff_ci_lo_usd`, `diff_ci_hi_usd` and `noise` for VaR and the same with
+`es_` for ES; `compare_models.py` copies them into `change_in_capital.csv` and
+`hedge_comparison.csv`. SA is deterministic and gets no label.
+
+**Hedge table (standard 3.6).** `compare_models.py` writes `hedge_comparison.csv`, one row per
+package and method: hedged capital, capital saved with its paired interval and noise label,
+effectiveness in %, annual cost and quote mix from `books/hedge_costs.csv`, efficiency (indicative),
+capital saved per USD 1mm of protection, and the same figures on ES for the copulas. Ranks are within
+each method: (a), (b) and (c) at equal notional (`rank_equal_notional`), and (a) with the two
+`_eqcost` books at equal cost (`rank_equal_cost`); (a-SA), at USD 50mm, sits beside (a) unranked.
+`hedge_ranking.csv` sets the methods' orders side by side, which is the finding the report needs.
+`hedge_effectiveness.png` draws effectiveness with each package's rank.
+
+**Which methods the book comparison uses.** `BOOK_MODELS` at the top of `compare_models.py` sets
+the methods compared on the stress books and hedges: SA and Student-t until Pair B's Gaussian book
+runs arrive. Then swap it for the commented line below it, `["SA", "GAUSS", "T"]`, and rerun
+`compare_models.py`; the tables, the ranking and both charts then compare all three. Until then it
+prints a note if Gaussian book files appear in `results/`, and the base book and assumption
+scenarios compare every method that has results either way.
+
+The labels of the assumption scenarios (`base`, `lgd75`, `load_*`, `nu_*`) are reserved, and
+every new label needs a display name in `STRESS_LABELS` in `compare_models.py`.
 
 ## Degrees of freedom ν
 
@@ -212,6 +252,47 @@ What the Student-t numbers say:
   falls 38% and Student-t capital only 24%, so the ratio rises to 2.0. On a low-correlation book
   the choice of copula matters more, not less.
 
+### Week 3 stress books
+
+Change in capital against each method's own base, USD millions (% of that base), 1,000,000
+scenarios, seed 772. † = within simulation noise: the paired 95% interval of the change includes
+zero. Every interval is in `change_in_capital.csv`. The SA column is Pair A's run; Gaussian book
+runs are Pair B's and are not in `results/`.
+
+| Stress book | SA | Student-t VaR | Student-t ES |
+| --- | ---: | ---: | ---: |
+| `fallen_angel` | +7.888 (+10.3%) | +1.792 (+1.5%) | +2.263 (+1.4%) |
+| `conc_len_05pct` | -1.295 (-1.7%) | +0.072 (+0.1%)† | +0.714 (+0.4%) |
+| `conc_len_10pct` | -2.914 (-3.8%) | +2.908 (+2.5%) | +4.988 (+3.1%) |
+| `conc_len_20pct` | -6.149 (-8.0%) | +26.698 (+23.1%) | +29.966 (+18.3%) |
+| `conc_bby_05pct` | -1.561 (-2.0%) | -2.871 (-2.5%) | -2.036 (-1.2%) |
+| `conc_bby_10pct` | -3.511 (-4.6%) | -4.130 (-3.6%) | -3.099 (-1.9%) |
+| `conc_bby_20pct` | -7.410 (-9.7%) | +1.378 (+1.2%)† | +4.183 (+2.6%) |
+| `conc_sector_x2` | +8.340 (+10.9%) | +9.905 (+8.6%) | +11.920 (+7.3%) |
+
+### Week 4 hedges
+
+Capital saved against each method's own unhedged base, USD millions (% of that base). Ranks are
+within each method: (a), (b), (c) at equal notional, and (a) with the two `_eqcost` books at equal
+cost, where (a) is also rank 1; (a-SA), at USD 50mm, is unranked. Every Student-t saving excludes
+zero. Annual costs and efficiency are in `hedge_comparison.csv`.
+
+| Package | Notional | SA saved | Student-t saved | Student-t 95% paired interval | Student-t ES saved | Rank SA / t |
+| --- | ---: | ---: | ---: | --- | ---: | :---: |
+| `hedge_a` | 60.0 | 11.428 (14.9%) | 20.503 (17.7%) | [18.485, 21.413] | 24.895 (15.2%) | 1 / 1 |
+| `hedge_b` | 60.0 | 10.073 (13.2%) | 14.358 (12.4%) | [12.838, 15.275] | 17.856 (10.9%) | 2 / 2 |
+| `hedge_c` | 60.0 | 5.487 (7.2%) | 8.381 (7.2%) | [7.512, 8.602] | 10.765 (6.6%) | 3 / 3 |
+| `hedge_a_sa` | 50.0 | 11.534 (15.1%) | 13.517 (11.7%) | [12.104, 14.574] | 15.755 (9.6%) | – / – |
+| `hedge_b_eqcost` | 46.3 | 7.881 (10.3%) | 11.339 (9.8%) | [9.815, 11.900] | 13.940 (8.5%) | 2 / 2 |
+| `hedge_c_eqcost` | 52.8 | 4.841 (6.3%) | 7.442 (6.4%) | [6.549, 7.635] | 9.474 (5.8%) | 3 / 3 |
+
+- **SA and Student-t rank the packages the same way, (a) > (b) > (c),** at equal notional and at
+  equal cost (`hedge_ranking.csv`); Student-t gives the same order on ES.
+- **Student-t saves more capital in USD than SA for every package.** As a share of each method's
+  own base, (a) saves more under Student-t (17.7% against 14.9%), (b) and (a-SA) save less (12.4%
+  against 13.2%, and 11.7% against 15.1%), and the index package saves 7.2% under both.
+- Explaining these numbers is open (see Open items).
+
 ## Validation
 
 `validate_t.py` writes `validation_T_checks.csv`, `validation_T_pd.csv` and
@@ -255,26 +336,31 @@ All in `results/`, next to the Gaussian files.
 | `tail_profile_base.csv`, `default_counts_base.csv` | Gaussian against Student-t in the tail of the base book |
 | `results.csv` | Every model's one-row summaries in one long table |
 | `comparison_models.csv` | Capital by scenario and model, with ratios |
-| `change_in_capital.csv` | Change against each model's own base; the data behind the tornado chart |
+| `change_in_capital.csv` | Change in VaR and ES against each model's own base, with the paired interval and noise label for the copulas; the data behind the tornado chart |
 | `nu_sweep.csv`, `nu_sweep_T.png` | The ν sweep |
 | `comparison_by_rating.csv`, `comparison_by_block.csv` | Contributions by rating notch and by block: each engine's own (`*_contribution_usd`) and on the capital scale (`*_capital_usd`), with copula / SA ratios on the capital scale |
 | `baseline_by_block.png`, `ratio_by_rating.png` | The three methods by block, and copula / SA by rating notch |
 | `top_issuers_GAUSS_vs_T.csv`, `top_issuers_T_base.png` | The ten largest Student-t tail contributors |
 | `tail_dependence_T_base.png` | Default-count and VaR-by-confidence comparison |
-| `tornado_draft.png` | Change in capital for every assumption scenario and stress book run so far |
-| `experiments.csv`, `hedges.csv`, `hedge_effectiveness.png` | Written once `run_experiments.py` has run a book |
+| `tornado_draft.png` | Change in capital, in % of each method's own base (S5), for every assumption scenario and stress book; changes within simulation noise faded |
+| `experiments.csv` | One row per stress book or hedge and model, from `run_experiments.py` |
+| `paired_intervals.csv` | Paired-difference intervals and noise labels for every copula change, from `paired_intervals.py` |
+| `hedge_comparison.csv`, `hedge_ranking.csv`, `hedge_effectiveness.png` | The hedge table, the three methods' hedge orders, and its chart |
 
 `compare_models.py` simulates nothing. It reads whichever `results_<MODEL>_<scenario>.csv` exist,
 and leaves out of the comparisons any copula run with another seed or scenario count.
 
 ## Open items
 
-- **Stress books and hedges from Pair A** (weeks 3–4). Once their files exist, list them in
-  `experiments_manifest.csv` and run `run_experiments.py`, then `compare_models.py`. The tornado
-  chart and the hedge table fill themselves in.
-- **The overlap of the copula and SA top-five lists** is Pair A's task; the per-issuer tables it
-  needs are `results_<MODEL>_base_issuers.csv` (`incremental_var_usd` for the copulas,
-  `contribution_usd` for SA).
+- **Official numbers on B2's machine** (standard 1.2): rerun the slow regression test there, then
+  `run_experiments.py`, `paired_intervals.py` and `compare_models.py`. VaR and ES reproduce across
+  platforms, so the numbers here should come back to the last decimal; the bootstrap and paired
+  intervals are quoted with the environment that produced them.
+- **Explain the Student-t results** for every stress book and hedge (Person 2 of Pair C).
+- **Gaussian book runs are Pair B's.** `run_log.md` lists the Gaussian numbers produced once on
+  24 Nov for them to check. When their runs are in `results/`, swap the `BOOK_MODELS` line in
+  `compare_models.py` to compare SA, Gaussian and Student-t; until then the book comparison is SA
+  against Student-t.
 - **Modelling assumptions to state in the report:** one scale shared by all issuers (no grouped
   t), symmetric tails, and a ν estimated from weekly equity returns applied to one-year default
   dependence.
