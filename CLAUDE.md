@@ -28,13 +28,16 @@ repository root.
 core/          shared interface: __init__.py (public API), copula.py, sa.py, correlation_checks.py
 part_a_sa/     run_sa.py, sa_hand_example.xlsx
 part_b_gauss/  run_gauss.py, validate_gauss.py, exploration notebook
-part_c_t/      run_t.py, validate_t.py, run_experiments.py, compare_models.py, notebook
+part_c_t/      run_t.py, validate_t.py, run_experiments.py, paired_intervals.py,
+               compare_models.py, notebook
 data_v1/       published read-only data package
 books/         Pair A's stress and hedge books (build_books.py rebuilds them from data_v1)
-results/       all three models' outputs: results_<model>_<scenario>.csv
+results/       all three models' outputs: results_<model>_<scenario>.csv, in this folder
+               itself — never a subfolder, which compare_models.py would not read
 tests/         test_copula.py (engine rules), test_regression.py (published numbers), test_sa.py,
-               test_experiments.py (the three-engine runner),
-               test_books.py (Pair A's stress books)
+               test_experiments.py (the three-engine runner, the noise rule end to end, the hedge
+               ranks), test_paired_intervals.py (the noise rule's interval),
+               test_books.py, test_hedges.py (Pair A's stress and hedge books)
 ```
 
 **Always import from `core`, never from `core.copula` or `core.correlation_checks`.**
@@ -82,9 +85,11 @@ $PY part_c_t/validate_t.py                          # Student-t checks; exits 1 
 $PY part_c_t/compare_models.py                      # comparison tables + figures; simulates nothing
 
 $PY part_a_sa/run_sa.py --scenario all              # SA: base + 4 assumption-only rows (unchanged)
-$PY part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv  # books x 3 engines
+$PY part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv --models T  # Pair C's book runs
+$PY part_c_t/paired_intervals.py                    # noise rule, every Student-t change, ~5 min
 $PY books/build_books.py                            # rebuild Pair A's week-3 stress books
-$PY -m unittest discover -s tests                   # 54 tests, ~8s
+$PY books/build_hedges.py                           # rebuild Pair A's week-4 hedge books
+$PY -m unittest discover -s tests                   # 74 tests, ~15s
 MF772_SLOW=1 $PY -m unittest tests.test_regression  # reproduce the 1M numbers, GAUSS and T, ~90s
 $PY -m unittest tests.test_copula.TailTests.test_discrete_var_and_fractional_tail_mass  # one test
 ```
@@ -142,7 +147,19 @@ results.
   time: it runs all three engines with the base run's seed and scenario count and refuses a base
   made with other settings. Hedges are rows added to the base book (`add_positions`); a changed
   universe must update `rw_sa` and `pd_1y` with `rating_final`. Labels of the assumption
-  scenarios are reserved.
+  scenarios are reserved. Order: `run_experiments.py` → `paired_intervals.py` →
+  `compare_models.py`, all on the same results folder.
+- **Each pair runs its own engine.** Pair C runs books with `--models T`; SA book runs are Pair
+  A's and Gaussian ones Pair B's. Do not write `results_GAUSS_*` or edit `core/` (Pair B's) or
+  `part_b_gauss/` from Part C work; `part_c_t/run_log.md` is where numbers for another pair go.
+- **Noise rule.** A copula change is real only if its paired 95% interval excludes zero
+  (`part_c_t/paired_intervals.py`: 200 samples of scenario indices at seed 773, the same indices
+  for the run and its base). It re-simulates every Student-t run and checks its VaR/ES against
+  the results file; `compare_models.py` ignores an interval whose run has changed since.
+- **Hedge ranks** live only in `hedge_comparison.csv` (`compare_models.HEDGE_VIEWS`): (a), (b), (c)
+  at equal notional; (a) and the `_eqcost` books at equal cost; (a-SA) unranked.
+- **Book comparison methods:** `compare_models.BOOK_MODELS` is `["SA", "T"]` until Pair B's
+  Gaussian book runs arrive; then swap in the commented `["SA", "GAUSS", "T"]` line beneath it.
 - **Copula-to-SA comparisons are on the capital scale.** Copula issuer and block contributions add
   up to ES; `compare_models.py` multiplies them by that model's VaR / ES (`*_capital_usd`) before
   dividing by SA. Never divide a raw ES contribution by an SA contribution.

@@ -17,3 +17,7 @@ results/notebook/
 *.out
 *.toc
 *.log
+
+# Trial and check runs: never quoted, never read by compare_models.py
+results/smoke/
+results/check/

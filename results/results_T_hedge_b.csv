@@ -1,0 +1,2 @@
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,positions_source
+T,hedge_b,101418521.2664466,101418521.2664466,145453758.3381715,0.4,0.999,1000000,772,200,9.552035969057062,2325988.5774829513,2343004.4568281914,98801206.08329904,104263932.02203739,141124910.59370854,149816721.24721146,add_positions=books/hedge_b_rows.csv

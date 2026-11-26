@@ -1,0 +1,804 @@
+\documentclass[11pt,a4paper]{article}
+
+% Same layout as the team's other documents in docs/ (article, 11pt, A4, 2.5 cm margins,
+% booktabs, teal links). Organised in three parts: common rules, stress tests, hedging.
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm,headheight=14pt,headsep=14pt,footskip=28pt]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xltabular}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{needspace}
+\usepackage[most]{tcolorbox}
+\usepackage[obeyspaces,spaces,hyphens]{url}
+\usepackage{hyperref}
+
+% ---------------------------------------------------------------- colours
+\definecolor{accent}{HTML}{0F6E6E}
+\definecolor{ink}{HTML}{52514E}
+\definecolor{rulegray}{HTML}{C3C2B7}
+\definecolor{cardbg}{HTML}{F5F6F4}
+
+\hypersetup{colorlinks=true, linkcolor=accent, urlcolor=accent, citecolor=accent,
+            pdftitle={Stress Test and Hedging Standard (Team 9, v2.0)},
+            pdfauthor={MF772 Team 9},
+            pdfsubject={MF772 Credit Risk: unified standard for the stress tests and the hedging analysis}}
+
+% ---------------------------------------------------------------- text macros
+\DeclareUrlCommand\code{\urlstyle{tt}}
+\newcommand{\hd}[1]{\textbf{#1}}
+\newcommand{\ch}[1]{\hyperref[ch:#1]{#1}}   % link to a row of a choices table
+
+\setlength{\emergencystretch}{3em}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em plus 0.1em minus 0.05em}
+\renewcommand{\arraystretch}{1.22}
+
+% ---------------------------------------------------------------- headings: Part N / N.M
+\renewcommand{\thesection}{\arabic{section}}
+\titleformat{\section}{\sffamily\LARGE\bfseries}{\textcolor{accent}{Part \thesection}\enspace\textperiodcentered}{0.5em}{}
+\titleformat{\subsection}{\sffamily\Large\bfseries}{\textcolor{accent}{\thesubsection}}{0.7em}{}
+\titleformat{\subsubsection}{\sffamily\large\bfseries}{}{0pt}{}
+\titlespacing*{\section}{0pt}{1.6em plus 0.3em}{0.4em}
+\titlespacing*{\subsection}{0pt}{1.4em plus 0.3em}{0.4em}
+\titlespacing*{\subsubsection}{0pt}{1.0em plus 0.2em}{0.25em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\headrule}{{\color{rulegray}\hrule height\headrulewidth width\headwidth \vskip-\headrulewidth}}
+\fancyhead[L]{\sffamily\footnotesize\color{ink}Stress Test and Hedging Standard \textperiodcentered{} v2.0}
+\fancyhead[R]{\sffamily\footnotesize\color{ink}MF772 Team 9}
+\fancyfoot[C]{\sffamily\footnotesize\color{ink}\thepage\ / \pageref*{LastPage}}
+\fancypagestyle{first}{\fancyhf{}\renewcommand{\headrule}{}%
+  \fancyfoot[C]{\sffamily\footnotesize\color{ink}\thepage\ / \pageref*{LastPage}}}
+
+% ---------------------------------------------------------------- lists, tables, boxes
+\setlist{leftmargin=1.5em, itemsep=0.25em, topsep=0.3em, parsep=0pt}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\tcbset{guidebox/.style={enhanced, colback=cardbg, colframe=cardbg, boxrule=0pt, arc=0pt,
+  outer arc=0pt, borderline west={2.2pt}{0pt}{accent}, left=10pt, right=9pt, top=7pt, bottom=7pt,
+  before skip=10pt, after skip=10pt}}
+
+\begin{document}
+\thispagestyle{first}
+
+% ================================================================ title
+{\sffamily\footnotesize\color{ink}\textls[90]{MF772 CREDIT RISK \textperiodcentered{} FALL 2026 \textperiodcentered{} TEAM 9}}\par
+\vspace{0.35em}
+{\sffamily\bfseries\huge Stress Test and Hedging Standard}\par
+\vspace{0.45em}
+{\sffamily\color{ink}Version 2.0 \textperiodcentered{} 12 November 2026}\par
+\vspace{0.5em}
+{\color{accent}\rule{\textwidth}{1.2pt}}
+
+One standard for how all three pairs build, run and report the week~3 stress tests and the week~4
+hedging analysis, so that SA, Gaussian and Student-$t$ results can be compared directly.
+
+\begin{tcolorbox}[guidebox]
+{\sffamily\bfseries Where to look}\par\smallskip
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}P{5.4cm} P{3.6cm} L@{}}
+\toprule
+\hd{If you are working on} & \hd{Follow} & \hd{When} \\
+\midrule
+Anything that produces a reported number & Part~\ref{part:common}, common rules & Before your first run \\
+Stress tests & Part~\ref{part:common}, then Part~\ref{part:stress} & Week 3: all work done by Tue 17 Nov (team meeting); professor meeting Wed 18 Nov \\
+Hedging & Part~\ref{part:common}, then Part~\ref{part:hedge} & Week 4: Mon 23 to Sun 29 Nov; hedge books
+  ready by Sun 22 Nov \\
+\bottomrule
+\end{tabularx}
+
+\smallskip
+Parts~\ref{part:stress} and~\ref{part:hedge} each end with the choices made and why
+(sections~\ref{sec:stresschoices} and~\ref{sec:hedgechoices}), and a work list by pair
+(sections~\ref{sec:stresswork} and~\ref{sec:hedgework}).
+\end{tcolorbox}
+
+% ================================================================ PART 1
+\section{Common rules}\label{part:common}
+
+Everyone follows these, for stress tests and hedging alike.
+
+\subsection{Rules of use}
+
+\begin{enumerate}
+  \item \textbf{One change at a time.} Each stress scenario or hedge differs from \code{base} in exactly
+        one input. Scenarios are not combined.
+  \item \textbf{One set of files.} \code{data_v1/} is read-only. Pair~A builds each stress book and hedge
+        book once, in \code{books/}. Pairs~B and~C keep their assumption scenarios in the shared
+        \code{SCENARIOS} table. Nobody edits a local copy or applies overrides in code.
+  \item \textbf{One run path.} Reported numbers are the files in \code{results/}, written by
+        \code{run_sa.py}, \code{run_gauss.py} and \code{run_t.py} at their default settings and merged
+        by \code{compare_models.py}. Notebook output in \code{results/notebook/} is never quoted.
+  \item \textbf{One ID per run.} A run's ID is the \code{scenario} value in every results file and the
+        name behind every chart label. An ID is never reused for a new definition; a changed scenario
+        gets a new ID, such as \code{fallen_angel_v2}. A run whose ID is not listed in
+        Part~\ref{part:stress} or Part~\ref{part:hedge} does not go in the report.
+  \item \textbf{Changes by agreement.} A change to anything here is raised in the team chat and agreed
+        by all three pairs before anyone reruns. Results freeze on 30~Nov~2026; after that, code
+        changes are bug fixes only.
+  \item \textbf{If a week slips,} cut in this order: the stretch goal, hedge~(b), the recovery test, the
+        $\nu$ sweep down to 4 and the Gaussian limit, then equal-cost hedge sizing.
+\end{enumerate}
+
+\subsection{Baseline}\label{sec:baseline}
+
+Every scenario and hedge is measured against this base run, and all three engines already
+reproduce it.
+
+{\small
+\begin{tabularx}{\textwidth}{@{}P{4.1cm}L@{}}
+\toprule
+\hd{Item} & \hd{Value} \\
+\midrule
+Data package & \code{data_v1/}, read-only: valuation date 2026-10-14, the 225~names of CDX.NA.IG
+  and CDX.NA.HY series~47 \\
+Base book & \code{data_v1/portfolio.csv}: 115 positions on 105 issuers, USD~10mm each,
+  USD~1,150mm in total \\
+Blocks & 60 IG bonds, 40 HY bonds, sold protection on 10 financials, bought protection on 5 bond
+  issuers \\
+Horizon and confidence & One year, 99.9\% \\
+Loss definition & Default only, positions held constant. Loss on default is
+  $(1-\text{recovery})\times\text{signed notional}+{}$\code{pnl_usd}, netted by issuer and not
+  floored at zero \\
+Loss given default & Copulas: 60\% (40\% recovery). SA: 75\% senior, 100\% subordinated \\
+Student-$t$ degrees of freedom & $\nu = 9.552$ (95\% interval 9.098 to 10.053), read from
+  \code{nu_estimate.csv} \\
+Monte Carlo & 1,000,000 scenarios, seed 772, 200 bootstrap replications \\
+Units & USD in result files; USD millions in tables \\
+\bottomrule
+\end{tabularx}}
+
+\needspace{7\baselineskip}
+Base numbers, USD millions:
+
+{\small
+\begin{tabularx}{\textwidth}{@{}l r r L@{}}
+\toprule
+\hd{Engine} & \hd{Capital} & \hd{ES} & \hd{Pinned in} \\
+\midrule
+SA & 76.540 & --- & \code{tests/test_sa.py}, with a hedge benefit ratio of 0.992 \\
+GAUSS & 71.368 & 94.830 & \code{tests/test_regression.py} \\
+T & 115.776 & 163.310 & \code{tests/test_regression.py} \\
+\bottomrule
+\end{tabularx}}
+
+\begin{itemize}
+  \item \textbf{Same random draws.} Every copula run simulates all 225 issuers, sorted by
+        \code{issuer_id}, at seed 772. The Student-$t$ run uses the same normal draws as the Gaussian
+        run plus one chi-square draw per scenario. A scenario universe file must therefore keep all
+        225 rows.
+  \item \textbf{Same default probabilities.} Changing the copula or $\nu$ resets the default thresholds,
+        so each issuer's one-year PD is unchanged and only the dependence differs.
+  \item \textbf{Reference machine.} Official numbers come from B2's machine, which does the final run on
+        30~Nov in the plan. Before producing reportable numbers, run
+        \code{MF772_SLOW=1 python -m unittest tests.test_regression}; it checks the pinned VaR and
+        ES. Bootstrap intervals differ by platform, so quote them with the environment recorded in
+        \code{results/run_environment*.json}.
+\end{itemize}
+
+Two names differ from the project plan: the plan's \code{positions.csv} is \code{portfolio.csv}, and
+the book has 60~IG and 40~HY bonds, not 50 and 35.
+
+\needspace{14\baselineskip}
+\subsection{Capital and comparison}\label{sec:capital}
+
+Capital means one number per method, and every change is measured against that method's own base.
+
+{\small
+\begin{tabularx}{\textwidth}{@{}P{3.6cm} l P{3.6cm} L@{}}
+\toprule
+\hd{Method} & \hd{Tag} & \hd{Capital $K$} & \hd{Reported alongside} \\
+\midrule
+Standardised approach & \code{SA} & Default risk charge & --- \\
+Gaussian copula & \code{GAUSS} & 99.9\% one-year VaR & 99.9\% ES; 95\% bootstrap interval for both \\
+Student-$t$ copula & \code{T} & 99.9\% one-year VaR & 99.9\% ES; 95\% bootstrap interval for both \\
+\bottomrule
+\end{tabularx}}
+
+For method $m$ and run $s$:
+\begin{equation*}
+\Delta K_{m,s} = K_{m,s} - K_{m,\text{base}}, \qquad
+\%\Delta_{m,s} = \frac{K_{m,s} - K_{m,\text{base}}}{K_{m,\text{base}}}, \qquad
+R_{m,s} = \frac{K_{m,s}}{K_{\text{SA},s}}
+\end{equation*}
+
+\begin{itemize}
+  \item These are the proposal's definitions and the \code{capital_usd} column in every results file.
+        Copula capital is the 99.9\% VaR itself, with no expected loss subtracted (proposal~4.3).
+  \item $\%\Delta$ is \code{change_pct} in \code{change_in_capital.csv}; $R$ is \code{gauss_over_sa}
+        and \code{t_over_sa} in \code{comparison_models.csv}.
+  \item Every copula table shows both VaR and ES. If the two disagree on sign or ranking, the text
+        says so.
+  \item \textbf{Noise rule.} A copula change counts as real only if the 95\% bootstrap interval of the
+        paired difference excludes zero; otherwise the cell is labelled ``within simulation noise''.
+        Runs share their random draws, so the paired interval is much tighter than two separate ones,
+        and checking whether two separate intervals overlap would call real changes noise. For scale,
+        the base Student-$t$ VaR interval is 112.1 to 118.1.
+  \item \textbf{How the paired interval is built.} A scenario run and its base use the same 1,000,000
+        draws, so their losses pair up scenario by scenario. Draw 200 bootstrap samples of scenario
+        indices (bootstrap seed 773, which is 772 + 1, the same offset the runners already use for the
+        existing intervals; the simulation itself stays at seed 772), apply the same indices to both runs, and on
+        each sample take the scenario's VaR minus the base VaR, and the same for ES. The 2.5\% and
+        97.5\% quantiles are the interval. They go in \code{change_in_capital.csv} as
+        \code{diff_ci_lo_usd} and \code{diff_ci_hi_usd} for VaR and \code{es_diff_ci_lo_usd} and
+        \code{es_diff_ci_hi_usd} for ES, with the label in \code{noise}. The runners do not keep loss
+        vectors, so the code either keeps the base losses in memory while the scenario runs or saves
+        each run's losses (about 8~MB a run, not committed). SA is deterministic and gets no noise
+        label.
+\end{itemize}
+
+\needspace{22\baselineskip}
+\subsection{Commands and output files}
+
+Run every command from the repository root.
+
+{\small
+\begin{tabularx}{\textwidth}{@{}P{4.3cm} L@{}}
+\toprule
+\hd{Purpose} & \hd{Command} \\
+\midrule
+Install & \code{python -m pip install -r requirements.txt} \\
+SA: base and assumption scenarios & \code{python part_a_sa/run_sa.py --scenario all} \\
+Gaussian: base and assumption scenarios & \code{python part_b_gauss/run_gauss.py --scenario all} \\
+Student-$t$: base, assumption scenarios and $\nu$ sweep & \code{python part_c_t/run_t.py --scenario all} \\
+A book that changes positions & \code{python part_a_sa/run_sa.py --positions books/<ID>.csv}\newline\code{--label <ID>},
+  then the same flags with \code{part_b_gauss/run_gauss.py} and \code{part_c_t/run_t.py} \\
+A book that changes ratings & As above, with \code{--universe books/<ID>_universe.csv --label <ID>} \\
+Tables and charts & \code{python part_c_t/compare_models.py} \\
+Tests & \code{python -m unittest discover -s tests}, then
+  \code{MF772_SLOW=1 python -m unittest tests.test_regression} \\
+\bottomrule
+\end{tabularx}}
+
+\begin{itemize}
+  \item Book runs keep the default \code{--scenario base}. With a \code{--label},
+        \code{run_t.py --scenario all} would also write \code{<ID>_lgd75} and similar IDs that this
+        standard does not list.
+  \item \code{run_gauss.py} takes \code{--universe} and \code{--label} only once Pair~B's change
+        (section~\ref{sec:stresswork}) is in; until then, do not pass it a book.
+  \item A trial run adds \code{--n-sims 20000 --n-bootstrap 30 --output-dir results/smoke}. It never
+        writes to \code{results/} itself, and its numbers are never quoted.
+\end{itemize}
+
+Output files:
+
+\begin{itemize}
+  \item \textbf{Per-run files.} Each runner writes \code{results/results_<MODEL>_<ID>.csv} (one summary
+        row), plus \code{_issuers.csv} and \code{_blocks.csv}, with MODEL one of \code{SA},
+        \code{GAUSS}, \code{T}.
+  \item \textbf{Merged tables.} \code{python part_c_t/compare_models.py} simulates nothing. It reads every
+        summary in \code{results/} and writes \code{results.csv}, \code{comparison_models.csv} and
+        \code{change_in_capital.csv}. Copula rows whose seed or scenario count differs from the base
+        run are left out.
+  \item \textbf{Never overwrite \texttt{base}.} \code{run_sa.py} and \code{run_t.py} refuse a book without
+        \code{--label}. \code{run_gauss.py} gets the same guard in week~3
+        (section~\ref{sec:stresswork}).
+\end{itemize}
+
+\needspace{16\baselineskip}
+Summary columns, in USD:
+
+{\small
+\begin{tabularx}{\textwidth}{@{}P{5.6cm} L@{}}
+\toprule
+\hd{Column} & \hd{Content} \\
+\midrule
+\code{model}, \code{scenario} & \code{SA}, \code{GAUSS} or \code{T}; the run's ID \\
+\code{capital_usd} & $K_{\mathrm{SA}}$ for SA; the 99.9\% VaR for the copulas \\
+\code{var_usd}, \code{es_usd} & Copulas only \\
+\code{ci_lo_usd}, \code{ci_hi_usd}, \newline \code{es_ci_lo_usd}, \code{es_ci_hi_usd} & 95\% bootstrap
+  bounds for VaR and for ES \\
+\code{mean_loss_usd}, \newline \code{target_mean_loss_usd} & Simulated and analytic expected loss \\
+\code{recovery}, \code{nu}, \code{confidence} & Model parameters of the run \\
+\code{n_sims}, \code{seed}, \code{n_bootstrap} & Simulation settings of the run \\
+\code{positions_source}, \code{run_utc} & Input file and time of the run \\
+\code{hbr}, \code{net_long_jtd_usd}, \newline \code{net_short_jtd_usd}, \newline
+  \code{sa_unchanged_by_construction} & SA only \\
+\bottomrule
+\end{tabularx}}
+
+\begin{itemize}
+  \item \textbf{Display.} Method order is SA, Gaussian, Student-$t$. Colours are fixed in
+        \code{MODEL_COLOURS} in \code{compare_models.py} and follow the method in every figure. Tables
+        show USD millions: three decimals in working tables and READMEs, one decimal in the report and
+        slides. Percentages take one decimal and ratios two.
+  \item \textbf{Labels.} Display names for the IDs sit in \code{STRESS_LABELS} in
+        \code{compare_models.py}. Every new ID needs an entry there.
+\end{itemize}
+
+\subsection{Checks before a number is reported}
+
+\begin{enumerate}
+  \item \code{python -m unittest discover -s tests} passes, and the slow regression test reproduces the
+        pinned VaR and ES on the machine used.
+  \item Inputs are \code{data_v1/} or a published file in \code{books/}, unmodified.
+        \code{positions_source} in the summary names the file.
+  \item Copula runs use the defaults: seed 772, 1,000,000 scenarios, 200 bootstrap replications.
+  \item Expected loss behaves as it should. \code{mean_loss_usd} stays near USD~3.13mm in the
+        correlation and $\nu$ scenarios, which alter dependence only, and moves in the book, LGD and
+        hedge runs.
+  \item SA capital in every assumption scenario equals SA \code{base} exactly.
+  \item Direction is as expected: fallen angels, concentration, \code{load_up25}, \code{lgd75} and
+        lower $\nu$ raise capital; \code{load_down25} and every hedge lower it. A result that goes the
+        other way gets a written explanation before it enters a table.
+  \item The reviewing pair in the code review swap (A~reviews~B, B~reviews~C, C~reviews~A) has rerun at
+        least one scenario and matched it.
+\end{enumerate}
+
+% ================================================================ PART 2
+\clearpage
+\section{Stress tests (week 3)}\label{part:stress}
+
+All stress test work is finished by Tue 17 Nov, when the team meets to go through every result
+before the professor meeting on Wed 18 Nov. Change one input at a time and measure how each method's capital moves. Book scenarios change positions or ratings and
+move all three methods. Assumption scenarios change model inputs only, so SA cannot move; whatever
+copula capital does under them is model choice.
+
+\subsection{Scenarios}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}P{3.3cm} P{1.85cm} L P{2.35cm} P{1.3cm}@{}}
+\toprule
+\hd{ID} & \hd{Type} & \hd{Change from \texttt{base}} & \hd{Engines} & \hd{Status} \\
+\midrule
+\endfirsthead
+\toprule
+\hd{ID} & \hd{Type} & \hd{Change from \texttt{base}} & \hd{Engines} & \hd{Status} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\code{fallen_angel} & Book & The 10 BBB$-$ issuers downgraded to BB+ (\ch{S1}) & SA, GAUSS, T & To build \\
+\code{conc_len_05pct} \newline \code{conc_len_10pct} \newline \code{conc_len_20pct} & Book & Lennar
+  (BBB) bond at 5\%, 10\%, 20\% of bond notional (\ch{S2}, \ch{S3}) & SA, GAUSS, T & To build \\
+\code{conc_bby_05pct} \newline \code{conc_bby_10pct} \newline \code{conc_bby_20pct} & Book & Best Buy
+  (BBB+) bond at 5\%, 10\%, 20\% of bond notional (\ch{S2}, \ch{S3}) & SA, GAUSS, T & To build \\
+\code{conc_sector_x2} & Book & Consumer Discretionary bonds doubled (\ch{S4}) & SA, GAUSS, T & To build \\
+\addlinespace[3pt]
+\code{load_up25} \newline \code{load_down25} & Assumption & Loadings $a$ and $b$ multiplied by 1.25
+  and by 0.75, with systematic variance capped at 0.95 & GAUSS, T & Run \\
+\code{load_2020} & Assumption & Loadings re-estimated on 2020 weekly returns & GAUSS, T & Run \\
+\code{lgd75} & Assumption & Recovery 25\%, which is LGD 75\% & GAUSS, T & Run \\
+\code{nu_4}, \code{nu_8}, \newline \code{nu_15}, \code{nu_30} & Assumption & $\nu = 4,\ 8,\ 15,\ 30$
+  & T & Run \\
+\end{xltabular}}
+
+\begin{itemize}
+  \item \textbf{How they run.} Assumption scenarios are entries in the \code{SCENARIOS} table of
+        \code{run_gauss.py}, which \code{run_t.py} shares; \code{run_sa.py --scenario all} writes the
+        same IDs with SA unchanged, flagged \code{sa_unchanged_by_construction}. Book scenarios are
+        files in \code{books/}, passed with \code{--positions} or \code{--universe} plus
+        \code{--label <ID>}.
+  \item \code{lgd75} covers both the proposal's ``$R = 25\%$'' and its ``regulatory LGD 75\%''.
+  \item The Gaussian \code{base} is the $\nu \to \infty$ end of the $\nu$ sweep;
+        \code{compare_models.py} adds it as \code{gaussian_limit}, so it needs no run. Student-$t$ uses
+        $\nu = 9.552$ in every other scenario.
+  \item \textbf{Status.} ``Run'' means results from the current code are already in \code{results/};
+        ``To build'' means the book does not exist yet. Every ID is run again on B2's machine for the
+        final numbers.
+\end{itemize}
+
+\subsection{Building the stress books}
+
+Pair~A publishes each stress book as a complete file in \code{books/} at the repository root.
+
+\begin{itemize}
+  \item A size change ships a full positions file, \code{books/<ID>.csv}, with the columns of
+        \code{portfolio.csv}. A rating change ships a full universe file,
+        \code{books/<ID>_universe.csv}, with all 225 rows of \code{universe.csv}.
+  \item Every file must pass \code{validate_inputs()} in \code{core/copula.py}: unique
+        \code{position_id}; no blank \code{position_id}, \code{issuer_id}, \code{instrument},
+        \code{direction}, \code{notional_usd}, \code{notional_signed_usd}, \code{pnl_usd} or
+        \code{block}; every \code{issuer_id} in the universe; \code{instrument} BOND or CDS;
+        \code{direction} LONG or SHORT; a positive \code{notional_usd}; and a
+        \code{notional_signed_usd} that agrees with the direction. SA also needs \code{seniority} and
+        \code{maturity}.
+  \item \code{books/README.md} lists, per ID: what changed, the issuers touched, and total notional
+        before and after.
+  \item \code{fallen_angel} is the only universe file and runs with the base \code{portfolio.csv}. The
+        other seven stress books are positions files and run with the base \code{universe.csv}.
+  \item In a scaled book every row keeps its \code{position_id}, and every column not named below keeps
+        its value. The \code{isin} column of \code{portfolio.csv} is broken on all 100 bond rows, a
+        known data bug that no engine reads; copy it as it is.
+\end{itemize}
+
+\subsubsection*{Fallen angels (\texttt{fallen\_angel})}
+
+\begin{itemize}
+  \item \textbf{Selection.} The 10 base-book issuers rated BBB$-$: AES, ALLY, ARW, BA, BAX, CPB, FCX,
+        ORCL, OVV and RDN.
+  \item \textbf{Change.} In the universe copy, set \code{rating_final} to BB+, \code{rating_band} to BB,
+        \code{rating_class} to HY, \code{rw_sa} to 0.15 and \code{pd_1y} to 0.0026, the BB+ value in
+        \code{pd_table.csv}. The risk weight rises from 6\% to 15\% and the PD from 0.20\% to 0.26\%.
+  \item \textbf{Unchanged.} Positions, market values, sectors and loadings. The rating columns inside
+        \code{portfolio.csv} are not read by any engine and stay as they are.
+  \item \textbf{Also report.} The 10 issuers hold USD~120mm of long notional: 10 bonds and sold
+        protection on ALLY and RDN.
+\end{itemize}
+
+\subsubsection*{Single-name concentration (\texttt{conc\_len\_\ldots}, \texttt{conc\_bby\_\ldots})}
+
+Two names are run separately: Lennar (LEN, BBB, PD 0.13\%) and Best Buy (BBY, BBB+, PD 0.08\%). Each
+holds one USD~10mm bond and no CDS. Shares are measured on bond notional $B$, USD~1,000mm, where
+every bond is 1\%.
+
+For a target share $w$, the chosen bond, with notional $n$, is multiplied by $a$ and every other bond
+by $b$:
+\begin{equation*}
+a = \frac{wB}{n}, \qquad b = \frac{(1-w)\,B}{B-n}
+\end{equation*}
+
+At 5\%, 10\% and 20\% the chosen bond becomes USD~50mm, 100mm and 200mm, and each other bond
+USD~9.60mm, 9.09mm and 8.08mm. \code{notional_usd}, \code{notional_signed_usd}, \code{mv_usd} and
+\code{pnl_usd} are scaled together, so prices do not change. CDS rows are untouched, and total
+notional stays at USD~1,150mm. The five basis-package bonds (AMZN, F, VZ, WMT, YUM) are scaled like
+every other bond while their bought protection stays at USD~10mm, so each package ends slightly net
+short: USD~0.40mm at 5\%, 0.91mm at 10\% and 1.92mm at 20\%.
+
+\subsubsection*{Sector concentration (\texttt{conc\_sector\_x2})}
+
+Consumer Discretionary holds 21 bonds, bond notional $S$ of USD~210mm, including the LEN and BBY
+bonds: the rows of \code{portfolio.csv} with \code{sector} Consumer Discretionary and
+\code{instrument} BOND. Its bonds are multiplied by 2 and every other bond by $c$, which leaves $B$
+unchanged; $c$ is 0.734.
+\begin{equation*}
+c = \frac{B-2S}{B-S}
+\end{equation*}
+The same four columns are scaled as in the single-name books, and CDS rows are untouched. The
+sector's three bought-protection CDS, in the AMZN, F and YUM basis packages, therefore leave those
+issuers net long USD~10mm each, and the VZ and WMT packages end net short USD~2.66mm each.
+
+\subsection{Reporting}
+
+\begin{itemize}
+  \item \textbf{Change-in-capital table.} \code{change_in_capital.csv} has one row per scenario and
+        method: $\Delta K$ and $\%\Delta$ on VaR, plus ES for the copulas, each with the paired
+        interval and noise label from section~\ref{sec:capital}.
+  \item \textbf{Tornado chart.} Bars are \% of each method's own base (\ch{S5}), sorted by the largest
+        absolute move across methods. \code{compare_models.py} draws USD millions today and is updated
+        in week~3 (section~\ref{sec:stresswork}).
+  \item Every new ID gets a display name in \code{STRESS_LABELS}.
+\end{itemize}
+
+\needspace{14\baselineskip}
+\subsection{Choices and reasons}\label{sec:stresschoices}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}l P{4.9cm} L@{}}
+\toprule
+\hd{\#} & \hd{Choice} & \hd{Why} \\
+\midrule
+\endfirsthead
+\toprule
+\hd{\#} & \hd{Choice} & \hd{Why} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\phantomsection\label{ch:S1}S1 & All 10 BBB$-$ issuers move one notch to BB+; ALLY and RDN move with
+  their sold protection & The plan specifies BBB$-$ to BB+, and taking every such name leaves no
+  judgement call. A downgrade is an issuer event, so all of the issuer's positions move. A second
+  notch to BB adds nothing for SA, whose risk weight stays at 15\%. \\
+\addlinespace[2pt]
+\phantomsection\label{ch:S2}S2 & Single-name share is measured on bond notional and run at 5\%, 10\%
+  and 20\% & Every bond is 1\% of bond notional, so the plan's 2\% starting point does not exist in
+  this book. Three sizes show the shape: SA rises in a straight line, copula capital need not. CDS
+  blocks stay unchanged. \\
+\addlinespace[2pt]
+\phantomsection\label{ch:S3}S3 & Lennar (BBB) and Best Buy (BBB+) are the concentrated names & The plan
+  wants a name with a two-way quote, chosen around the 0.1\% PD threshold. Of the 25 such BBB and
+  BBB+ bond-only names, this pair shares a sector and has almost identical systematic variance (0.347
+  and 0.351), so the gap between their results is the PD effect alone. \\
+\addlinespace[2pt]
+\phantomsection\label{ch:S4}S4 & Consumer Discretionary bonds are doubled & It is the largest bond
+  sector (21 bonds, USD~210mm), and all of its long exposure is bonds; its only CDS are bought
+  protection in three basis packages. Half of Financials' long exposure is sold protection, so
+  doubling its bonds would raise that exposure by 1.5 times, not 2. \\
+\addlinespace[2pt]
+\phantomsection\label{ch:S5}S5 & Tornado bars show \% of each method's own base; USD millions stay in
+  the table & Base capital differs by method (76.5, 71.4 and 115.8), and the question is which method
+  reacts more, which is a relative measure. \\
+\end{xltabular}}
+
+\needspace{24\baselineskip}
+\subsection{Work list}\label{sec:stresswork}
+
+Each pair builds the inputs for the tests it leads; Pair~C runs every scenario through all three
+engines; each pair checks and explains its own method's results.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}P{1.3cm} L P{3.0cm}@{}}
+\toprule
+\hd{Who} & \hd{Task} & \hd{By} \\
+\midrule
+\endfirsthead
+\toprule
+\hd{Who} & \hd{Task} & \hd{By} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Pair~A & Stress books in \code{books/}: the \code{fallen_angel} universe, the six concentration books,
+  the sector book and \code{books/README.md} & Before the book runs \\
+Pair~A & SA charge on the stress books; explain how it responds & Tue 17 Nov \\
+\addlinespace[2pt]
+Pair~B & \code{run_gauss.py}: add \code{--universe} and \code{--label}, as \code{run_sa.py} and
+  \code{run_t.py} already have. Without them \code{fallen_angel} cannot run under the Gaussian copula,
+  and a \code{--positions} run overwrites \code{results_GAUSS_base.csv} & Before the book runs \\
+Pair~B & Check and explain the Gaussian results for every scenario & Tue 17 Nov \\
+\addlinespace[2pt]
+Pair~C & Paired-difference interval for the noise rule (section~\ref{sec:capital}) & Mon 16 Nov \\
+Pair~C & Rerun the Student-$t$ regression test on B2's machine (section~\ref{sec:baseline}) & Mon 16 Nov \\
+Pair~C & Run every scenario through all three engines; change-in-capital table; tornado chart in \%,
+  with \code{STRESS_LABELS} entries & Tue 17 Nov \\
+Pair~C & Check and explain the Student-$t$ results for every scenario & Tue 17 Nov \\
+\end{xltabular}}
+
+% ================================================================ PART 3
+\clearpage
+\section{Hedging (week 4)}\label{part:hedge}
+
+Week~4 runs Mon 23 to Sun 29 Nov and is about half a week because of Thanksgiving on Thu 26 Nov, so
+the hedge books must be ready by Sun 22 Nov. Add CDS protection to the base book, one package at a
+time, and measure how much capital each package saves under each method. The question is whether
+the three methods rank the hedges in the same order.
+
+\subsection{Hedge packages}
+
+Every package runs under SA, GAUSS and T.
+
+{\small
+\begin{tabularx}{\textwidth}{@{}P{2.7cm} P{2.6cm} L P{2.6cm}@{}}
+\toprule
+\hd{Package} & \hd{ID} & \hd{Protection bought on} & \hd{Notional} \\
+\midrule
+(a) Matching, copula list & \code{hedge_a} & RIG, SVC, MGM, ALLY, CZR & USD~60mm \\
+(a-SA) Matching, SA list & \code{hedge_a_sa} & RIG, NBR, NCLH, CLF, NWL & USD~50mm \\
+(b) Proxy & \code{hedge_b} & VENLNG, HOUS, CVNA, HST, KSS, one per copula target
+  (section~\ref{sec:targets}) & USD~60mm \\
+(c) Index & \code{hedge_c} & CDX.NA.IG and CDX.NA.HY series~47, split into constituents &
+  USD~40.4mm IG \newline + USD~19.6mm HY \\
+(b) and (c) at equal cost & \code{hedge_b_eqcost} \newline \code{hedge_c_eqcost} & As (b) and (c),
+  resized to the annual cost of (a) & Set by cost (section~\ref{sec:sizing}) \\
+\bottomrule
+\end{tabularx}}
+
+\begin{itemize}
+  \item Every hedge is bought 5Y CDS protection maturing 2031-12-20, like the CDS already in the book,
+        so SA's scaling for maturities under one year does not apply.
+  \item A hedged book is \code{books/<ID>.csv}: the 115 base rows unchanged (P001 to P115) plus the
+        hedge rows, with the columns of \code{portfolio.csv}. A single-name hedge row takes
+        \code{position_id} H001, H002 and so on; \code{block} Hedge; \code{issuer_name},
+        \code{index}, \code{sector}, \code{rating_final}, \code{rating_class}, \code{rw_sa} and
+        \code{pd_1y} from \code{universe.csv}; \code{instrument} CDS, \code{side} BUY\_PROTECTION,
+        \code{direction} SHORT, \code{seniority} SENIOR, \code{lgd_sa} 0.75; \code{notional_usd} $N$
+        and \code{notional_signed_usd} $-N$; \code{maturity} 2031-12-20; \code{cds_spread_bp},
+        \code{cds_coupon_bp} and \code{cds_quote_type} from the name's \code{quote_5y_mid},
+        \code{coupon_bp} and \code{quote_type} in \code{data_v1/inputs/cds.csv}; \code{cds_rpv01},
+        \code{mv_usd} and \code{pnl_usd} as in the marks below; the bond columns (\code{isin},
+        \code{coupon_pct}, \code{price_clean}, \code{accrued}) blank; and \code{basis_package} False.
+  \item Index rows come from \code{decompose_index()} in \code{core/sa.py}, called twice with
+        \code{members} = \code{data_v1/cdx_members.csv} and side BUY\_PROTECTION: index ``IG'' with
+        USD~40,400,000 and index ``HY'' with USD~19,600,000, each with its \code{pnl_usd} mark below.
+        They take the weights in \code{cdx_members.csv} (0.8\% per IG name, 1\% per HY name), position
+        IDs IDXIG001 to IDXIG125 and IDXHY001 to IDXHY100, and the default block ``Index hedge''.
+        Columns the function does not write stay blank.
+  \item \textbf{Marks (\ch{H5}).} \code{mv_usd} and \code{pnl_usd} on hedge rows carry the same mark as
+        base-book CDS, with $s$ the 5Y mid and $c$ the contract coupon, both in bp:
+        \[
+        \text{mark} = \frac{s-c}{10{,}000}\times\mathrm{RPV01}\times N
+        \]
+        The coupon is the one in \code{cds.csv} for that name (100 or 500~bp), not one set by rating:
+        RIG pays 100 and VENLNG 500. RPV01 comes from \code{rpv01()} in
+        \code{data_v1/scripts/build_portfolio.py}: flat hazard $s/(1-0.40)$, a 5\% rate, quarterly
+        dates from 2026-10-14 to 2031-12-20. Copy the function, because importing that script reruns
+        the whole build. Index marks: CDX IG $(60.41-100)/10{,}000\times\mathrm{RPV01}\times
+        \text{USD }40.4\text{mm} = -\text{USD }0.708\text{mm}$; CDX HY, quoted at a price $P$ of
+        106.149 on a 500~bp coupon, $(100-P)/100\times\text{USD }19.6\text{mm} =
+        -\text{USD }1.205\text{mm}$.
+  \item Packages are not combined with each other and are not run on stress books.
+\end{itemize}
+
+\subsection{Targets and proxies}\label{sec:targets}
+
+\begin{itemize}
+  \item \textbf{Copula targets (\ch{H1}).} The top five base-book issuers by
+        \code{incremental_var_usd} in \code{results_GAUSS_base_issuers.csv}: RIG, SVC, MGM, ALLY, CZR.
+        Pair~B publishes them in \code{books/hedge_targets.csv} with columns \code{rank},
+        \code{issuer_id}, \code{incremental_var_usd} and \code{hedge_notional_usd}, and they are then
+        frozen.
+  \item \textbf{SA targets (\ch{H2}).} SA's top five by \code{contribution_usd} in
+        \code{results_SA_base_issuers.csv}: RIG, NBR, NCLH, CLF, NWL. Only RIG is on both lists.
+  \item \textbf{Overlap table.} \code{books/top_five_overlap.csv}: ranks 1 to 5 with the Gaussian, SA
+        and Student-$t$ names side by side. Student-$t$ ranks by \code{incremental_var_usd} in
+        \code{results_T_base_issuers.csv} (RIG, SVC, ALLY, MGM, NAVI); it differs from Gaussian by one
+        name (NAVI for CZR) and gets no hedge of its own.
+  \item \textbf{Proxies.} Candidates are universe names in the target's sector that the book does not
+        hold and that have a CDS quote of any type. Take the closest rating notch; break ties by the
+        highest model correlation with the target, $a_i a_j + b_i b_j$, then by ticker. The rule gives
+        RIG $\to$ VENLNG (Venture Global LNG, B+), SVC $\to$ HOUS (Anywhere Real Estate, B$-$), MGM
+        $\to$ CVNA (Carvana, B+), ALLY $\to$ HST (Host Hotels \& Resorts, BBB$-$) and CZR $\to$ KSS
+        (Kohl's, B).
+\end{itemize}
+
+\subsection{Sizing}\label{sec:sizing}
+
+Equal notional is the headline view and equal cost the second, as in proposal~5.2 and the plan.
+
+\begin{itemize}
+  \item \textbf{Equal notional.} Each target is hedged at its net long notional in \code{base}
+        (\ch{H4}): USD~20mm for ALLY, USD~10mm for every other name. Each proxy gets its target's
+        notional. The index package totals USD~60mm, split between IG and HY in the book's own
+        proportion of long notional on index members, 740 to 360 (\ch{H3}).
+  \item \textbf{Equal cost.} Every hedge row of (b) and (c) is multiplied by one factor, applied to
+        \code{notional_usd}, \code{notional_signed_usd}, \code{mv_usd} and \code{pnl_usd}, so that the
+        package's annual cost equals that of (a):
+        \[
+        k_h = \frac{\text{Cost}_{a}}{\text{Cost}_h}
+        \]
+        With the costs in section~\ref{sec:cost}, $k$ is 0.771 for (b), USD~46.3mm in all, and 0.880
+        for (c), USD~35.5mm IG plus 17.2mm HY. These results are labelled indicative.
+  \item (a-SA) totals USD~50mm, USD~10mm less than (a), because no SA target is held twice. It is not
+        ranked with the equal-notional packages; the hedge table sets it beside (a), with capital
+        saved per USD~1mm of protection, so the size difference does not decide the comparison.
+\end{itemize}
+
+\subsection{Cost}\label{sec:cost}
+
+The annual cost of package $h$ is spread times notional, summed over its hedges:
+\begin{equation*}
+\text{Cost}_h = \sum_{j \in h} s_j N_j
+\end{equation*}
+
+\begin{itemize}
+  \item $s_j$ is the 5Y mid (\code{quote_5y_mid}) in \code{data_v1/inputs/cds.csv}, quote date
+        2026-10-14, as a running spread, whatever the quote type (\ch{H6}). CDX IG is quoted in bp:
+        60.41. CDX HY is quoted as a price, $P = 106.149$ on a 500~bp coupon, and is converted to the
+        spread $s$ that solves the equation below, with the same \code{rpv01()} as the marks; this
+        gives $s = 343.4$~bp.
+        \[
+        \frac{s-500}{10{,}000}\times\mathrm{RPV01}(s) = \frac{100-P}{100}
+        \]
+  \item Pair~A records \code{books/hedge_costs.csv} with one row per package and name:
+        \code{package}, \code{issuer_id} (CDX\_IG or CDX\_HY for the index legs), \code{notional_usd},
+        \code{spread_bp}, \code{quote_type} and \code{annual_cost_usd}. Check values at equal
+        notional, USD millions a year: (a) 0.807, (a-SA) 1.076, (b) 1.046, (c) 0.917.
+  \item Efficiency and equal-cost results are labelled ``indicative'', because few hedge names have
+        two-way quotes:
+        \begin{itemize}
+          \item (a): only ALLY is two-way. MGM and CZR have a single composite quote. RIG and SVC have
+                only a shared sector curve; RIG is priced at the Energy HY level of 150.7~bp, the same
+                as NBR.
+          \item (a-SA): only NWL is two-way. NCLH and CLF have a single quote, and RIG and NBR sit on
+                the Energy shared curve.
+          \item (b): HST and KSS are two-way, CVNA is single, and VENLNG and HOUS are on shared curves.
+          \item (c): both CDX indices are two-way.
+        \end{itemize}
+\end{itemize}
+
+\needspace{14\baselineskip}
+\subsection{Treatment in each engine}
+
+{\small
+\begin{tabularx}{\textwidth}{@{}P{3.5cm} L L@{}}
+\toprule
+\hd{Case} & \hd{SA} & \hd{GAUSS and T} \\
+\midrule
+Protection on an issuer the book holds & Nets against that issuer's long jump-to-default; a short
+  offsets a long only if the short is of the same or lower seniority & Nets against that issuer's
+  loss in every scenario where it defaults \\
+Protection on an issuer the book does not hold & A net short position, recognised only through the
+  hedge benefit ratio & Its own default indicator; a gain of LGD $\times$ notional when that name
+  defaults \\
+Index & Split into constituents by \code{decompose_index()}, then as above & The same constituent
+  rows, then as above \\
+LGD on protection & 75\% senior; 100\% for the two subordinated HY constituents, Boyd Gaming and
+  TransDigm & The run's single LGD for every row, 60\% in \code{base} \\
+\bottomrule
+\end{tabularx}}
+
+\subsection{Metrics and the hedge table}
+
+For method $m$ and hedge $h$, with $K$ the capital defined in section~\ref{sec:capital}:
+\begin{equation*}
+\text{Effectiveness}_{m,h} = \frac{K_m^{\text{base}} - K_m^{h}}{K_m^{\text{base}}}, \qquad
+\text{Efficiency}_{m,h} = \frac{K_m^{\text{base}} - K_m^{h}}{\text{Cost}_h}
+\end{equation*}
+
+Pair~C writes the hedge table to \code{results/hedge_comparison.csv}, one row per hedge and method:
+hedged capital, capital saved, effectiveness in \%, annual cost, efficiency in USD of capital saved
+per USD of annual cost, capital saved per USD~1mm of protection, the quote mix (for example ``1 of 5
+two-way'') and, for the copulas, the noise label from section~\ref{sec:capital}. Copula rows give the
+same figures on ES. Rank 1 is the package that saves the most capital within that method: (a), (b)
+and (c) are ranked at equal notional, and again at equal cost as the second view; (a-SA) sits beside
+(a), unranked. Efficiency is marked indicative; effectiveness carries no such label. The finding the
+report needs is whether the three methods rank the hedges in the same order.
+
+\needspace{14\baselineskip}
+\subsection{Choices and reasons}\label{sec:hedgechoices}
+
+{\small
+\begin{xltabular}{\textwidth}{@{}l P{4.9cm} L@{}}
+\toprule
+\hd{\#} & \hd{Choice} & \hd{Why} \\
+\midrule
+\endfirsthead
+\toprule
+\hd{\#} & \hd{Choice} & \hd{Why} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+\phantomsection\label{ch:H1}H1 & Copula targets are the top five by Gaussian incremental VaR & This is
+  the proposal's ``incremental copula capital''. Gaussian ES contribution picks the same five and
+  Student-$t$ differs by one name, so the choice is robust. \\
+\addlinespace[2pt]
+\phantomsection\label{ch:H2}H2 & Matching hedges on both the copula and the SA top-five lists & The
+  plan's week~3 task A1 builds the hedge positions ``from the copula and standardized top-five
+  lists''. Testing each method's own choice under all three engines shows whether the rules push a
+  desk towards a different hedge. \\
+\addlinespace[2pt]
+\phantomsection\label{ch:H3}H3 & One index package, CDX IG and HY together, USD~40.4mm and 19.6mm &
+  The split mirrors the book's long notional on IG and HY members, and one package keeps (a), (b)
+  and (c) at the same USD~60mm. \\
+\addlinespace[2pt]
+\phantomsection\label{ch:H4}H4 & Each target hedged at its net long notional & A matching hedge should
+  flatten the issuer. A flat USD~10mm would leave ALLY half hedged. \\
+\addlinespace[2pt]
+\phantomsection\label{ch:H5}H5 & Hedge rows carry the base-book CDS mark in \code{pnl_usd} & The book
+  already holds bought protection valued this way, so a zero mark would treat identical contracts
+  differently. \code{decompose_index()} defaults to zero and is overridden. \\
+\addlinespace[2pt]
+\phantomsection\label{ch:H6}H6 & Every hedge costed at the 5Y mid, quote type shown, cost-based results
+  labelled indicative (team decision, 12 Nov) & Costs feed only efficiency and equal-cost sizing;
+  effectiveness, the headline, needs no prices. Using only two-way names would have replaced four of
+  the five copula targets (with ALLY, NAVI, RDN, GT and NWL). Costing the index alone would drop the
+  cost comparison that the proposal and plan promise. \\
+\end{xltabular}}
+
+\needspace{24\baselineskip}
+\subsection{Work list}\label{sec:hedgework}
+
+As in week~3: Pair~A sets up the hedges, Pair~C runs them through all three engines, and each pair
+checks and explains its own method's results.
+
+{\small
+\begin{xltabular}{\textwidth}{@{}P{1.3cm} L P{3.0cm}@{}}
+\toprule
+\hd{Who} & \hd{Task} & \hd{By} \\
+\midrule
+\endfirsthead
+\toprule
+\hd{Who} & \hd{Task} & \hd{By} \\
+\midrule
+\endhead
+\bottomrule
+\endlastfoot
+Pair~B & \code{books/hedge_targets.csv}, from \code{results_GAUSS_base_issuers.csv} & Sun 22 Nov \\
+Pair~A & Hedge books \code{hedge_a}, \code{hedge_a_sa}, \code{hedge_b} and \code{hedge_c}, with
+  \code{pnl_usd} marks as in \ch{H5} & Sun 22 Nov \\
+\addlinespace[2pt]
+Pair~A & \code{books/hedge_costs.csv}, including the CDX HY price-to-spread conversion; equal-cost
+  books \code{hedge_b_eqcost} and \code{hedge_c_eqcost} & Sun 29 Nov \\
+Pair~A & SA charge with each hedge, index split into constituents; overlap table of the top-five
+  lists & Sun 29 Nov \\
+Pair~B & Check and explain the Gaussian results for each hedge & Sun 29 Nov \\
+Pair~C & Run each hedge through all three engines; hedge table in \code{compare_models.py} and its
+  chart & Sun 29 Nov \\
+Pair~C & Check and explain the Student-$t$ results for each hedge & Sun 29 Nov \\
+All & Second code review swap: A reviews B, B reviews C, C reviews A & Sun 29 Nov \\
+\end{xltabular}}
+
+\end{document}
