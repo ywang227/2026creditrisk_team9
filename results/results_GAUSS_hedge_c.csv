@@ -1,0 +1,2 @@
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,positions_source
+GAUSS,hedge_c,66398072.70274143,66398072.70274143,88570116.26289247,0.4,0.999,1000000,772,200,,2546611.2087146426,2542260.628955136,65217571.50036912,67599515.14256671,86715046.27468872,90665884.873096,add_positions=books/hedge_c_rows.csv

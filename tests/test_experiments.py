@@ -181,9 +181,9 @@ class EndToEndTests(unittest.TestCase):
         self.assertAlmostEqual(hedges.loc["T", "saved_ci_lo_usd"],
                                -student[student.kind == "hedge"].diff_ci_hi_usd.iloc[0])
         self.assertTrue(hedges.rank_equal_notional.isna().all())   # not a standard package
-        # The runner ran all three engines here, but books compare BOOK_MODELS only.
+        # The runner ran all three engines here, and books compare all of BOOK_MODELS.
         self.assertEqual(sorted(hedges.index), sorted(compare_models.BOOK_MODELS))
-        self.assertIn("not compared", self.compare_process.stdout)
+        self.assertNotIn("not compared", self.compare_process.stdout)
         np.testing.assert_allclose(hedges.annual_cost_usd, 300000)
 
     def test_a_base_run_with_other_settings_is_not_used(self):
@@ -218,8 +218,8 @@ class BookMethodTests(unittest.TestCase):
         kept = compare_models.book_methods(self.table, self.experiments, ["SA", "GAUSS", "T"])
         self.assertEqual(sorted(kept[kept.scenario == "hedge_a"].model), ["GAUSS", "SA", "T"])
 
-    def test_default_is_sa_and_student_t(self):
-        self.assertEqual(compare_models.BOOK_MODELS, ["SA", "T"])
+    def test_default_is_all_three(self):
+        self.assertEqual(compare_models.BOOK_MODELS, ["SA", "GAUSS", "T"])
 
 
 class HedgeTableTests(unittest.TestCase):
