@@ -67,9 +67,10 @@ jupyter notebook part_b_gauss/Gaussian_Copula_Exploration.ipynb
 
 Pick a Python kernel and run top to bottom, or use Restart Kernel and Run All. The production
 parameters are in section 1: 1,000,000 simulations and 200 bootstrap replications. Notebook output
-goes to `results/notebook/`. The published Gaussian baseline and parameter sensitivities are in
-`results/`. The eight stress-book runs and the paired VaR and ES changes are in
-[results/gaussian_stress/](results/gaussian_stress/).
+goes to `results/notebook/`, which is gitignored; the authoritative results are in `results/`
+itself. That includes the Gaussian stress-book and hedge runs (`results_GAUSS_<label>.csv`, from
+`part_c_t/run_experiments.py --models GAUSS`) and their paired VaR and ES intervals in
+`paired_intervals.csv`.
 
 ## Data and files
 

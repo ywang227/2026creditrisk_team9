@@ -1,2 +1,2 @@
-model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,run_utc,positions_source
-GAUSS,conc_len_10pct,76398272.72727272,76398272.72727272,101018681.7832045,0.4,0.999,1000000,772,200,,2917376.6687585465,2916269.2717321566,74926733.58245805,77235354.36510523,98966473.42695788,103064045.94790055,2026-11-17T20:48:23.332069+00:00,books/conc_len_10pct.csv
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,positions_source
+GAUSS,conc_len_10pct,76398272.72727273,76398272.72727273,101018681.7832045,0.4,0.999,1000000,772,200,,2917376.6687585465,2916269.2717321566,75108579.54545455,77439000.0,98787869.19141403,103110807.1681765,positions=books/conc_len_10pct.csv

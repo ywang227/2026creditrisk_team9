@@ -171,8 +171,9 @@ def main():
     book.add_argument("--universe", type=Path, help="Complete replacement universe CSV")
     parser.add_argument("--label", help="Scenario name for a replacement positions or universe CSV")
     parser.add_argument("--output-dir", type=Path,
-                        help="Output directory (default: results/gaussian_stress for replacement "
-                             "books, results otherwise)")
+                        help="Output directory (default: results/check for replacement books, "
+                             "which compare_models.py never reads; results otherwise). Published "
+                             "stress-book and hedge runs go through part_c_t/run_experiments.py")
     parser.add_argument("--scenario", choices=list(SCENARIOS) + ["all"], default="base")
     parser.add_argument("--n-sims", type=int, default=1_000_000)
     parser.add_argument("--n-bootstrap", type=int, default=200)
@@ -184,8 +185,6 @@ def main():
                         help="Scale a and b by this factor on top of the scenario")
     parser.add_argument("--confidence", type=float, default=CONFIDENCE,
                         help="Tail probability for VaR and ES (default 0.999)")
-    parser.add_argument("--save-losses", action="store_true",
-                        help="Save ordered losses and issuer-sector mapping for paired intervals")
     args = parser.parse_args()
     custom_book = args.positions is not None or args.universe is not None
     if custom_book and not args.label:
@@ -216,11 +215,8 @@ def main():
         validate_inputs(universe, positions)
     if args.universe is not None:
         validate_custom_universe(base_universe, universe)
-    loss_dir = (args.output_dir or ROOT / "results") / "loss_vectors"
     if args.output_dir is None:
-        args.output_dir = ROOT / "results"
-        if custom_book:
-            args.output_dir /= "gaussian_stress"
+        args.output_dir = ROOT / "results" / ("check" if custom_book else "")
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
     suffix = override_suffix(args.recovery, args.loading_mult)
@@ -259,12 +255,6 @@ def main():
         if args.universe is not None:
             result["summary"]["universe_source"] = source_name(args.universe)
         save_results(result, args.output_dir)
-        if args.save_losses:
-            loss_dir.mkdir(exist_ok=True)
-            # Use the engine's issuer order, which also determines its factor draws.
-            issuer_mapping = result["issuers"][["issuer_id", "sector"]].to_numpy(dtype=str)
-            np.savez(loss_dir / f"GAUSS_{label}.npz", losses=result["losses"],
-                     issuer_mapping=issuer_mapping)
         summaries.append(result["summary"])
         print(f"  VaR ${result['summary']['var_usd']:,.0f}; ES ${result['summary']['es_usd']:,.0f}",
               flush=True)
