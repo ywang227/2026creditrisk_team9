@@ -101,14 +101,10 @@ PACKAGE_LETTER = {"hedge_a": "a", "hedge_a_sa": "a-SA", "hedge_b": "b", "hedge_c
                   "hedge_b_eqcost": "b", "hedge_c_eqcost": "c"}
 NOISE = "within simulation noise"
 
-# Methods compared on the week 3 stress books and week 4 hedges. The Gaussian
-# book runs are Pair B's and have not arrived yet, so the book comparison is SA
-# against Student-t for now. Once Pair B's results_GAUSS_<book>.csv for every
-# book in the manifest are in results/, swap the two lines below to compare
-# SA, Gaussian and Student-t. The base book and the assumption scenarios always
-# compare every method that has results.
-BOOK_MODELS = ["SA", "T"]
-# BOOK_MODELS = ["SA", "GAUSS", "T"]
+# Methods compared on the week 3 stress books and week 4 hedges: SA (Pair A),
+# Gaussian (Pair B) and Student-t (Pair C). The base book and the assumption
+# scenarios always compare every method that has results.
+BOOK_MODELS = ["SA", "GAUSS", "T"]
 PAIRED_COLUMNS = ["diff_ci_lo_usd", "diff_ci_hi_usd", "noise",
                   "es_diff_ci_lo_usd", "es_diff_ci_hi_usd", "es_noise"]
 

@@ -1,5 +1,5 @@
-view,measure,methods,sa_order,t_order,same_order
-equal notional,capital (VaR for copulas),"SA, T",a > b > c,a > b > c,True
-equal notional,ES,T,,a > b > c,
-equal cost,capital (VaR for copulas),"SA, T",a > b > c,a > b > c,True
-equal cost,ES,T,,a > b > c,
+view,measure,methods,sa_order,gauss_order,t_order,same_order
+equal notional,capital (VaR for copulas),"SA, GAUSS, T",a > b > c,a > b > c,a > b > c,True
+equal notional,ES,"GAUSS, T",,a > b > c,a > b > c,True
+equal cost,capital (VaR for copulas),"SA, GAUSS, T",a > b > c,a > b > c,a > b > c,True
+equal cost,ES,"GAUSS, T",,a > b > c,a > b > c,True

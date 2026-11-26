@@ -1,0 +1,2 @@
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,positions_source
+GAUSS,fallen_angel,72482865.58106375,72482865.58106375,96302136.88483782,0.4,0.999,1000000,772,200,,3177105.2487302567,3172980.2388702207,71360650.64174329,73294771.06697617,94063602.14476535,98512267.44676518,universe=books/fallen_angel_universe.csv

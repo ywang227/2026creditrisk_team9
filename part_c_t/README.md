@@ -5,8 +5,8 @@ Part C is implemented: the Student-t model runs through the shared engine, the b
 in, the baseline compares all three methods. All 14 week 3–4 books (eight stress books, six hedge
 packages) have Student-t results from `run_experiments.py --models T`, next to Pair A's SA runs;
 every result, the noise rule's paired intervals and the hedge table sit in `results/` itself.
-Gaussian book runs belong to Pair B and are not in `results/`; `run_log.md` records the Gaussian
-numbers produced once on 24 Nov, for Pair B to check.
+Pair B's Gaussian book runs (`--models GAUSS`) are in `results/` too, so the book comparison covers
+all three methods; they reproduce the Gaussian numbers `run_log.md` recorded on 24 Nov.
 
 ## The one thing to read first: the engine is not in this directory
 
@@ -139,8 +139,8 @@ settings. `experiments.csv` holds one row per experiment and model:
 assumption scenarios, `gaussian_limit` and every manifest book — and pairs it with its base on the
 same 1,000,000 scenarios: 200 bootstrap samples of scenario indices (seed 773), the same indices for
 both runs, the 2.5% and 97.5% quantiles of scenario minus base. It reads the Gaussian base for
-`gaussian_limit` and writes nothing of Pair B's; `--models GAUSS` would do the same for the
-Gaussian runs, if Pair B asks for it. The code is in that script, not in `core/`. It checks each re-simulated VaR and
+`gaussian_limit`; Pair B runs `--models GAUSS` for the Gaussian runs, and each model's rows are
+kept when the other is rerun. The code is in that script, not in `core/`. It checks each re-simulated VaR and
 ES against the results file first, and `compare_models.py` uses an interval only when they match.
 `paired_intervals.csv` has `diff_ci_lo_usd`, `diff_ci_hi_usd` and `noise` for VaR and the same with
 `es_` for ES; `compare_models.py` copies them into `change_in_capital.csv` and
@@ -156,11 +156,9 @@ each method: (a), (b) and (c) at equal notional (`rank_equal_notional`), and (a)
 `hedge_effectiveness.png` draws effectiveness with each package's rank.
 
 **Which methods the book comparison uses.** `BOOK_MODELS` at the top of `compare_models.py` sets
-the methods compared on the stress books and hedges: SA and Student-t until Pair B's Gaussian book
-runs arrive. Then swap it for the commented line below it, `["SA", "GAUSS", "T"]`, and rerun
-`compare_models.py`; the tables, the ranking and both charts then compare all three. Until then it
-prints a note if Gaussian book files appear in `results/`, and the base book and assumption
-scenarios compare every method that has results either way.
+the methods compared on the stress books and hedges. It is `["SA", "GAUSS", "T"]`, so the tables,
+the ranking and both charts compare all three; the base book and assumption scenarios compare
+every method that has results either way.
 
 The labels of the assumption scenarios (`base`, `lgd75`, `load_*`, `nu_*`) are reserved, and
 every new label needs a display name in `STRESS_LABELS` in `compare_models.py`.
@@ -256,8 +254,8 @@ What the Student-t numbers say:
 
 Change in capital against each method's own base, USD millions (% of that base), 1,000,000
 scenarios, seed 772. † = within simulation noise: the paired 95% interval of the change includes
-zero. Every interval is in `change_in_capital.csv`. The SA column is Pair A's run; Gaussian book
-runs are Pair B's and are not in `results/`.
+zero. Every interval is in `change_in_capital.csv`. The SA column is Pair A's run; Pair B's Gaussian
+book runs are in `change_in_capital.csv` beside them.
 
 | Stress book | SA | Student-t VaR | Student-t ES |
 | --- | ---: | ---: | ---: |
@@ -357,10 +355,6 @@ and leaves out of the comparisons any copula run with another seed or scenario c
   platforms, so the numbers here should come back to the last decimal; the bootstrap and paired
   intervals are quoted with the environment that produced them.
 - **Explain the Student-t results** for every stress book and hedge (Person 2 of Pair C).
-- **Gaussian book runs are Pair B's.** `run_log.md` lists the Gaussian numbers produced once on
-  24 Nov for them to check. When their runs are in `results/`, swap the `BOOK_MODELS` line in
-  `compare_models.py` to compare SA, Gaussian and Student-t; until then the book comparison is SA
-  against Student-t.
 - **Modelling assumptions to state in the report:** one scale shared by all issuers (no grouped
   t), symmetric tails, and a ν estimated from weekly equity returns applied to one-year default
   dependence.

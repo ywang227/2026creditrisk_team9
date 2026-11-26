@@ -1,0 +1,2 @@
+model,scenario,capital_usd,var_usd,es_usd,recovery,confidence,n_sims,seed,n_bootstrap,nu,mean_loss_usd,target_mean_loss_usd,ci_lo_usd,ci_hi_usd,es_ci_lo_usd,es_ci_hi_usd,positions_source
+GAUSS,conc_sector_x2,80054984.81012659,80054984.81012659,105437639.08421537,0.4,0.999,1000000,772,200,,3313863.9529316192,3313268.996197059,78349234.68354431,81480799.40673883,103182010.62610488,107895530.24372639,positions=books/conc_sector_x2.csv

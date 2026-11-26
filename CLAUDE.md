@@ -86,7 +86,9 @@ $PY part_c_t/compare_models.py                      # comparison tables + figure
 
 $PY part_a_sa/run_sa.py --scenario all              # SA: base + 4 assumption-only rows (unchanged)
 $PY part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv --models T  # Pair C's book runs
+$PY part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv --models GAUSS  # Pair B's
 $PY part_c_t/paired_intervals.py                    # noise rule, every Student-t change, ~5 min
+$PY part_c_t/paired_intervals.py --models GAUSS     # the same for every Gaussian change
 $PY books/build_books.py                            # rebuild Pair A's week-3 stress books
 $PY books/build_hedges.py                           # rebuild Pair A's week-4 hedge books
 $PY -m unittest discover -s tests                   # 74 tests, ~15s
@@ -109,8 +111,8 @@ A full 5-scenario 1M run is ~70s plus bootstrap; use the smoke flags while itera
 
 `run_t.py` has the same flags plus `--nu`, and `--positions`/`--universe` for a scenario book.
 Those two require `--label`, which names the scenario, so a custom book cannot overwrite
-`results_T_base.csv`. (`run_gauss.py --positions` has no such guard: it writes under the plain
-scenario name. Pass `--output-dir` there.)
+`results_T_base.csv`. `run_gauss.py --positions`/`--universe` also require `--label` and default
+to the gitignored `results/check/`; published book runs come from `run_experiments.py`.
 
 ## Model conventions that must not be broken
 
@@ -149,8 +151,8 @@ results.
   universe must update `rw_sa` and `pd_1y` with `rating_final`. Labels of the assumption
   scenarios are reserved. Order: `run_experiments.py` → `paired_intervals.py` →
   `compare_models.py`, all on the same results folder.
-- **Each pair runs its own engine.** Pair C runs books with `--models T`; SA book runs are Pair
-  A's and Gaussian ones Pair B's. Do not write `results_GAUSS_*` or edit `core/` (Pair B's) or
+- **Each pair runs its own engine.** Pair C runs books with `--models T`, Pair B with
+  `--models GAUSS`; SA book runs are Pair A's. Do not write `results_GAUSS_*` or edit `core/` (Pair B's) or
   `part_b_gauss/` from Part C work; `part_c_t/run_log.md` is where numbers for another pair go.
 - **Noise rule.** A copula change is real only if its paired 95% interval excludes zero
   (`part_c_t/paired_intervals.py`: 200 samples of scenario indices at seed 773, the same indices
@@ -158,8 +160,8 @@ results.
   the results file; `compare_models.py` ignores an interval whose run has changed since.
 - **Hedge ranks** live only in `hedge_comparison.csv` (`compare_models.HEDGE_VIEWS`): (a), (b), (c)
   at equal notional; (a) and the `_eqcost` books at equal cost; (a-SA) unranked.
-- **Book comparison methods:** `compare_models.BOOK_MODELS` is `["SA", "T"]` until Pair B's
-  Gaussian book runs arrive; then swap in the commented `["SA", "GAUSS", "T"]` line beneath it.
+- **Book comparison methods:** `compare_models.BOOK_MODELS` is `["SA", "GAUSS", "T"]`: all 14
+  books have results from all three methods in `results/`.
 - **Copula-to-SA comparisons are on the capital scale.** Copula issuer and block contributions add
   up to ES; `compare_models.py` multiplies them by that model's VaR / ES (`*_capital_usd`) before
   dividing by SA. Never divide a raw ES contribution by an SA contribution.
