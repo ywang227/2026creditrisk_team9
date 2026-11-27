@@ -22,8 +22,8 @@ can call it the same way. Import from `core`, never from `core.sa`.
 ```bash
 $PY part_a_sa/run_sa.py                     # base book
 $PY part_a_sa/run_sa.py --scenario all      # base + lgd75, load_up25, load_down25, load_2020
-$PY part_a_sa/run_sa.py --positions books/conc.csv --label conc_single_20pct
-$PY part_a_sa/run_sa.py --universe books/fallen.csv --label fallen_angel
+$PY part_a_sa/run_sa.py --positions books/conc_len_20pct.csv --label conc_len_20pct
+$PY part_a_sa/run_sa.py --universe books/fallen_angel_universe.csv --label fallen_angel
 $PY -m unittest tests.test_sa               # 10 tests, < 1 s
 $PY part_c_t/compare_models.py              # SA joins every comparison table and figure
 ```
@@ -166,7 +166,9 @@ Built by `books/build_hedges.py` (see `books/README.md`), run with `run_experime
 - [x] Fallen angels, concentration and sector books (week 3).
 - [x] Hedge books (a), (a-SA), (b), (c), equal-cost (b) and (c), `hedge_costs.csv`,
       `top_five_overlap.csv`, SA charge on each hedge.
-- [ ] Copula columns of the hedge table: full 1M run on the reference machine (Pair C).
+- [x] Copula columns of the hedge table: 1M-scenario Student-t (Pair C, 24 Nov) and Gaussian
+      (Pair B, 26 Nov) runs are in `results/hedge_comparison.csv`. The official rerun on B2's
+      machine is tracked under Open items in `part_c_t/README.md`.
 
 ## Data discipline
 

@@ -2,10 +2,12 @@
 
 Pair A's derived books, built from the read-only `data_v1/` by `books/build_books.py` and run
 through all three engines by `part_c_t/run_experiments.py`. Each book changes exactly one input
-from `base` (Stress Test and Hedging Standard v1.2, sections 5–6).
+from `base` (Stress Test and Hedging Standard v2.0, part 2 for the stress books, part 3 for the
+hedges).
 
 ```bash
-python books/build_books.py                                              # rebuild every book
+python books/build_books.py                                              # rebuild the stress books
+python books/build_hedges.py                                             # rebuild the hedge books
 python part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv
 python part_c_t/compare_models.py
 ```
@@ -33,6 +35,11 @@ Rules applied to every positions book (`build_books.py` asserts each one):
   USD 1,150mm.
 - Every file passes `validate_inputs()`; the fallen-angel universe keeps all 225 rows and its
   `rw_sa` matches `rating_final`.
+
+The professor's rating-neutral versions of the two 20% books (`conc_len_20pct_bbbfund`,
+`conc_bby_20pct_bbbfund`: the 20% name funded only by the other RW-6% bonds, so the rating mix does
+not change) are built by `part_c_t/build_rating_neutral_books.py` into `part_c_t/extra_books/`,
+reusing `scale_bonds()` and `check_positions()` from `build_books.py`.
 
 ## Week 4 hedges
 

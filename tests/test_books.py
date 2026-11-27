@@ -1,4 +1,4 @@
-"""Pair A's week-3 stress books (Stress Test and Hedging Standard v1.2, section 6).
+"""Pair A's week-3 stress books (Stress Test and Hedging Standard v2.0, part 2).
 
 The books are rebuilt from data_v1 and compared with the files in books/, and the
 standardised charge on them is checked against the closed forms it must follow.

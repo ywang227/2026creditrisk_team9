@@ -3,7 +3,7 @@
 Examples:
     python part_a_sa/run_sa.py                       # base book -> results_SA_base*.csv
     python part_a_sa/run_sa.py --scenario all        # base + the shared copula scenarios
-    python part_a_sa/run_sa.py --positions book.csv --label conc_single_20pct
+    python part_a_sa/run_sa.py --positions books/conc_len_20pct.csv --label conc_len_20pct
 
 The charge is deterministic: no seed, no simulation, no intervals.
 

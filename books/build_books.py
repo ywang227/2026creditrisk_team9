@@ -1,4 +1,4 @@
-"""Build the week-3 stress books (Stress Test and Hedging Standard v1.2, section 6).
+"""Build the week-3 stress books (Stress Test and Hedging Standard v2.0, part 2).
 
 Writes, next to this file:
     fallen_angel_universe.csv          225 issuers; the book's 10 BBB- names at BB+   (S1)

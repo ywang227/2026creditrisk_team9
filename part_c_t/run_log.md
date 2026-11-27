@@ -190,3 +190,149 @@ against 11.428 for (a) with USD 60mm.
   arrive; `paired_intervals.py` has the same commented line for Gaussian noise labels.
 - `tests/test_paired_intervals.py` (new) and `tests/test_experiments.py`; 74 tests pass.
 - `core/`, `part_b_gauss/`, `part_a_sa/`, `books/` and `data_v1/`: unchanged.
+
+## 2026-11-27 — Professor's suggestions: rating-neutral books, random-book check, figure fixes
+
+**Where.** Claude's workspace, the same environment as 24 Nov: Linux x86_64, Python 3.13.18,
+numpy 2.5.3, pandas 3.0.5, scipy 1.18.1, matplotlib 3.11.2. Code: the GitHub version uploaded on
+26 Nov (`2026creditrisk_team9-main_4`); `data_v1/` and `books/` unchanged.
+
+**Checks before any run.** `python -m unittest discover -s tests` passed (74 tests), and
+`MF772_SLOW=1 python -m unittest tests.test_regression` reproduced the pinned base VaR and ES for
+GAUSS and T.
+
+**Commands (Student-t, written to `results/`).**
+
+```bash
+python part_c_t/build_rating_neutral_books.py
+python part_c_t/run_experiments.py --manifest <the two bbbfund rows> --models T
+python part_c_t/paired_intervals.py --labels conc_len_20pct_bbbfund conc_bby_20pct_bbbfund
+python part_c_t/random_books.py
+python part_c_t/compare_models.py
+```
+
+Running the whole manifest gives the same result; the two-row manifest only skips 14 reruns.
+
+### Rating-neutral concentration (professor's suggestion, not in standard v2.0)
+
+The published `conc_len_20pct` / `conc_bby_20pct` fund the 20% name from all 99 other bonds, so the
+bond book's average SA risk weight falls (11.2% to 10.2%) along with its concentration. The new
+books take the extra USD 190mm only from the 39 other bonds at the target's risk weight (6%; VZ
+excluded so its basis package stays flat): average bond RW stays 11.20%, average bond PD 0.606%
+(LEN) and 0.596% (BBY) against 0.606%, total notional USD 1,150mm.
+
+Student-t, in `results/`:
+
+| Book | VaR | Change | Paired 95% interval | ES | ES change | ES interval |
+| --- | ---: | ---: | --- | ---: | ---: | --- |
+| `conc_len_20pct_bbbfund` | 147.832 | +32.056 (+27.7%) | [29.080, 35.365] | 199.681 | +36.371 (+22.3%) | [33.007, 39.012] |
+| `conc_bby_20pct_bbbfund` | 123.199 | +7.422 (+6.4%) | [5.025, 10.456] | 173.756 | +10.447 (+6.4%) | [8.041, 13.007] |
+
+**For Pair A (SA) and Pair B (Gaussian): not in `results/`.** Produced with
+`run_experiments.py --models SA GAUSS --output-dir <check folder>` and
+`paired_intervals.py --models GAUSS` on that folder. Reproduce with
+`--manifest part_c_t/experiments_manifest.csv --models SA` (or `GAUSS`), which writes into `results/`.
+
+| Book | SA charge | SA change | Gaussian VaR | Change | Paired 95% interval | Gaussian ES | ES change |
+| --- | ---: | ---: | ---: | ---: | --- | ---: | ---: |
+| `conc_len_20pct_bbbfund` | 77.048 | +0.508 (+0.7%) | 122.015 | +50.647 (+71.0%) | [48.926, 52.027] | 146.061 | +51.231 (+54.0%) |
+| `conc_bby_20pct_bbbfund` | 75.767 | −0.773 (−1.0%) | 94.472 | +23.104 (+32.4%) | [19.600, 24.258] | 117.529 | +22.699 (+23.9%) |
+
+SA moves only through bond prices (LEN 98.2, BBY 87.2, band average 93.7), since JTD per dollar is
+0.75 + price/100 − 1 and every risk weight is unchanged.
+
+### Random-book selection check
+
+`random_books.py` builds the 20 control books of `data_v1/book_random.csv` (same sector × rating
+slots, names drawn at random) with the published construction rules: the same 10-name financials
+CDS block and 5 basis packages re-picked by the same rule. Fed the published bond list, the builder
+reproduces `data_v1/portfolio.csv` in every column except `isin`; the script checks this on every
+run. All books are priced on one default matrix per copula (seed 772, 1,000,000 scenarios), and the
+published book reproduces `results_<MODEL>_base.csv` exactly.
+
+Student-t, in `results/random_books_T.csv`: published VaR 115.776 against a random range of 113.851
+to 118.387 (median 116.268, published 8th cheapest of 21); ES 163.310 against 162.521 to 167.336
+(5th of 21).
+
+**For Pair A and Pair B (not in `results/`; reproduce with `random_books.py --models SA` / `GAUSS`):**
+
+| Measure | Published | Random min | Median | Max | Published rank of 21 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| SA charge | 76.540 | 76.422 | 76.870 | 77.318 | 4 |
+| Gaussian VaR | 71.368 | 70.103 | 71.441 | 73.578 | 11 |
+| Gaussian ES | 94.830 | 93.662 | 95.277 | 98.369 | 7 |
+| Gaussian VaR / SA | 0.932 | 0.910 | 0.930 | 0.962 | 17 |
+| Student-t VaR / SA | 1.513 | 1.490 | 1.511 | 1.548 | 13 |
+| Student-t VaR / Gaussian VaR | 1.622 | 1.602 | 1.632 | 1.660 | 6 |
+
+Under every method the published book sits inside the random range, within 0.7% of the random median.
+
+### Noted for other pairs (nothing changed in their files)
+
+- Pair A: in `part_a_sa/README.md` "Still to do", the item "Copula columns of the hedge table" can
+  be ticked. `books/README.md` still cites standard v1.2 (noted 24 Nov). The example label
+  `conc_single_20pct` in `part_a_sa/run_sa.py` (docstring) and `part_a_sa/README.md` should read
+  `conc_len_20pct`.
+- Data owner: `data_v1/README.md` uses the same `conc_single_20pct` example. The `isin` bug is
+  `data_v1/scripts/build_portfolio.py` line 71, `isin=b.isin`, which writes the pandas method
+  `Series.isin`; it should be `isin=b["isin"]`. Team decision 27 Nov: leave `data_v1/` unchanged
+  before the freeze (no model reads the column, and regenerating it would change the input hashes
+  every run recorded); fix it in the next data version. `random_books.py` already writes the right ISIN.
+- All: the figures in `results/` come from two environments. `hedge_effectiveness.png` was last
+  drawn where Inter is not installed (DejaVu Sans); the others are in Inter. Redraw every figure on
+  one machine (`compare_models.py` and `random_books.py --summary-only`) before the deck.
+- All: rerunning `run_experiments.py` or `paired_intervals.py` rewrites the existing rows of
+  `experiments.csv` and `paired_intervals.csv`; under another pandas version some floats print with
+  one digit fewer. The values are unchanged (checked to 1e-9 relative).
+
+### Pair C code changed in this session
+
+- `part_c_t/compare_models.py`: `tornado_draft.png` renamed `tornado.png`; new `tornado_es.png`
+  (copula ES, ES noise labels); `baseline_by_block.png` states the LGD mismatch (SA 75%, copulas
+  60%); new `comparison_by_block_lgd75.csv` and `baseline_by_block_lgd75.png` (like for like);
+  `STRESS_LABELS` for the two new books. Every existing table is unchanged.
+- `part_c_t/build_rating_neutral_books.py` and `part_c_t/extra_books/` (new); two rows added to
+  `experiments_manifest.csv`. Imports Pair A's `scale_bonds` and `check_positions` without changing them.
+- `part_c_t/random_books.py` (new).
+- `tests/test_extra_checks.py` (new, 12 tests); 86 tests pass, plus the slow regression test.
+- Shared docs: `README.md` (layout, test count), `CLAUDE.md` (layout, commands, test count,
+  book methods), `part_c_t/README.md`.
+- `core/`, `part_b_gauss/`, `part_a_sa/`, `books/` and `data_v1/`: unchanged.
+
+## 2026-11-27 (later) — SA and Gaussian runs written to `results/`; other pairs' notes fixed
+
+Pairs A and B agreed that Pair C may write their methods' results for the two checks above and fix
+the notes listed under "Noted for other pairs". Same environment as the entry above.
+
+**Commands.**
+
+```bash
+python part_c_t/run_experiments.py --manifest <the two bbbfund rows> --models SA GAUSS
+python part_c_t/paired_intervals.py --models GAUSS --labels conc_len_20pct_bbbfund conc_bby_20pct_bbbfund
+python part_c_t/random_books.py --models SA GAUSS
+python part_c_t/compare_models.py
+```
+
+Every number reproduces the check-folder numbers in the entry above exactly (SA 77.048 and 75.767;
+Gaussian VaR 122.015 and 94.472, ES 146.061 and 117.529; Gaussian paired VaR intervals [48.926,
+52.027] and [19.600, 24.258]; the random-book summary table unchanged). The existing rows of every
+table are unchanged. `hedge_effectiveness.png` was redrawn here, so every figure `compare_models.py`
+writes now uses one font (Inter); Pair B's own diagnostic figures (`convergence_GAUSS_base.png`,
+`top_issuers_GAUSS_base.png`) keep their plain matplotlib style and were not redrawn, since that
+would mean rerunning `run_gauss.py` and replacing its platform-specific bootstrap intervals.
+
+**Files fixed for other pairs (text only; no code path or number changes).**
+
+- `part_a_sa/README.md`: hedge-table item ticked, with where the runs are and that the B2 rerun is
+  tracked in `part_c_t/README.md`; example commands now use `books/conc_len_20pct.csv` /
+  `conc_len_20pct` and `books/fallen_angel_universe.csv`.
+- `part_a_sa/run_sa.py`: docstring example label `conc_len_20pct`.
+- `books/README.md`: cites standard v2.0 (part 2 stress books, part 3 hedges); `build_hedges.py`
+  added to the commands; pointer to the rating-neutral books in `part_c_t/extra_books/`.
+- `books/build_books.py`, `tests/test_books.py`: docstrings cite v2.0, part 2.
+- `data_v1/README.md`: example label `conc_len_20pct`; the `isin` bug recorded as a known issue
+  (line 71 of `build_portfolio.py`; left unfixed before the freeze, as decided). No data file changed.
+
+**Still open, deliberately not changed.** `run_gauss.py` has no `--universe` / `--label`: every
+book goes through `run_experiments.py`, so it is not needed. Standard section 1.4 still describes
+book runs one runner at a time; the signed-off standard is left as it is.

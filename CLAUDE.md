@@ -29,7 +29,8 @@ core/          shared interface: __init__.py (public API), copula.py, sa.py, cor
 part_a_sa/     run_sa.py, sa_hand_example.xlsx
 part_b_gauss/  run_gauss.py, validate_gauss.py, exploration notebook
 part_c_t/      run_t.py, validate_t.py, run_experiments.py, paired_intervals.py,
-               compare_models.py, notebook
+               compare_models.py, random_books.py, build_rating_neutral_books.py
+               (+ extra_books/), notebook
 data_v1/       published read-only data package
 books/         Pair A's stress and hedge books (build_books.py rebuilds them from data_v1)
 results/       all three models' outputs: results_<model>_<scenario>.csv, in this folder
@@ -37,7 +38,8 @@ results/       all three models' outputs: results_<model>_<scenario>.csv, in thi
 tests/         test_copula.py (engine rules), test_regression.py (published numbers), test_sa.py,
                test_experiments.py (the three-engine runner, the noise rule end to end, the hedge
                ranks), test_paired_intervals.py (the noise rule's interval),
-               test_books.py, test_hedges.py (Pair A's stress and hedge books)
+               test_books.py, test_hedges.py (Pair A's stress and hedge books),
+               test_extra_checks.py (rating-neutral books, random books, LGD-75 blocks, ES tornado)
 ```
 
 **Always import from `core`, never from `core.copula` or `core.correlation_checks`.**
@@ -89,9 +91,11 @@ $PY part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv --m
 $PY part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv --models GAUSS  # Pair B's
 $PY part_c_t/paired_intervals.py                    # noise rule, every Student-t change, ~5 min
 $PY part_c_t/paired_intervals.py --models GAUSS     # the same for every Gaussian change
+$PY part_c_t/random_books.py                        # selection-bias check, T (--models GAUSS / SA)
+$PY part_c_t/build_rating_neutral_books.py          # rebuild part_c_t/extra_books/
 $PY books/build_books.py                            # rebuild Pair A's week-3 stress books
 $PY books/build_hedges.py                           # rebuild Pair A's week-4 hedge books
-$PY -m unittest discover -s tests                   # 74 tests, ~15s
+$PY -m unittest discover -s tests                   # 86 tests, ~15s
 MF772_SLOW=1 $PY -m unittest tests.test_regression  # reproduce the 1M numbers, GAUSS and T, ~90s
 $PY -m unittest tests.test_copula.TailTests.test_discrete_var_and_fractional_tail_mass  # one test
 ```
@@ -160,8 +164,9 @@ results.
   the results file; `compare_models.py` ignores an interval whose run has changed since.
 - **Hedge ranks** live only in `hedge_comparison.csv` (`compare_models.HEDGE_VIEWS`): (a), (b), (c)
   at equal notional; (a) and the `_eqcost` books at equal cost; (a-SA) unranked.
-- **Book comparison methods:** `compare_models.BOOK_MODELS` is `["SA", "GAUSS", "T"]`: all 14
-  books have results from all three methods in `results/`.
+- **Book comparison methods:** `compare_models.BOOK_MODELS` is `["SA", "GAUSS", "T"]`: all 16
+  books (the 14 of standard v2.0 plus the 2 rating-neutral `*_bbbfund` books added on 27 Nov) have
+  results from all three methods in `results/`, as does the random-book check.
 - **Copula-to-SA comparisons are on the capital scale.** Copula issuer and block contributions add
   up to ES; `compare_models.py` multiplies them by that model's VaR / ES (`*_capital_usd`) before
   dividing by SA. Never divide a raw ES contribution by an SA contribution.

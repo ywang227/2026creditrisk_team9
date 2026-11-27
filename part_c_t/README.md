@@ -42,7 +42,9 @@ is reused unchanged.
 | `run_t.py` | Runs the Student-t scenarios and writes `results_T_<scenario>.csv` |
 | `validate_t.py` | Numerical checks of the T branch; exits 1 if any fail |
 | `run_experiments.py` | Sends each stress book and hedge through SA, Gaussian and Student-t; writes `experiments.csv` |
-| `experiments_manifest.csv` | The 14 week 3–4 books `run_experiments.py` runs, with each hedge's annual cost |
+| `experiments_manifest.csv` | The 14 week 3–4 books plus the 2 rating-neutral books `run_experiments.py` runs, with each hedge's annual cost |
+| `build_rating_neutral_books.py`, `extra_books/` | The professor's rating-neutral concentration test: LEN and BBY at 20%, funded only by bonds with the same SA risk weight |
+| `random_books.py` | Selection-bias check: base capital of the 20 random control books in `data_v1/book_random.csv` against the published book |
 | `paired_intervals.py` | The noise rule: paired-difference intervals for every copula change; writes `paired_intervals.csv` |
 | `compare_models.py` | Merges every model's results into comparison tables, the hedge table and the shared figures |
 | `Student_t_Copula_Exploration.ipynb` | Step-by-step notebook with derivations and stored output |
@@ -58,8 +60,14 @@ python part_c_t/run_t.py --scenario sweep    # base, nu_4, nu_8, nu_15, nu_30
 python part_c_t/validate_t.py                # the checks below, about 30 seconds
 python part_c_t/run_experiments.py --manifest part_c_t/experiments_manifest.csv --models T
 python part_c_t/paired_intervals.py          # noise rule for every Student-t change, ~5 minutes
+python part_c_t/random_books.py              # selection-bias check, Student-t, ~15 seconds
 python part_c_t/compare_models.py            # tables and figures from whatever is in results/
 ```
+
+`python part_c_t/build_rating_neutral_books.py` rebuilds `extra_books/` (only needed if the data
+change). `random_books.py --models SA GAUSS T` reruns the selection check for all three methods;
+`run_experiments.py --manifest part_c_t/experiments_manifest.csv` runs every book through all
+three.
 
 **One results folder.** Every runner, `paired_intervals.py` and `compare_models.py` read and write
 `results/` itself (or the same `--output-dir` / `--results-dir` throughout). Never park a run in a
@@ -291,6 +299,37 @@ zero. Annual costs and efficiency are in `hedge_comparison.csv`.
   against 13.2%, and 11.7% against 15.1%), and the index package saves 7.2% under both.
 - Explaining these numbers is open (see Open items).
 
+### Checks added after the professor's meeting (27 Nov)
+
+**Rating-neutral concentration** (`conc_len_20pct_bbbfund`, `conc_bby_20pct_bbbfund`). The published
+concentration books fund the 20% name from all 99 other bonds, so the bond book's average risk
+weight falls from 11.2% to 10.2% and SA falls with it. These two books take the extra USD 190mm only
+from the 39 other bonds at the target's SA risk weight (6%; VZ left out to keep its basis package
+flat), so average RW stays at 11.2% and only concentration changes. Student-t, USD millions
+(paired intervals exclude zero for VaR and ES):
+
+| Book | Student-t VaR | Change | Student-t ES | Change |
+| --- | ---: | ---: | ---: | ---: |
+| `conc_len_20pct` (pro rata, published) | 142.475 | +26.698 (+23.1%) | 193.276 | +29.966 (+18.3%) |
+| `conc_len_20pct_bbbfund` | 147.832 | +32.056 (+27.7%) | 199.681 | +36.371 (+22.3%) |
+| `conc_bby_20pct` (pro rata, published) | 117.154 | +1.378 (+1.2%)† | 167.493 | +4.183 (+2.6%) |
+| `conc_bby_20pct_bbbfund` | 123.199 | +7.422 (+6.4%) | 173.756 | +10.447 (+6.4%) |
+
+SA moves +0.7% and −1.0% (bond prices only); Gaussian VaR +71.0% and +32.4%, ES +54.0% and
++23.9%, every Gaussian interval excluding zero. All three methods are in `results/` (27 Nov, with
+Pairs A and B's agreement; see `run_log.md`).
+
+**Random-book selection check** (`random_books.py`). The 20 control books of
+`data_v1/book_random.csv` keep the published book's sector × rating slots and draw the names at
+random. Each is built with the published rules (`build_book()` must rebuild `portfolio.csv` from
+the published bond list first) and priced on the base run's scenarios. Student-t: published VaR
+115.776 against a random range of 113.851 to 118.387 (median 116.268; published ranks 8th of 21);
+ES 163.310 against 162.521 to 167.336. SA: 76.540 against 76.422 to 77.318; Gaussian: 71.368
+against 70.103 to 73.578. The method ratios barely move (Student-t / Gaussian 1.622 against 1.602
+to 1.660). Under every method the published book is inside the random range, within 0.7% of the
+random median: picking the most liquid names did not tilt capital. The check tests the liquidity
+choice within cells, not the eligibility screen, which applies to every book.
+
 ## Validation
 
 `validate_t.py` writes `validation_T_checks.csv`, `validation_T_pd.csv` and
@@ -337,10 +376,13 @@ All in `results/`, next to the Gaussian files.
 | `change_in_capital.csv` | Change in VaR and ES against each model's own base, with the paired interval and noise label for the copulas; the data behind the tornado chart |
 | `nu_sweep.csv`, `nu_sweep_T.png` | The ν sweep |
 | `comparison_by_rating.csv`, `comparison_by_block.csv` | Contributions by rating notch and by block: each engine's own (`*_contribution_usd`) and on the capital scale (`*_capital_usd`), with copula / SA ratios on the capital scale |
-| `baseline_by_block.png`, `ratio_by_rating.png` | The three methods by block, and copula / SA by rating notch |
+| `baseline_by_block.png`, `ratio_by_rating.png` | The three methods by block (SA at 75% LGD, copulas at 60%, said on the chart), and copula / SA by rating notch |
+| `comparison_by_block_lgd75.csv`, `baseline_by_block_lgd75.png` | The same split like for like: the copulas' `lgd75` runs against SA |
 | `top_issuers_GAUSS_vs_T.csv`, `top_issuers_T_base.png` | The ten largest Student-t tail contributors |
 | `tail_dependence_T_base.png` | Default-count and VaR-by-confidence comparison |
-| `tornado_draft.png` | Change in capital, in % of each method's own base (S5), for every assumption scenario and stress book; changes within simulation noise faded |
+| `tornado.png` | Change in capital, in % of each method's own base (S5), for every assumption scenario and stress book; changes within simulation noise faded |
+| `tornado_es.png` | The same for the copulas' 99.9% ES (CVaR), with the ES noise labels; SA has no ES |
+| `random_books_<MODEL>.csv`, `random_books_summary.csv`, `random_books.png` | The random-book selection check, per method and summarised |
 | `experiments.csv` | One row per stress book or hedge and model, from `run_experiments.py` |
 | `paired_intervals.csv` | Paired-difference intervals and noise labels for every copula change, from `paired_intervals.py` |
 | `hedge_comparison.csv`, `hedge_ranking.csv`, `hedge_effectiveness.png` | The hedge table, the three methods' hedge orders, and its chart |

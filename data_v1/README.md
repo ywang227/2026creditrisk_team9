@@ -94,6 +94,8 @@ Technology/B → Technology/BB，Technology/B → Energy/B。
 基差组合 = 债券账簿中已有的该发行人债券 + 这里买入的保护，两者同为高级无担保，SA 下按同一债务人轧差（MAR22.19）。
 总名义本金 $1,150mm，各情景保持不变。
 
+**已知问题（2026-11-27 记录，暂不修改数据）：** `portfolio.csv` 100 行债券的 `isin` 列内容有误。原因是 `scripts/build_portfolio.py` 第 71 行写成了 `isin=b.isin`，取到的是 pandas 的 `Series.isin` 方法，应为 `isin=b["isin"]`。三个模型都不读这一列，结果不受影响；为免改动各次运行记录的输入哈希，冻结前不重新生成 `data_v1`，留待下一版数据修正。正确的 ISIN 见 `inputs/bonds.csv`。
+
 ## 数据对三个模型的支持
 
 | 模型 | 需要什么 | 现有数据 | 状态 |
@@ -132,7 +134,7 @@ AXP、PNC、COF 的 `cds_quote_type` 为 SHARED_CURVE（行业曲线值），报
 | 列 | 含义 |
 | --- | --- |
 | `model` | `SA` / `GAUSS` / `T` |
-| `scenario` | `base`、`fallen_angel`、`conc_single_20pct`、`load_up25`、`nu_4` 等 |
+| `scenario` | `base`、`fallen_angel`、`conc_len_20pct`、`load_up25`、`nu_4` 等 |
 | `capital_usd` | SA：K_SA；copula：99.9% VaR |
 | `es_usd` | copula：99.9% ES（SA 留空） |
 | `ci_lo_usd`, `ci_hi_usd` | copula：bootstrap 95% 区间（SA 留空） |

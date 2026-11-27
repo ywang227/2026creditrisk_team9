@@ -9,11 +9,16 @@ and figure the moment Pair A writes results_SA_<scenario>.csv.
 
 Tables: results.csv (long), comparison_models.csv, change_in_capital.csv,
 nu_sweep.csv, comparison_by_rating.csv, comparison_by_block.csv,
-top_issuers_GAUSS_vs_T.csv, and, once run_experiments.py has run a hedge,
-hedge_comparison.csv and hedge_ranking.csv.
-Figures: baseline_by_block.png, ratio_by_rating.png, nu_sweep_T.png,
-tail_dependence_T_base.png, tornado_draft.png, top_issuers_T_base.png,
+comparison_by_block_lgd75.csv, top_issuers_GAUSS_vs_T.csv, and, once
+run_experiments.py has run a hedge, hedge_comparison.csv and hedge_ranking.csv.
+Figures: baseline_by_block.png, baseline_by_block_lgd75.png, ratio_by_rating.png,
+nu_sweep_T.png, tail_dependence_T_base.png, tornado.png (capital: SA charge and
+copula 99.9% VaR), tornado_es.png (copula ES), top_issuers_T_base.png,
 convergence_T_base.png, and hedge_effectiveness.png once a hedge has been run.
+
+The base book prices SA at its regulatory 75% LGD and the copulas at 60% (40%
+recovery), so baseline_by_block.png says so and baseline_by_block_lgd75.png
+repeats the split with every method at 75% LGD (the copulas' lgd75 scenario).
 
 Every input is read from one folder, results/ by default. The noise rule's
 paired intervals come from paired_intervals.csv in that folder (written by
@@ -78,6 +83,9 @@ STRESS_LABELS = {
     "conc_bby_10pct": "Best Buy (BBB+) 10% of bonds",
     "conc_bby_20pct": "Best Buy (BBB+) 20% of bonds",
     "conc_sector_x2": "Consumer Discretionary bonds ×2",
+    # Rating-neutral concentration (professor's suggestion; part_c_t/build_rating_neutral_books.py)
+    "conc_len_20pct_bbbfund": "Lennar 20%, BBB-funded",
+    "conc_bby_20pct_bbbfund": "Best Buy 20%, BBB-funded",
     # Week 4 hedge packages (standard v2.0, part 3)
     "hedge_a": "(a) Matching, copula top five",
     "hedge_a_sa": "(a-SA) Matching, SA top five",
@@ -314,16 +322,23 @@ def rating_comparison(issuers):
     return add_ratios(by)
 
 
-def block_comparison(results_dir):
-    """Contributions by book block, on the engines' own scale and on the capital scale."""
+def block_comparison(results_dir, scenario="base"):
+    """Contributions by book block, on the engines' own scale and on the capital scale.
+
+    `scenario` picks the run: "base", or "lgd75" for the like-for-like view in
+    which the copulas use the standardised charge's 75% LGD. Returns None when
+    no model has block results for that scenario.
+    """
     frames = []
     for model in MODELS:
-        path = results_dir / f"results_{model}_base_blocks.csv"
+        path = results_dir / f"results_{model}_{scenario}_blocks.csv"
         if path.exists():
             contribution = pd.read_csv(path).set_index("block").contribution_usd
             frames.append(contribution.rename(f"{model.lower()}_contribution_usd"))
-            frames.append((contribution * capital_scale(results_dir, model))
+            frames.append((contribution * capital_scale(results_dir, model, scenario))
                           .rename(f"{model.lower()}_capital_usd"))
+    if not frames:
+        return None
     blocks = pd.concat(frames, axis=1)
     order = [b for b in BLOCK_ORDER if b in blocks.index]
     blocks = blocks.loc[order + [b for b in blocks.index if b not in order]]
@@ -614,13 +629,14 @@ def plot_tail_dependence(counts, profile, path):
     save(fig, path)
 
 
-def grouped_rows(table, value, label_order, models, gaps=None):
+def grouped_rows(table, value, label_order, models, gaps=None, noise_column="noise"):
     """y positions for a bar chart whose rows hold one to three model bars.
 
     Each row gets only as many slots as it has values, so a row that one model
     alone was run on (the nu sweep, say) carries no empty slots. `gaps` widens
     the space before chosen rows, to separate groups of rows. Each placed bar is
-    (model, y, value, faded): faded marks a copula change within simulation noise.
+    (model, y, value, faded): faded marks a copula change within simulation noise,
+    read from `noise_column` ("noise" for capital, "es_noise" for ES).
     """
     slot, gap = 0.3, 0.42
     placed, ticks, y = [], [], 0.0
@@ -630,7 +646,7 @@ def grouped_rows(table, value, label_order, models, gaps=None):
                    if ((table.label == label) & (table.model == m)).any()]
         for index, model in enumerate(present):
             row = table[(table.label == label) & (table.model == model)].iloc[0]
-            faded = row.get("noise", "") == NOISE
+            faded = row.get(noise_column, "") == NOISE
             placed.append((model, y + (index + 0.5) * slot, row[value], faded))
         ticks.append(y + slot * len(present) / 2)
         y += slot * len(present) + gap
@@ -674,7 +690,7 @@ def bar_finish(ax, ticks, labels, models, formatter):
                      bbox_to_anchor=(ax.get_position().x0 - 0.01, 0.01))
 
 
-def plot_tornado(changes, path, experiments=None):
+def plot_tornado(changes, path, experiments=None, measure="capital"):
     """Change in each model's capital, one input changed at a time, in % of its own base.
 
     Base capital differs by method (76.5, 71.4 and 115.8), so the bars are
@@ -682,33 +698,59 @@ def plot_tornado(changes, path, experiments=None):
     are not stress tests and are left out. A standardised charge that an
     assumption cannot move is drawn as no bar and said once under the title;
     a copula change within simulation noise is drawn faded.
+
+    measure="es" draws the copulas' 99.9% ES (CVaR) instead, with the ES noise
+    labels; the standardised charge has no ES, so it has no bars there.
     """
+    if measure == "es":
+        value, noise_column = "es_change_pct", "es_noise"
+        changes = changes[changes.model != "SA"].dropna(subset=[value])
+    else:
+        value, noise_column = "change_pct", "noise"
     shown = changes[changes.kind != "hedge"].copy()
     if experiments is not None:
         hedges = set(experiments.loc[experiments.kind == "hedge", "label"])
         shown = shown[~shown.scenario.isin(hedges)]
     sa_flat = shown[(shown.model == "SA") & (shown.change_usd.abs() < 1)]
     shown = shown.drop(sa_flat.index)
-    order = (shown.assign(size=shown.change_pct.abs()).groupby("label")["size"].max()
+    order = (shown.assign(size=shown[value].abs()).groupby("label")["size"].max()
              .sort_values(ascending=False).index.tolist())
     models = [m for m in MODELS if m in set(shown.model)]
-    placed, ticks, height = grouped_rows(shown, "change_pct", order, models)
+    placed, ticks, height = grouped_rows(shown, value, order, models,
+                                         noise_column=noise_column)
     notes = []
-    if len(sa_flat):
+    if measure == "es":
+        notes.append("Copulas only: the standardised charge has no expected shortfall.")
+    elif len(sa_flat):
         notes.append("No SA bar: the standardised charge does not move under assumption changes.")
     if any(faded for *_, faded in placed):
         notes.append("Faded bars: within simulation noise (paired 95% interval includes zero).")
     fig, ax = bar_frame(height, extra_top=0.22 * len(notes))
-    lo, hi = min(shown.change_pct.min(), 0), max(shown.change_pct.max(), 0)
+    lo, hi = min(shown[value].min(), 0), max(shown[value].max(), 0)
     ax.set_xlim(lo - 0.13 * (hi - lo), hi + 0.13 * (hi - lo))
     bar_rows(ax, placed, models, lambda v: f"{v:+.1%}")
-    titled(ax, "What moves capital" if "SA" in set(changes.model) else "What moves copula capital",
-           "Change in capital against each model's own base book, % of that base", notes)
+    if measure == "es":
+        title, subtitle = ("What moves copula expected shortfall",
+                           "Change in 99.9% ES (CVaR) against each copula's own base book, "
+                           "% of that base")
+    else:
+        title = ("What moves capital" if "SA" in set(changes.model)
+                 else "What moves copula capital")
+        subtitle = "Change in capital against each model's own base book, % of that base"
+    titled(ax, title, subtitle, notes)
     bar_finish(ax, ticks, order, models, lambda v, _: f"{v:+.0%}" if abs(v) > 1e-12 else "0")
     save(fig, path)
 
 
-def plot_baseline_blocks(blocks, path):
+BASELINE_NOTES = {
+    "base": ("Base book; copula ES contributions scaled to each model's 99.9% VaR, USD millions",
+             "LGD differs: SA at its regulatory 75%, the copulas at 60% (40% recovery)."),
+    "lgd75": ("Like for like: every method at 75% LGD (copulas' lgd75 scenario), USD millions",
+              "Copula ES contributions scaled to each model's 99.9% VaR; SA is unchanged."),
+}
+
+
+def plot_baseline_blocks(blocks, path, scenario="base"):
     """Each model's capital split by book block, all on the capital scale."""
     models = [m for m in MODELS if f"{m.lower()}_capital_usd" in blocks]
     table = blocks.melt(id_vars="block", value_vars=[f"{m.lower()}_capital_usd" for m in models],
@@ -717,13 +759,13 @@ def plot_baseline_blocks(blocks, path):
     table = table.rename(columns={"block": "label"}).dropna(subset=["capital_usd"])
     order = [b for b in blocks.block if b != "Total"] + ["Total"]
     placed, ticks, height = grouped_rows(table, "capital_usd", order, models)
-    fig, ax = bar_frame(height, left=0.24)
+    fig, ax = bar_frame(height, extra_top=0.22, left=0.24)
     lo, hi = min(table.capital_usd.min(), 0), table.capital_usd.max()
     ax.set_xlim(lo - 0.08 * (hi - lo), hi * 1.12)
     ax.axhline(ticks[-1] - 0.15 * len(models) - 0.21, color=AXIS, linewidth=0.8)
     bar_rows(ax, placed, models, lambda v: f"{v / 1e6:,.1f}")
-    titled(ax, "Where the three capital numbers come from",
-           "Base book; copula ES contributions scaled to each model's 99.9% VaR, USD millions")
+    subtitle, note = BASELINE_NOTES[scenario]
+    titled(ax, "Where the three capital numbers come from", subtitle, note)
     bar_finish(ax, ticks, order, models, millions)
     save(fig, path)
 
@@ -917,6 +959,9 @@ def main():
     by_rating.to_csv(out / "comparison_by_rating.csv", index=False)
     blocks = block_comparison(out)
     blocks.to_csv(out / "comparison_by_block.csv", index=False)
+    blocks_lgd75 = block_comparison(out, "lgd75")
+    if blocks_lgd75 is not None:
+        blocks_lgd75.to_csv(out / "comparison_by_block_lgd75.csv", index=False)
     both = {"gauss_contribution_usd", "t_contribution_usd"} <= set(issuers.columns)
     if both:
         issuers.nlargest(10, "t_contribution_usd").to_csv(
@@ -976,9 +1021,13 @@ def main():
     if args.no_figures:
         return
     plot_nu_sweep(sweep, out / "nu_sweep_T.png")
-    plot_tornado(changes, out / "tornado_draft.png", experiments)
+    plot_tornado(changes, out / "tornado.png", experiments)
+    if {"GAUSS", "T"} & set(changes.model):
+        plot_tornado(changes, out / "tornado_es.png", experiments, measure="es")
     if "sa_capital_usd" in blocks:
         plot_baseline_blocks(blocks, out / "baseline_by_block.png")
+    if blocks_lgd75 is not None and "sa_capital_usd" in blocks_lgd75:
+        plot_baseline_blocks(blocks_lgd75, out / "baseline_by_block_lgd75.png", "lgd75")
     if {"gauss_over_sa", "t_over_sa"} <= set(by_rating.columns):
         plot_ratio_by_rating(by_rating, out / "ratio_by_rating.png")
     if hedges is not None:

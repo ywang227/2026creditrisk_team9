@@ -18,3 +18,7 @@ hedge_b,hedge,,,books/hedge_b_rows.csv,1046105.92,(b) same-sector proxies: VENLN
 hedge_c,hedge,,,books/hedge_c_rows.csv,917049.69,(c) CDX IG 40.4mm + CDX HY 19.6mm split into constituents
 hedge_b_eqcost,hedge,,,books/hedge_b_eqcost_rows.csv,806892.27,(b) resized to the annual cost of (a); indicative
 hedge_c_eqcost,hedge,,,books/hedge_c_eqcost_rows.csv,806892.27,(c) resized to the annual cost of (a); indicative
+# Added 27 Nov 2026 (Pair C, professor's suggestion; not in standard v2.0): the same 20% names, funded only by
+# bonds with the target's SA risk weight, so the bond book's rating mix is unchanged. Built by part_c_t/build_rating_neutral_books.py.
+conc_len_20pct_bbbfund,stress,part_c_t/extra_books/conc_len_20pct_bbbfund.csv,,,,Lennar (BBB) at 20% of bond notional funded only by the 39 other RW-6% bonds; rating mix unchanged
+conc_bby_20pct_bbbfund,stress,part_c_t/extra_books/conc_bby_20pct_bbbfund.csv,,,,Best Buy (BBB+) at 20% of bond notional funded only by the 39 other RW-6% bonds; rating mix unchanged

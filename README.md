@@ -14,7 +14,8 @@ core/              shared interface; A, B and C all import from here
   sa.py              Part A engine: MAR22 JTD, netting, HBR, risk weights, CDX look-through
 part_a_sa/         Part A: run_sa.py, sa_hand_example.xlsx (see that directory's README)
 part_b_gauss/      Part B: run_gauss.py, validate_gauss.py, exploration notebook
-part_c_t/          Part C: run_t.py, validate_t.py, run_experiments.py, compare_models.py, notebook
+part_c_t/          Part C: run_t.py, validate_t.py, run_experiments.py, paired_intervals.py,
+                     compare_models.py, random_books.py, build_rating_neutral_books.py, notebook
 data_v1/           published read-only data package, valuation date 2026-10-14
 results/           shared by all three models; files named results_<model>_<scenario>.csv
 tests/             unittest; one command runs the whole repository
@@ -262,8 +263,8 @@ The production run used Python 3.13.9, NumPy 2.4.1, pandas 3.0.0 and SciPy 1.17.
 | load_2020 | 146.460 | 205.584 |
 
 The baseline bootstrap 95% intervals are [70.132, 72.448] for VaR and [92.868, 96.630] for ES, in
-USD millions. All unit tests, including the regression tests (48 since the Student-t, SA and runner tests
-were added), and all 5 numerical validation checks pass. The full write-up, in Chinese, is `docs/Gaussian_Copula_Implementation_CN.pdf`.
+USD millions. All unit tests, including the regression tests (86 as of 27 Nov 2026, after the Student-t, SA,
+runner and Pair C extra-check tests were added), and all 5 numerical validation checks pass. The full write-up, in Chinese, is `docs/Gaussian_Copula_Implementation_CN.pdf`.
 
 ### Cross-platform reproducibility
 
